@@ -260,3 +260,5 @@ No database, environment secrets, or external backend services are required for 
 - **Icons:** [Lucide Icons](https://lucide.dev/) (`lucide-react`, ISC License).
 - **Fonts:** Geist & Geist Mono loaded via `next/font/google`.
 - **Media:** Templates currently use pure CSS gradient placeholders with no external stock photographs. Replace placeholders with properly licensed assets for client deployments.
+#   W e b - T e m p l a t e  
+ 
