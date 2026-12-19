@@ -1,0 +1,37 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { Header } from "@/components/showcase/header";
+import { MobileNav } from "@/components/showcase/mobile-nav";
+import { Sidebar } from "@/components/showcase/sidebar";
+
+export function DashboardShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  if (pathname.startsWith("/templates/preview")) {
+    return (
+      <div className="min-h-screen w-full bg-background text-foreground">
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-background text-foreground">
+      <div className="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:w-64 lg:flex-col">
+        <Sidebar />
+      </div>
+
+      <MobileNav open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
+
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
+        <Header onOpenMobileNav={() => setMobileNavOpen(true)} />
+        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

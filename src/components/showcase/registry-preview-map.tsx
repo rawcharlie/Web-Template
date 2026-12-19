@@ -1,0 +1,996 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { ArrowRight, Code2, Copy, Download, Edit, Home, Layers, Mail, Palette, Plus, Search, Settings, ShieldCheck, Trash2, Zap } from "lucide-react";
+import { Alert } from "@/components/feedback/alert";
+import { useToast } from "@/components/feedback/toast";
+import { Checkbox } from "@/components/forms/checkbox";
+import { Input } from "@/components/forms/input";
+import { RadioGroup } from "@/components/forms/radio-group";
+import { Select } from "@/components/forms/select";
+import { Switch } from "@/components/forms/switch";
+import { Textarea } from "@/components/forms/textarea";
+import { BreadcrumbNav } from "@/components/navigation/breadcrumb-nav";
+import { CenteredLogoNavbar } from "@/components/navigation/centered-logo-navbar";
+import { DropdownNavbar } from "@/components/navigation/dropdown-navbar";
+import { MinimalFooter } from "@/components/navigation/minimal-footer";
+import { MinimalNavbar } from "@/components/navigation/minimal-navbar";
+import { MultiColumnFooter } from "@/components/navigation/multi-column-footer";
+import { NewsletterFooter } from "@/components/navigation/newsletter-footer";
+import { Pagination } from "@/components/navigation/pagination";
+import { ResponsiveMobileNavbar } from "@/components/navigation/responsive-mobile-navbar";
+import { SidebarNav } from "@/components/navigation/sidebar-nav";
+import { TransparentHeroNavbar } from "@/components/navigation/transparent-hero-navbar";
+import { Accordion } from "@/components/ui/accordion";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
+import { DropdownMenu } from "@/components/ui/dropdown-menu";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs } from "@/components/ui/tabs";
+import { Tooltip } from "@/components/ui/tooltip";
+import { StatsSection } from "@/sections/about/stats-section";
+import { TeamSection } from "@/sections/about/team-section";
+import { ContactSection } from "@/sections/contact/contact-section";
+import { FaqSection } from "@/sections/faq/faq-section";
+import { FeaturesBento } from "@/sections/features/features-bento";
+import { CenteredHero } from "@/sections/hero/centered-hero";
+import { GradientHero } from "@/sections/hero/gradient-hero";
+import { SplitHero } from "@/sections/hero/split-hero";
+import { PricingTiers } from "@/sections/pricing/pricing-tiers";
+import { ServicesGrid } from "@/sections/services/services-grid";
+import { FeaturedTestimonial } from "@/sections/testimonials/featured-testimonial";
+import { TestimonialsGrid } from "@/sections/testimonials/testimonials-grid";
+
+function ButtonPreview() {
+  return (
+    <div className="flex w-full flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
+        <Button variant="primary">Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="outline">Outline</Button>
+        <Button variant="ghost">Ghost</Button>
+        <Button variant="danger">Danger</Button>
+        <Button variant="link">Link</Button>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
+        <Button size="sm">Small</Button>
+        <Button size="md">Medium</Button>
+        <Button size="lg">Large</Button>
+        <Button size="icon" variant="outline" aria-label="Add item">
+          <Plus className="h-4 w-4" />
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
+        <Button disabled>Disabled</Button>
+        <Button loading>Loading</Button>
+        <Button leftIcon={<Download className="h-4 w-4" />}>Download</Button>
+        <Button variant="secondary" rightIcon={<ArrowRight className="h-4 w-4" />}>
+          Continue
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function DialogPreview() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <Button onClick={() => setOpen(true)}>Open Dialog</Button>
+      <p className="text-xs text-muted-foreground">
+        Press Escape or click outside to close.
+      </p>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Export Design Tokens"
+        description="Copy the semantic CSS variable palette into your client project."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => setOpen(false)}>Confirm</Button>
+          </>
+        }
+      >
+        <p className="text-muted-foreground">
+          Includes light and dark mode definitions for surfaces, borders,
+          primary actions, and semantic status colors.
+        </p>
+      </Dialog>
+    </div>
+  );
+}
+
+function DropdownPreview() {
+  const [selected, setSelected] = useState("None");
+
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <DropdownMenu
+        triggerLabel="Component Actions"
+        items={[
+          {
+            id: "copy",
+            label: "Copy Source",
+            icon: <Copy className="h-4 w-4" />,
+            onSelect: () => setSelected("Copy Source"),
+          },
+          {
+            id: "edit",
+            label: "Edit Props",
+            icon: <Edit className="h-4 w-4" />,
+            onSelect: () => setSelected("Edit Props"),
+          },
+          {
+            id: "delete",
+            label: "Remove Item",
+            icon: <Trash2 className="h-4 w-4" />,
+            danger: true,
+            onSelect: () => setSelected("Remove Item"),
+          },
+        ]}
+      />
+      <p className="text-xs text-muted-foreground">
+        Last selected: <span className="font-medium text-foreground">{selected}</span>
+      </p>
+    </div>
+  );
+}
+
+function AlertPreview() {
+  const [visible, setVisible] = useState(true);
+
+  return (
+    <div className="grid w-full gap-3 sm:grid-cols-2">
+      {visible ? (
+        <Alert variant="info" title="Info" onDismiss={() => setVisible(false)}>
+          Click the close button to dismiss this alert.
+        </Alert>
+      ) : (
+        <div className="flex items-center justify-between rounded-xl border border-dashed border-border p-4 text-xs text-muted-foreground">
+          <span>Alert dismissed</span>
+          <Button size="sm" variant="outline" onClick={() => setVisible(true)}>
+            Restore
+          </Button>
+        </div>
+      )}
+      <Alert variant="success" title="Success">
+        Source code loaded cleanly from disk.
+      </Alert>
+      <Alert variant="warning" title="Warning">
+        Demo forms validate on the client only.
+      </Alert>
+      <Alert variant="danger" title="Error">
+        Missing required semantic token.
+      </Alert>
+    </div>
+  );
+}
+
+function ToastPreview() {
+  const { toast } = useToast();
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2.5">
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() =>
+          toast({ title: "Info", description: "Tokens synced.", variant: "info" })
+        }
+      >
+        Info
+      </Button>
+      <Button
+        size="sm"
+        onClick={() =>
+          toast({
+            title: "Copied",
+            description: "Source code copied to clipboard.",
+            variant: "success",
+          })
+        }
+      >
+        Success
+      </Button>
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() =>
+          toast({
+            title: "Heads up",
+            description: "Review your changes first.",
+            variant: "warning",
+          })
+        }
+      >
+        Warning
+      </Button>
+      <Button
+        size="sm"
+        variant="danger"
+        onClick={() =>
+          toast({
+            title: "Failed",
+            description: "Clipboard access denied.",
+            variant: "danger",
+          })
+        }
+      >
+        Danger
+      </Button>
+    </div>
+  );
+}
+
+function SwitchPreview() {
+  const [alerts, setAlerts] = useState(true);
+  return (
+    <div className="w-full max-w-sm space-y-4">
+      <Switch
+        label="Email notifications"
+        description={alerts ? "Alerts are active." : "Alerts are paused."}
+        checked={alerts}
+        onCheckedChange={setAlerts}
+      />
+      <Switch
+        label="Managed setting"
+        description="Disabled toggle state."
+        defaultChecked
+        disabled
+      />
+    </div>
+  );
+}
+
+function RadioPreview() {
+  const [plan, setPlan] = useState("monthly");
+  return (
+    <RadioGroup
+      name="registry-plan"
+      legend={`Billing cycle (${plan})`}
+      value={plan}
+      onChange={setPlan}
+      options={[
+        { value: "monthly", label: "Monthly", description: "Flexible billing." },
+        { value: "yearly", label: "Yearly", description: "Save 20% annually." },
+      ]}
+    />
+  );
+}
+
+function PaginationPreview() {
+  const [page, setPage] = useState(3);
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <Pagination currentPage={page} totalPages={12} onPageChange={setPage} />
+      <p className="text-xs text-muted-foreground">Active page: {page}</p>
+    </div>
+  );
+}
+
+function TransparentNavbarPreview() {
+  const [scrolled, setScrolled] = useState(false);
+  return (
+    <div className="w-full space-y-3">
+      <div className="flex justify-end">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setScrolled((prev) => !prev)}
+        >
+          {scrolled ? "Simulate Top of Hero" : "Simulate Scrolled"}
+        </Button>
+      </div>
+      <div className="overflow-hidden rounded-xl border border-border bg-gradient-to-r from-slate-900 via-blue-900 to-slate-800 pb-12">
+        <TransparentHeroNavbar
+          brand="Horizon Stay"
+          links={[
+            { label: "Suites", href: "#suites" },
+            { label: "Dining", href: "#dining" },
+            { label: "Gallery", href: "#gallery" },
+          ]}
+          ctaLabel="Book Now"
+          scrolled={scrolled}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function renderRegistryPreview(id: string): ReactNode {
+  switch (id) {
+    case "button":
+      return <ButtonPreview />;
+    case "card":
+      return (
+        <Card className="w-full max-w-sm">
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle>Design Tokens</CardTitle>
+              <Badge variant="primary">v1.0</Badge>
+            </div>
+            <CardDescription>
+              Semantic CSS variables for light and dark themes.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Override <code className="font-mono text-foreground">--primary</code>{" "}
+              once to rebrand any component.
+            </p>
+          </CardContent>
+          <CardFooter className="justify-end">
+            <Button variant="outline" size="sm">
+              Cancel
+            </Button>
+            <Button size="sm">Apply</Button>
+          </CardFooter>
+        </Card>
+      );
+    case "badge":
+      return (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Badge>Default</Badge>
+          <Badge variant="primary">Primary</Badge>
+          <Badge variant="secondary">Secondary</Badge>
+          <Badge variant="success">Success</Badge>
+          <Badge variant="warning">Warning</Badge>
+          <Badge variant="danger">Danger</Badge>
+          <Badge variant="outline">Outline</Badge>
+        </div>
+      );
+    case "avatar":
+      return (
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Avatar alt="Maya Lin" size="sm" status="online" />
+          <Avatar alt="Jordan Patel" size="md" status="busy" />
+          <Avatar alt="Elena Brooks" size="lg" status="offline" />
+          <Avatar alt="Sam Kim" size="xl" />
+        </div>
+      );
+    case "separator":
+      return (
+        <div className="w-full max-w-sm space-y-4">
+          <div>
+            <p className="text-sm font-medium text-foreground">WebCraft UI</p>
+            <p className="text-xs text-muted-foreground">
+              Reusable Next.js &amp; Tailwind components.
+            </p>
+          </div>
+          <Separator />
+          <div className="flex h-5 items-center gap-4 text-xs text-muted-foreground">
+            <span>Components</span>
+            <Separator orientation="vertical" />
+            <span>Sections</span>
+            <Separator orientation="vertical" />
+            <span>Templates</span>
+          </div>
+        </div>
+      );
+    case "progress":
+      return (
+        <div className="w-full max-w-sm space-y-3.5">
+          <Progress value={40} label="Design system" showValue size="sm" />
+          <Progress value={78} label="Registry coverage" showValue variant="success" />
+          <Progress value={55} label="Accessibility audit" showValue variant="warning" />
+        </div>
+      );
+    case "skeleton":
+      return (
+        <div className="flex w-full max-w-sm items-center gap-4 rounded-xl border border-border bg-surface-elevated p-4">
+          <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        </div>
+      );
+    case "input":
+      return (
+        <div className="w-full max-w-sm space-y-3.5">
+          <Input
+            label="Email address"
+            type="email"
+            leftIcon={<Mail className="h-4 w-4" />}
+            placeholder="alex@example.com"
+            required
+          />
+          <Input
+            label="Search"
+            type="search"
+            rightIcon={<Search className="h-4 w-4" />}
+            placeholder="Filter components..."
+          />
+          <Input
+            label="Subdomain"
+            defaultValue="my studio"
+            error="Only letters, numbers, and hyphens are allowed."
+          />
+        </div>
+      );
+    case "textarea":
+      return (
+        <div className="w-full max-w-sm space-y-3.5">
+          <Textarea
+            label="Project brief"
+            placeholder="Describe goals, sections, and target audience..."
+            helperText="Up to 500 characters."
+            rows={3}
+          />
+          <Textarea
+            label="Notes"
+            defaultValue="Locked for review."
+            disabled
+            rows={2}
+          />
+        </div>
+      );
+    case "select":
+      return (
+        <div className="w-full max-w-sm space-y-3.5">
+          <Select
+            label="Template category"
+            defaultValue=""
+            placeholder="Choose a template..."
+            options={[
+              { value: "dental", label: "Dental Clinic" },
+              { value: "portfolio", label: "Developer Portfolio" },
+              { value: "saas", label: "SaaS Landing Page" },
+            ]}
+          />
+        </div>
+      );
+    case "checkbox":
+      return (
+        <div className="w-full max-w-sm space-y-3.5">
+          <Checkbox
+            label="Include dark mode tokens"
+            description="Copies CSS variables for light and dark themes."
+            defaultChecked
+          />
+          <Checkbox label="Accept terms" error="Required before proceeding." />
+        </div>
+      );
+    case "radio-group":
+      return <RadioPreview />;
+    case "switch":
+      return <SwitchPreview />;
+    case "tooltip":
+      return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Tooltip content="Top tooltip" side="top">
+            <Button size="sm" variant="outline">Top</Button>
+          </Tooltip>
+          <Tooltip content="Bottom tooltip" side="bottom">
+            <Button size="sm" variant="outline">Bottom</Button>
+          </Tooltip>
+          <Tooltip content="Right tooltip" side="right">
+            <Button size="sm" variant="outline">Right</Button>
+          </Tooltip>
+        </div>
+      );
+    case "tabs":
+      return (
+        <Tabs
+          className="max-w-md"
+          items={[
+            {
+              value: "preview",
+              label: "Preview",
+              content: "Interactive live preview using semantic design tokens.",
+            },
+            {
+              value: "code",
+              label: "Code",
+              content: "Switch to the Code tab above to inspect real source files.",
+            },
+            {
+              value: "a11y",
+              label: "A11y",
+              content: "Supports ArrowLeft, ArrowRight, Home, and End navigation.",
+            },
+          ]}
+        />
+      );
+    case "accordion":
+      return (
+        <Accordion
+          className="max-w-md"
+          defaultOpenIds={["one"]}
+          items={[
+            {
+              id: "one",
+              title: "Can I copy these into another project?",
+              content: "Yes. Every component is completely decoupled from the showcase dashboard.",
+            },
+            {
+              id: "two",
+              title: "How is source code loaded?",
+              content: "Read safely on the server via node:fs from the allowlisted registry paths.",
+            },
+          ]}
+        />
+      );
+    case "dialog":
+      return <DialogPreview />;
+    case "dropdown-menu":
+      return <DropdownPreview />;
+    case "alert":
+      return <AlertPreview />;
+    case "toast":
+      return <ToastPreview />;
+    case "minimal-navbar":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <MinimalNavbar
+            brand="Northstar"
+            links={[
+              { label: "Features", href: "#features", active: true },
+              { label: "Pricing", href: "#pricing" },
+              { label: "About", href: "#about" },
+            ]}
+            ctaLabel="Get Started"
+          />
+        </div>
+      );
+    case "centered-logo-navbar":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <CenteredLogoNavbar
+            brand="ATELIER"
+            leftLinks={[
+              { label: "Work", href: "#work", active: true },
+              { label: "Studio", href: "#studio" },
+            ]}
+            rightLinks={[
+              { label: "Journal", href: "#journal" },
+              { label: "Contact", href: "#contact" },
+            ]}
+          />
+        </div>
+      );
+    case "transparent-hero-navbar":
+      return <TransparentNavbarPreview />;
+    case "responsive-mobile-navbar":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <ResponsiveMobileNavbar
+            brand="CraftSite"
+            links={[
+              { label: "Home", href: "#home", active: true },
+              { label: "Services", href: "#services" },
+              { label: "About", href: "#about" },
+              { label: "Contact", href: "#contact" },
+            ]}
+            ctaLabel="Book Call"
+          />
+        </div>
+      );
+    case "dropdown-navbar":
+      return (
+        <div className="w-full rounded-xl border border-border pb-28">
+          <DropdownNavbar
+            brand="Launchpad"
+            items={[
+              {
+                label: "Products",
+                children: [
+                  {
+                    label: "Components",
+                    href: "#components",
+                    description: "Reusable React building blocks.",
+                  },
+                  {
+                    label: "Templates",
+                    href: "#templates",
+                    description: "Full multi-section layouts.",
+                  },
+                ],
+              },
+              {
+                label: "Resources",
+                children: [
+                  { label: "Documentation", href: "#docs" },
+                  { label: "Design Tokens", href: "#tokens" },
+                ],
+              },
+              { label: "Pricing", href: "#pricing" },
+            ]}
+            ctaLabel="Sign Up"
+          />
+        </div>
+      );
+    case "sidebar-nav":
+      return (
+        <SidebarNav
+          header={<span className="text-sm font-semibold text-foreground">Workspace</span>}
+          groups={[
+            {
+              label: "Main",
+              items: [
+                { label: "Overview", href: "#overview", icon: <Home className="h-4 w-4" />, active: true },
+                { label: "Library", href: "#library", icon: <Layers className="h-4 w-4" />, badge: 31 },
+              ],
+            },
+            {
+              label: "System",
+              items: [
+                { label: "Settings", href: "#settings", icon: <Settings className="h-4 w-4" /> },
+              ],
+            },
+          ]}
+        />
+      );
+    case "breadcrumb-nav":
+      return (
+        <div className="flex flex-col items-center gap-4">
+          <BreadcrumbNav
+            items={[
+              { label: "Home", href: "#home" },
+              { label: "Navigation", href: "#navigation" },
+              { label: "Breadcrumbs" },
+            ]}
+          />
+          <BreadcrumbNav
+            separator="/"
+            items={[
+              { label: "Docs", href: "#docs" },
+              { label: "Components", href: "#components" },
+              { label: "Pagination" },
+            ]}
+          />
+        </div>
+      );
+    case "pagination":
+      return <PaginationPreview />;
+    case "multi-column-footer":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <MultiColumnFooter
+            brand="Northstar Studio"
+            description="Reusable Next.js layouts crafted for client websites."
+            columns={[
+              {
+                title: "Product",
+                links: [
+                  { label: "Components", href: "#components" },
+                  { label: "Sections", href: "#sections" },
+                  { label: "Templates", href: "#templates" },
+                ],
+              },
+              {
+                title: "Company",
+                links: [
+                  { label: "About", href: "#about" },
+                  { label: "Blog", href: "#blog" },
+                ],
+              },
+              {
+                title: "Support",
+                links: [
+                  { label: "Docs", href: "#docs" },
+                  { label: "Contact", href: "#contact" },
+                ],
+              },
+            ]}
+            copyright="© 2026 Northstar Studio. All rights reserved."
+            bottomLinks={[
+              { label: "Privacy", href: "#privacy" },
+              { label: "Terms", href: "#terms" },
+            ]}
+          />
+        </div>
+      );
+    case "minimal-footer":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <MinimalFooter
+            brand="DevPortfolio"
+            copyright="© 2026 Sample Author"
+            links={[
+              { label: "GitHub", href: "#github" },
+              { label: "LinkedIn", href: "#linkedin" },
+              { label: "Contact", href: "#contact" },
+            ]}
+          />
+        </div>
+      );
+    case "newsletter-footer":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <NewsletterFooter
+            brand="Signal Weekly"
+            description="Design systems and reusable frontend architecture."
+            columns={[
+              {
+                title: "Explore",
+                links: [
+                  { label: "Components", href: "#components" },
+                  { label: "Guides", href: "#guides" },
+                ],
+              },
+              {
+                title: "Legal",
+                links: [
+                  { label: "Privacy", href: "#privacy" },
+                  { label: "License", href: "#license" },
+                ],
+              },
+            ]}
+            copyright="© 2026 Signal Weekly."
+          />
+        </div>
+      );
+    case "centered-hero":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <CenteredHero
+            badge="WebCraft Sections"
+            title="Ship polished client websites faster"
+            description="Reusable hero, pricing, FAQ, and contact blocks styled with semantic design tokens and accessible markup."
+            primaryCta={{ label: "Browse Templates", href: "#templates" }}
+            secondaryCta={{ label: "View Docs", href: "#docs" }}
+          />
+        </div>
+      );
+    case "split-hero":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <SplitHero
+            badge="Featured Layout"
+            title="Modern websites tailored to every business"
+            description="Pair compelling value propositions with product previews, photography, or interactive demos."
+            primaryCta={{ label: "Start Building", href: "#start" }}
+            secondaryCta={{ label: "Learn More", href: "#learn" }}
+            highlights={["Responsive", "Dark mode", "WCAG contrast"]}
+            media={
+              <div className="flex aspect-4/3 w-full items-center justify-center rounded-2xl border border-border bg-gradient-to-br from-primary-muted via-surface to-muted p-6">
+                <div className="w-full max-w-xs space-y-3 rounded-xl border border-border bg-surface-elevated p-5 shadow-md">
+                  <div className="h-3 w-20 rounded bg-primary/30" />
+                  <div className="h-5 w-3/4 rounded bg-muted" />
+                  <div className="h-3 w-full rounded bg-muted" />
+                  <div className="h-3 w-5/6 rounded bg-muted" />
+                </div>
+              </div>
+            }
+          />
+        </div>
+      );
+    case "gradient-hero":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <GradientHero
+            eyebrow="Now Available"
+            title="Design systems built for real client delivery"
+            description="Skip repetitive boilerplate with clean, configurable Next.js sections that adapt to any brand palette."
+            primaryCta={{ label: "Explore Library", href: "#explore" }}
+            secondaryCta={{ label: "View Pricing", href: "#pricing" }}
+          />
+        </div>
+      );
+    case "stats-section":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <StatsSection
+            title="Built for reliability"
+            description="Sample metrics illustrating the responsive four-column band."
+            stats={[
+              { value: "43+", label: "Reusable blocks", description: "UI, forms, nav, and sections." },
+              { value: "100%", label: "TypeScript strict", description: "Typed props across every file." },
+              { value: "2", label: "Color themes", description: "Light and dark tokens included." },
+              { value: "0", label: "Dashboard lock-in", description: "Copy directly to any app." },
+            ]}
+          />
+        </div>
+      );
+    case "team-section":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <TeamSection
+            title="Leadership team"
+            description="Sample profile cards demonstrating Avatar and role layout."
+            members={[
+              { name: "Maya Lin", role: "Creative Director", bio: "Leads visual direction and accessible design systems." },
+              { name: "Jordan Patel", role: "Principal Engineer", bio: "Architects scalable Next.js and TypeScript platforms." },
+              { name: "Elena Brooks", role: "Product Strategist", bio: "Aligns user journeys with measurable business goals." },
+            ]}
+          />
+        </div>
+      );
+    case "services-grid":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <ServicesGrid
+            eyebrow="Capabilities"
+            title="Services tailored to your launch"
+            services={[
+              {
+                title: "UI Engineering",
+                description: "Accessible React components styled with semantic Tailwind tokens.",
+                icon: <Code2 className="h-5 w-5" />,
+                meta: "Next.js & React",
+              },
+              {
+                title: "Brand Theming",
+                description: "Custom color, typography, and elevation tokens for every client.",
+                icon: <Palette className="h-5 w-5" />,
+                meta: "CSS Variables",
+              },
+              {
+                title: "Performance Audits",
+                description: "Fast server-rendered pages with minimal client JavaScript.",
+                icon: <Zap className="h-5 w-5" />,
+                meta: "Core Web Vitals",
+              },
+            ]}
+          />
+        </div>
+      );
+    case "features-bento":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <FeaturesBento
+            title="Everything you need to ship"
+            items={[
+              {
+                title: "Composable Architecture",
+                description: "Mix UI primitives, sections, and templates seamlessly without circular dependencies.",
+                icon: <Layers className="h-5 w-5" />,
+                span: "wide",
+              },
+              {
+                title: "Accessible Defaults",
+                description: "Keyboard navigation and ARIA attributes built in from the start.",
+                icon: <ShieldCheck className="h-5 w-5" />,
+              },
+              {
+                title: "Instant Theming",
+                description: "Override root variables to match any client palette.",
+                icon: <Palette className="h-5 w-5" />,
+              },
+              {
+                title: "Copy-Ready Source",
+                description: "Inspect actual files directly from disk and copy into your target project in seconds.",
+                icon: <Code2 className="h-5 w-5" />,
+                span: "wide",
+              },
+            ]}
+          />
+        </div>
+      );
+    case "pricing-tiers":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <PricingTiers
+            title="Transparent pricing"
+            description="Sample tiers with an interactive Monthly / Yearly toggle."
+            tiers={[
+              {
+                name: "Starter",
+                description: "For personal sites and small launches.",
+                monthlyPrice: "$19",
+                yearlyPrice: "$190",
+                features: ["Core UI components", "Responsive layouts", "Light & dark tokens"],
+                ctaLabel: "Choose Starter",
+                ctaHref: "#starter",
+              },
+              {
+                name: "Studio",
+                description: "For freelancers shipping client projects.",
+                monthlyPrice: "$49",
+                yearlyPrice: "$490",
+                features: ["Everything in Starter", "Full website sections", "All website templates", "Priority updates"],
+                ctaLabel: "Choose Studio",
+                ctaHref: "#studio",
+                highlighted: true,
+                badge: "Popular",
+              },
+              {
+                name: "Agency",
+                description: "For teams delivering multi-brand systems.",
+                monthlyPrice: "$99",
+                yearlyPrice: "$990",
+                features: ["Unlimited client projects", "Custom design tokens", "Team documentation"],
+                ctaLabel: "Contact Sales",
+                ctaHref: "#agency",
+              },
+            ]}
+          />
+        </div>
+      );
+    case "testimonials-grid":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <TestimonialsGrid
+            title="Trusted by independent builders"
+            items={[
+              {
+                quote: "Cut our client website turnaround time in half while improving accessibility.",
+                author: "Samira Rao",
+                role: "Frontend Lead",
+                rating: 5,
+              },
+              {
+                quote: "Clean CSS tokens made rebranding for three industries effortless.",
+                author: "Noah Alvarez",
+                role: "Studio Founder",
+                rating: 5,
+              },
+              {
+                quote: "Zero lock-in. We copied only the sections we needed and shipped the same day.",
+                author: "Claire Martin",
+                role: "Product Engineer",
+                rating: 5,
+              },
+            ]}
+          />
+        </div>
+      );
+    case "featured-testimonial":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <FeaturedTestimonial
+            quote="Having a clean, reusable library of sections and design tokens lets our team focus on craft instead of rebuilding the same navbar and FAQ every week."
+            author="David Chen"
+            role="VP of Design"
+            company="Harbor Studio"
+          />
+        </div>
+      );
+    case "faq-section":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <FaqSection
+            title="Frequently asked questions"
+            items={[
+              {
+                id: "reuse",
+                question: "Can I use these sections in commercial client projects?",
+                answer: "Yes. Every section accepts configurable props and avoids hardcoded client branding.",
+              },
+              {
+                id: "layout",
+                question: "Does it support non-accordion layouts?",
+                answer: "Yes. Pass variant=\"two-column\" to render a static scannable FAQ grid.",
+              },
+            ]}
+          />
+        </div>
+      );
+    case "contact-section":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <ContactSection
+            title="Get in touch"
+            description="Sample contact block with client-side validation (demo mode)."
+            email="hello@example.com"
+            phone="+1 (555) 012-3456"
+            address="120 Market Street, Suite 400"
+            hours={["Mon–Fri: 9:00 AM – 6:00 PM", "Sat–Sun: Closed"]}
+          />
+        </div>
+      );
+    default:
+      return (
+        <p className="text-sm text-muted-foreground">
+          Preview not registered for <code className="font-mono">{id}</code>.
+        </p>
+      );
+  }
+}

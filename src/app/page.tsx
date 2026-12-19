@@ -1,69 +1,240 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Component,
+  LayoutTemplate,
+  PanelsTopLeft,
+  Sparkles,
+} from "lucide-react";
+import { CategoryNav } from "@/components/showcase/category-nav";
+import { ComponentPreviewCard } from "@/components/showcase/component-preview-card";
+import { EmptyState } from "@/components/showcase/empty-state";
+import { OverviewSearch } from "@/components/showcase/overview-search";
+import {
+  LIBRARY_CATEGORIES,
+  getCategoryCount,
+  getFeaturedItemsByCategory,
+  getRecentItems,
+  getTotalItemCount,
+} from "@/registry";
 
-export default function Home() {
+export default function HomePage() {
+  const totalCount = getTotalItemCount();
+  const categories = LIBRARY_CATEGORIES.map((category) => ({
+    ...category,
+    count: getCategoryCount(category.id),
+  }));
+  const recentItems = getRecentItems(4);
+  const featuredSections = getFeaturedItemsByCategory("sections", 3);
+  const featuredTemplates = getFeaturedItemsByCategory("templates", 3);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex flex-col gap-10">
+      <section className="rounded-2xl border border-border bg-surface-elevated p-6 shadow-sm sm:p-8">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-primary-muted px-3 py-1 text-xs font-medium text-primary">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            WebCraft UI — Reusable Library Ready
+          </span>
+          <span className="inline-flex items-center rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs text-muted-foreground">
+            {totalCount} registered {totalCount === 1 ? "item" : "items"}
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          WebCraft UI
+        </h1>
+        <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
+          A personal library of reusable Next.js components, website sections,
+          and complete templates. Browse categories, inspect design tokens, and
+          copy standalone source code into client projects without dashboard
+          dependencies.
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href="/components"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+            Browse Components
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/design-system"
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            View Design System
+          </Link>
+        </div>
+      </section>
+
+      <Suspense
+        fallback={
+          <div className="h-16 rounded-xl border border-border bg-surface animate-pulse" />
+        }
+      >
+        <OverviewSearch totalCount={totalCount} />
+      </Suspense>
+
+      <section aria-labelledby="categories-heading" className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2
+              id="categories-heading"
+              className="text-xl font-semibold tracking-tight text-foreground"
+            >
+              Browse by category
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Live counts calculated directly from the component registry.
+            </p>
+          </div>
+        </div>
+        <CategoryNav categories={categories} />
+      </section>
+
+      <section aria-labelledby="recent-heading" className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2
+              id="recent-heading"
+              className="text-xl font-semibold tracking-tight text-foreground"
+            >
+              Recently added components
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Newest entries registered in WebCraft UI.
+            </p>
+          </div>
+          <Link
+            href="/components"
+            className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+          >
+            View all
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {recentItems.length > 0 ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {recentItems.map((item) => (
+              <ComponentPreviewCard
+                key={item.id}
+                name={item.name}
+                description={item.description}
+                category={item.category}
+                tags={item.tags}
+              >
+                <code className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground">
+                  {item.sourcePath}
+                </code>
+              </ComponentPreviewCard>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={Component}
+            badge="Planned Phase 3"
+            title="No components registered yet"
+            description="Phase 3 will introduce 20 reusable UI components starting with Button, followed by form and feedback primitives."
+            actionLabel="Open UI Components"
+            actionHref="/components"
+          />
+        )}
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section aria-labelledby="featured-sections-heading" className="space-y-4">
+          <div className="flex items-end justify-between gap-4">
+            <h2
+              id="featured-sections-heading"
+              className="text-xl font-semibold tracking-tight text-foreground"
+            >
+              Featured sections
+            </h2>
+            <Link
+              href="/sections"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+            >
+              Explore
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          {featuredSections.length > 0 ? (
+            <div className="grid gap-4">
+              {featuredSections.map((item) => (
+                <ComponentPreviewCard
+                  key={item.id}
+                  name={item.name}
+                  description={item.description}
+                  category={item.category}
+                  tags={item.tags}
+                >
+                  <code className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground">
+                    {item.sourcePath}
+                  </code>
+                </ComponentPreviewCard>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon={PanelsTopLeft}
+              badge="Planned Phase 6"
+              title="Website sections coming soon"
+              description="Hero, about, services, features, pricing, testimonials, FAQ, and contact blocks will appear here once built."
+              actionLabel="View Sections"
+              actionHref="/sections"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+          )}
+        </section>
+
+        <section aria-labelledby="featured-templates-heading" className="space-y-4">
+          <div className="flex items-end justify-between gap-4">
+            <h2
+              id="featured-templates-heading"
+              className="text-xl font-semibold tracking-tight text-foreground"
+            >
+              Featured templates
+            </h2>
+            <Link
+              href="/templates"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+            >
+              Explore
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          {featuredTemplates.length > 0 ? (
+            <div className="grid gap-4">
+              {featuredTemplates.map((item) => (
+                <ComponentPreviewCard
+                  key={item.id}
+                  name={item.name}
+                  description={item.description}
+                  category={item.category}
+                  tags={item.tags}
+                >
+                  <code className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground">
+                    {item.sourcePath}
+                  </code>
+                </ComponentPreviewCard>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon={LayoutTemplate}
+              badge="Planned Phase 7"
+              title="Website templates coming soon"
+              description="Complete layouts for dental clinic, homestay/hotel, developer portfolio, SaaS, business, and e-commerce projects will be listed here."
+              actionLabel="View Templates"
+              actionHref="/templates"
+            />
+          )}
+        </section>
+      </div>
     </div>
   );
 }
