@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FolderTree, Rocket } from "lucide-react";
+import { FolderTree, Rocket, Server } from "lucide-react";
 import { Breadcrumbs } from "@/components/showcase/breadcrumbs";
 import { CopyButton } from "@/components/showcase/copy-button";
 import { StarterDownloadButton } from "@/components/showcase/starter-download-button";
@@ -11,107 +11,135 @@ import {
 export const metadata: Metadata = {
   title: "Documentation",
   description:
-    "Step-by-step guide to build any production project with WebCraft UI, fixed starter structure ZIP download, and registration workflow.",
+    "Simple step-by-step guide to build any project with WebCraft UI, download the starter folder, and connect a Java Spring Boot API.",
 };
 
 const FIXED_STRUCTURE = `my-client-project/
 ├── public/
-│   └── images/            # Optimized, licensed client photos & brand assets
+│   └── images/            # Client photos and logos
 ├── src/
 │   ├── app/
-│   │   ├── globals.css    # Semantic design tokens (light & dark)
-│   │   ├── layout.tsx     # Fonts, metadata & anti-FOUC theme script
-│   │   └── page.tsx       # Assembled homepage
+│   │   ├── globals.css    # Theme colors (light & dark)
+│   │   ├── layout.tsx     # Fonts, page title & theme script
+│   │   ├── page.tsx       # Your homepage
+│   │   ├── sitemap.ts     # Auto SEO sitemap
+│   │   ├── robots.ts      # Search engine rules
+│   │   └── api/contact/   # Ready contact API starter
 │   ├── components/
-│   │   ├── ui/            # Copied UI & animated primitives
-│   │   ├── forms/         # Copied form controls
-│   │   ├── feedback/      # Alert & Toast
-│   │   └── navigation/    # Navbars, sidebar, breadcrumb, pagination, footers
-│   ├── sections/          # Hero, about, services, features, pricing, FAQ, contact
-│   ├── templates/         # Complete multi-section layouts
-│   ├── config/
-│   │   └── site.ts        # Client brand name, links, email, phone & address
-│   ├── hooks/             # Custom React hooks
-│   ├── lib/
-│   │   └── utils.ts       # Shared cn() utility
-│   └── types/
-│       └── index.ts       # Shared TypeScript interfaces
-├── package.json
-├── tsconfig.json          # Path alias: "@/*": ["./src/*"]
-└── README.md`;
+│   │   ├── ui/            # Buttons, cards, modals, animations
+│   │   ├── forms/         # Inputs, selects, switches, combobox
+│   │   ├── feedback/      # Alerts & toasts
+│   │   └── navigation/    # Navbars & footers
+│   ├── sections/          # Hero, about, pricing, FAQ, contact
+│   ├── templates/         # Complete full-page websites
+│   ├── config/site.ts     # Client name, email, phone & links
+│   ├── hooks/             # Your custom React hooks
+│   ├── lib/utils.ts       # Shared cn() helper
+│   └── types/index.ts     # Shared TypeScript types
+├── .env.example           # Environment variable template
+├── package.json           # All Next.js & UI packages
+└── tsconfig.json          # "@/*" points to "./src/*"`;
 
 const BUILD_STEPS = [
   {
     step: 1,
-    title: "Initialize a new Next.js project",
+    title: "Download a ready folder",
     description:
-      "Create a fresh App Router project with TypeScript, ESLint, Tailwind CSS, src/ directory, and the @/* import alias.",
-    command: "npx create-next-app@latest my-client-project",
+      "Use the Download button above (for a blank starter) or go to Design System to pick a template, brand color, and corner style, then download the .zip.",
   },
   {
     step: 2,
-    title: "Install the shared WebCraft UI dependencies",
+    title: "Unzip and install packages",
     description:
-      "Install only the lightweight packages used by WebCraft UI components, icons, and animations.",
-    command:
-      "cd my-client-project && npm install clsx tailwind-merge lucide-react motion && npm install -D tw-animate-css",
+      "Extract the .zip folder, open a terminal inside it, and install everything listed in package.json.",
+    command: "npm install",
   },
   {
     step: 3,
-    title: "Download & drop in the fixed starter structure",
+    title: "Start the website locally",
     description:
-      "Click Download Starter Structure (.zip) above, extract webcraft-starter/, and copy its folders & starter files into your new project root (overwrite globals.css, layout.tsx, and page.tsx).",
+      "Run the dev server and open http://localhost:3000 in your browser.",
+    command: "npm run dev",
   },
   {
     step: 4,
-    title: "Apply the client's brand design tokens",
+    title: "Change the client name & colors",
     description:
-      "Open /design-system, test presets (Blue, Emerald, Violet, Amber, Monochrome), copy the override snippet, and paste it into src/app/globals.css. Update client details inside src/config/site.ts.",
+      "Edit client details inside src/config/site.ts. To change brand colors later, update --primary inside src/app/globals.css.",
   },
   {
     step: 5,
-    title: "Copy UI, form, and navigation components",
+    title: "Copy and paste any extra components",
     description:
-      "Browse /components, /forms, and /navigation. On any item, open the Code tab, click Copy source, and paste it into the exact matching path inside src/components/.",
+      "Open Components, Forms, Navigation, or Sections. Click the Code tab, click Copy source, and paste it into the exact matching folder under src/.",
   },
   {
     step: 6,
-    title: "Assemble website sections or start from a template",
+    title: "Add real photos & text",
     description:
-      "For fast launches, open /templates and click Files (N) to get the exact checklist of local files required by that template. Copy each listed file and assemble them in src/app/page.tsx (or dedicated sub-routes).",
+      "Put client photos inside public/images/ and replace the sample text and placeholder cards with real content.",
   },
   {
     step: 7,
-    title: "Wire real backend handlers & replace placeholders",
+    title: "Connect your backend API (optional)",
     description:
-      "Replace CSS gradient placeholders with licensed images under public/images/ and attach real Server Actions / API routes to onSubmit on ContactSection and NewsletterFooter (plus real payment/auth if needed).",
+      "If your site saves forms or loads database data, connect your Java Spring Boot API (or any backend) using the 3 steps right below.",
   },
   {
     step: 8,
-    title: "Verify responsiveness, types, lint, and production build",
+    title: "Check for errors & launch",
     description:
-      "Test mobile (320–390px), tablet (768px), and desktop layouts in light & dark themes, then run strict validation before deploying to Vercel or your host.",
+      "Run these checks to make sure everything compiles cleanly before deploying to Vercel or your server.",
     command: "npx tsc --noEmit && npm run lint && npm run build",
   },
 ] as const;
 
+const SPRING_LAYOUT = `client-project/
+├── frontend/   # Your downloaded WebCraft UI .zip (Next.js, port 3000)
+└── backend/    # Your Java Spring Boot API (port 8080)`;
+
+const ENV_SNIPPET = `NEXT_PUBLIC_API_URL=http://localhost:8080`;
+
+const SPRING_CONTROLLER = `@RestController
+@RequestMapping("/api/contact")
+@CrossOrigin(origins = "http://localhost:3000")
+public class ContactController {
+    @PostMapping
+    public ResponseEntity<Map<String, Object>> submit(@RequestBody ContactRequest req) {
+        // Save to database or send email
+        return ResponseEntity.ok(Map.of("ok", true));
+    }
+}`;
+
+const FRONTEND_FETCH = `<ContactSection
+  title="Get in touch"
+  onSubmit={async (payload) => {
+    const res = await fetch(\`\${process.env.NEXT_PUBLIC_API_URL}/api/contact\`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("Request failed");
+  }}
+/>`;
+
 const FOLDER_RULES = [
-  { path: "src/components/ui/", role: "17 standalone UI, overlay & animated primitives." },
-  { path: "src/components/forms/", role: "6 accessible form controls with ARIA wiring." },
-  { path: "src/components/feedback/", role: "Alert & Toast notification components." },
-  { path: "src/components/navigation/", role: "11 container-query responsive navbars, sidebar, breadcrumb, pagination & footers." },
-  { path: "src/sections/", role: "12 container-query responsive sections across 8 categories." },
-  { path: "src/templates/", role: "6 complete multi-section demo website templates." },
-  { path: "src/components/showcase/", role: "Dashboard-only UI. Never imported by reusable items." },
-  { path: "src/registry/", role: "Metadata catalog (index.ts) & safe server source loader (source-loader.ts)." },
-  { path: "src/lib/utils.ts", role: "Shared cn() utility built with clsx and tailwind-merge." },
+  { path: "src/components/ui/", role: "Buttons, cards, modals, tables, and animations." },
+  { path: "src/components/forms/", role: "Inputs, textareas, selects, checkboxes, and combobox." },
+  { path: "src/components/feedback/", role: "Alerts and toast notifications." },
+  { path: "src/components/navigation/", role: "Responsive navbars, sidebars, pagination, and footers." },
+  { path: "src/sections/", role: "Full page blocks like hero, pricing, FAQ, and contact." },
+  { path: "src/templates/", role: "Complete multi-section websites ready to customize." },
+  { path: "src/components/showcase/", role: "Dashboard-only code. You never need to copy this folder." },
+  { path: "src/registry/", role: "Library catalog and source file loader." },
+  { path: "src/lib/utils.ts", role: "Small cn() helper used by every component." },
 ] as const;
 
 const COMMANDS = [
-  { cmd: "npm run dev", desc: "Start the local Next.js development server." },
-  { cmd: "npm run build", desc: "Create an optimized production build and prerender routes." },
-  { cmd: "npm run lint", desc: "Run ESLint across the repository." },
-  { cmd: "npm test", desc: "Run library integrity and boundary tests." },
+  { cmd: "npm run dev", desc: "Open the project locally in your browser." },
+  { cmd: "npm run build", desc: "Build the final production website." },
+  { cmd: "npm run lint", desc: "Check code style and catch common bugs." },
+  { cmd: "npm test", desc: "Verify library files, links, and imports." },
 ] as const;
 
 const REGISTER_SNIPPET = `{
@@ -127,21 +155,15 @@ const REGISTER_SNIPPET = `{
 }`;
 
 const INCLUDED_FILES = [
-  "webcraft-starter/package.json (all Next.js deps)",
-  "webcraft-starter/tsconfig.json",
-  "webcraft-starter/next.config.ts",
-  "webcraft-starter/eslint.config.mjs",
-  "webcraft-starter/.gitignore",
-  "webcraft-starter/README.md",
-  "webcraft-starter/src/app/globals.css",
-  "webcraft-starter/src/app/layout.tsx",
-  "webcraft-starter/src/app/page.tsx",
-  "webcraft-starter/src/lib/utils.ts",
-  "webcraft-starter/src/types/index.ts",
-  "webcraft-starter/src/config/site.ts",
-  "webcraft-starter/src/components/{ui,forms,feedback,navigation}/README.md",
-  "webcraft-starter/src/{sections,templates,hooks}/README.md",
-  "webcraft-starter/public/images/README.md",
+  "package.json (all Next.js & UI packages)",
+  "tsconfig.json, next.config.ts, eslint.config.mjs",
+  ".gitignore & .env.example",
+  "README.md",
+  "src/app/sitemap.ts & src/app/robots.ts",
+  "src/app/api/contact/route.ts",
+  "src/app/globals.css, layout.tsx & page.tsx",
+  "src/lib/utils.ts, src/types/index.ts & src/config/site.ts",
+  "Ready folders under src/components/, src/sections/, src/templates/ & public/images/",
 ] as const;
 
 export default async function DocsPage() {
@@ -161,9 +183,8 @@ export default async function DocsPage() {
             Documentation
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-            Step-by-step blueprint for building production client websites using
-            WebCraft UI, plus a downloadable starter folder structure where you
-            can paste copied components straight in.
+            A simple, step-by-step guide to start any website, copy components,
+            and connect your backend API (like Java Spring Boot).
           </p>
         </div>
       </div>
@@ -176,22 +197,17 @@ export default async function DocsPage() {
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary-muted px-2.5 py-0.5 text-xs font-medium text-primary">
               <FolderTree className="h-3.5 w-3.5" aria-hidden="true" />
-              Fixed Client Project Structure
+              Starter Folder
             </div>
             <h2
               id="starter-structure-heading"
               className="text-xl font-semibold tracking-tight text-foreground"
             >
-              Download starter folder structure
+              Download the fixed project structure
             </h2>
             <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-              Use this exact layout on every Next.js project so every copied{" "}
-              <code className="font-mono text-xs text-foreground">@/</code>{" "}
-              import works with zero path changes. Clicking download generates a
-              real ZIP containing the live{" "}
-              <code className="font-mono text-xs text-foreground">globals.css</code>,{" "}
-              <code className="font-mono text-xs text-foreground">utils.ts</code>,
-              layout, site config, and ready-to-paste folders.
+              Use this same folder layout for every client project so copied
+              components work right away without changing any import paths.
             </p>
           </div>
           <StarterDownloadButton globalsCss={globalsCss} utilsTs={utilsTs} />
@@ -201,7 +217,7 @@ export default async function DocsPage() {
           <div className="space-y-2 lg:col-span-7">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-foreground">
-                Target folder tree
+                Folder layout
               </span>
               <CopyButton value={FIXED_STRUCTURE} label="Copy tree" />
             </div>
@@ -212,16 +228,15 @@ export default async function DocsPage() {
 
           <div className="space-y-2 lg:col-span-5">
             <span className="block text-xs font-medium text-foreground">
-              Included in <code className="font-mono">webcraft-starter-structure.zip</code>
+              What is inside the .zip
             </span>
             <ul className="space-y-2 rounded-xl border border-border bg-surface p-4">
               {INCLUDED_FILES.map((file) => (
                 <li
                   key={file}
-                  className="truncate font-mono text-xs text-muted-foreground"
-                  title={file}
+                  className="text-xs leading-5 text-muted-foreground"
                 >
-                  {file}
+                  • <span className="font-mono text-foreground">{file}</span>
                 </li>
               ))}
             </ul>
@@ -236,7 +251,7 @@ export default async function DocsPage() {
             id="blueprint-heading"
             className="text-xl font-semibold tracking-tight text-foreground"
           >
-            Step-by-step guide to build any project
+            How to build any project (8 simple steps)
           </h2>
         </div>
 
@@ -272,12 +287,93 @@ export default async function DocsPage() {
         </ol>
       </section>
 
+      <section
+        aria-labelledby="spring-boot-heading"
+        className="space-y-6 rounded-2xl border border-border bg-surface-elevated p-6 shadow-sm"
+      >
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <Server className="h-5 w-5 text-primary" aria-hidden="true" />
+            <h2
+              id="spring-boot-heading"
+              className="text-xl font-semibold tracking-tight text-foreground"
+            >
+              Connecting a backend API (Java / Spring Boot)
+            </h2>
+          </div>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+            Yes — you can connect any Spring Boot API directly to these
+            templates. Keep your frontend and backend as two separate folders so
+            both stay clean and easy to deploy.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-foreground">
+              Recommended folder setup
+            </span>
+            <CopyButton value={SPRING_LAYOUT} label="Copy layout" />
+          </div>
+          <pre className="overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono text-xs leading-6 text-foreground">
+            <code>{SPRING_LAYOUT}</code>
+          </pre>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-foreground">
+                Step 1: Add API URL in <code className="font-mono">.env.local</code>
+              </p>
+              <CopyButton value={ENV_SNIPPET} label="Copy" />
+            </div>
+            <pre className="overflow-x-auto rounded-lg border border-border bg-surface-elevated p-3 font-mono text-xs leading-6 text-foreground">
+              <code>{ENV_SNIPPET}</code>
+            </pre>
+            <p className="text-xs leading-5 text-muted-foreground">
+              Change this URL to your live backend domain when you deploy.
+            </p>
+          </div>
+
+          <div className="space-y-2 rounded-xl border border-border bg-surface p-4 lg:col-span-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-foreground">
+                Step 2: Allow Next.js requests in Spring Boot (CORS)
+              </p>
+              <CopyButton value={SPRING_CONTROLLER} label="Copy Java" />
+            </div>
+            <pre className="overflow-x-auto rounded-lg border border-border bg-surface-elevated p-3 font-mono text-xs leading-6 text-foreground">
+              <code>{SPRING_CONTROLLER}</code>
+            </pre>
+            <p className="text-xs leading-5 text-muted-foreground">
+              For production, replace <code className="font-mono">http://localhost:3000</code> with your real website domain (or use a global <code className="font-mono">WebMvcConfigurer</code>).
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-foreground">
+              Step 3: Send form data using <code className="font-mono">onSubmit</code>
+            </p>
+            <CopyButton value={FRONTEND_FETCH} label="Copy JSX" />
+          </div>
+          <pre className="overflow-x-auto rounded-lg border border-border bg-surface-elevated p-3 font-mono text-xs leading-6 text-foreground">
+            <code>{FRONTEND_FETCH}</code>
+          </pre>
+          <p className="text-xs leading-5 text-muted-foreground">
+            The same pattern works for <code className="font-mono">NewsletterFooter</code>, booking forms, or loading lists into <code className="font-mono">DataTable</code>. To hide secret API keys, call Spring Boot from <code className="font-mono">src/app/api/contact/route.ts</code> instead.
+          </p>
+        </div>
+      </section>
+
       <section aria-labelledby="architecture-heading" className="space-y-4">
         <h2
           id="architecture-heading"
           className="text-xl font-semibold tracking-tight text-foreground"
         >
-          WebCraft UI architecture boundaries
+          What goes in each folder
         </h2>
         <div className="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-sm">
           <ul className="divide-y divide-border">
@@ -308,11 +404,11 @@ export default async function DocsPage() {
               id="register-heading"
               className="text-xl font-semibold tracking-tight text-foreground"
             >
-              Registering a new component, section, or template
+              Adding a new component to WebCraft UI
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              The registry is the single source of truth powering search, counts,
-              previews, and server-side source loading.
+              Follow these 4 short steps to list your own reusable code in this
+              dashboard.
             </p>
           </div>
           <CopyButton value={REGISTER_SNIPPET} label="Copy entry" />
@@ -320,31 +416,29 @@ export default async function DocsPage() {
 
         <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
           <li>
-            Add your standalone file under{" "}
+            Create your file under{" "}
             <code className="font-mono text-foreground">src/components/</code>,{" "}
             <code className="font-mono text-foreground">src/sections/</code>, or{" "}
             <code className="font-mono text-foreground">src/templates/</code>.
-            Never import dashboard files from{" "}
-            <code className="font-mono text-foreground">showcase/</code>.
           </li>
           <li>
-            Append a metadata entry to{" "}
+            Add an entry (like below) to{" "}
             <code className="font-mono text-foreground">REGISTRY_ITEMS</code> in{" "}
             <code className="font-mono text-foreground">src/registry/index.ts</code>.
           </li>
           <li>
-            For components and sections, add a live preview case in{" "}
+            Add its live preview in{" "}
             <code className="font-mono text-foreground">
               src/components/showcase/registry-preview-map.tsx
             </code>
             .
           </li>
           <li>
-            For templates, register the preview slug in{" "}
+            If it is a template, also add its slug to{" "}
             <code className="font-mono text-foreground">
               src/app/templates/preview/[slug]/page.tsx
-            </code>{" "}
-            so both iframe Live Preview and Full Preview work automatically.
+            </code>
+            .
           </li>
         </ol>
 
@@ -358,7 +452,7 @@ export default async function DocsPage() {
           id="commands-heading"
           className="text-xl font-semibold tracking-tight text-foreground"
         >
-          Development commands
+          Useful commands
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {COMMANDS.map((entry) => (

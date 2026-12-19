@@ -43,10 +43,16 @@
 - **Design System Project Kit Builder**:
   - Created shared `src/lib/theme-presets.ts` (`THEME_PRESETS`, `RADIUS_PRESETS`, `buildOverrideCss`, `bakeThemeIntoGlobalsCss`).
   - Built `ProjectKitBuilder` (`src/components/showcase/project-kit-builder.tsx`) on `/design-system` allowing selection of project (`Blank Starter` + all 6 templates), live brand color theme, and corner radius style — downloading a ready-to-drop `.zip` with pre-themed `globals.css`, wired `page.tsx`/`layout.tsx`, `site.ts`, and every traced local `@/` file.
+- **Custom Hex Picker, Copy AI Prompt & SEO/API Scaffold**:
+  - Added pure-TS `normalizeHex()` and `buildPresetFromHex()` in `src/lib/theme-presets.ts`.
+  - Added custom hex color picker + **Copy AI Prompt** button (+ `AI_PROMPT.md` inside ZIP) in `ProjectKitBuilder`.
+  - Added `.env.example`, `src/app/sitemap.ts`, `src/app/robots.ts`, and `src/app/api/contact/route.ts` to `buildNextProjectScaffold()` so every downloaded `.zip` is SEO-ready with a validated contact API starter.
+- **Documentation Simplification & Spring Boot Integration Guide**:
+  - Rewrote `/docs` in plain, easy-to-follow steps and added a **Connecting a backend API (Java / Spring Boot)** section with copyable `.env.local`, Spring Boot CORS controller, and React `fetch()` examples.
 
 ## Current Phase
 
-- **58 registered items + Project Kit Builder — ready for commit**
+- **All features complete & verified — clean working tree**
 
 ## Remaining Local Steps (Optional)
 

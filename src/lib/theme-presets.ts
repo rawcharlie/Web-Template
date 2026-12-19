@@ -168,3 +168,78 @@ export function bakeThemeIntoGlobalsCss(
 
   return result;
 }
+
+export function normalizeHex(input: string): string | null {
+  const cleaned = input.trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+    const expanded = cleaned
+      .split("")
+      .map((ch) => ch + ch)
+      .join("");
+    return `#${expanded.toLowerCase()}`;
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+    return `#${cleaned.toLowerCase()}`;
+  }
+  return null;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const raw = hex.slice(1);
+  return [
+    parseInt(raw.slice(0, 2), 16),
+    parseInt(raw.slice(2, 4), 16),
+    parseInt(raw.slice(4, 6), 16),
+  ];
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
+  return `#${[clamp(r), clamp(g), clamp(b)]
+    .map((v) => v.toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+function mixRgb(
+  base: [number, number, number],
+  target: [number, number, number],
+  amount: number
+): string {
+  return rgbToHex(
+    base[0] + (target[0] - base[0]) * amount,
+    base[1] + (target[1] - base[1]) * amount,
+    base[2] + (target[2] - base[2]) * amount
+  );
+}
+
+/**
+ * Generates balanced light and dark semantic primary tokens from any valid
+ * #rrggbb (or #rgb) brand hex color using pure TypeScript RGB mixing.
+ */
+export function buildPresetFromHex(hexInput: string): ThemePreset | null {
+  const normalized = normalizeHex(hexInput);
+  if (!normalized) return null;
+
+  const base = hexToRgb(normalized);
+  const white: [number, number, number] = [255, 255, 255];
+  const black: [number, number, number] = [0, 0, 0];
+  const darkSurface: [number, number, number] = [11, 15, 25];
+
+  return {
+    id: `custom-${normalized.slice(1)}`,
+    name: `Custom (${normalized.toUpperCase()})`,
+    swatch: normalized,
+    light: {
+      primary: normalized,
+      hover: mixRgb(base, black, 0.16),
+      muted: mixRgb(base, white, 0.9),
+      ring: normalized,
+    },
+    dark: {
+      primary: mixRgb(base, white, 0.22),
+      hover: mixRgb(base, white, 0.38),
+      muted: mixRgb(base, darkSurface, 0.72),
+      ring: mixRgb(base, white, 0.22),
+    },
+  };
+}

@@ -139,11 +139,102 @@ next-env.d.ts
 *.tsbuildinfo
 `;
 
+  const envExample = `# Public site URL used by sitemap.ts and robots.ts
+NEXT_PUBLIC_SITE_URL=https://example.com
+
+# Optional: Email provider key for src/app/api/contact/route.ts
+# RESEND_API_KEY=
+# CONTACT_TO_EMAIL=hello@example.com
+`;
+
+  const sitemapTs = `import type { MetadataRoute } from "next";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    {
+      url: SITE_URL,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+  ];
+}
+`;
+
+  const robotsTs = `import type { MetadataRoute } from "next";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com";
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+    },
+    sitemap: \`\${SITE_URL}/sitemap.xml\`,
+  };
+}
+`;
+
+  const contactRouteTs = `import { NextResponse } from "next/server";
+
+interface ContactPayload {
+  name?: unknown;
+  email?: unknown;
+  message?: unknown;
+}
+
+const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+
+export async function POST(request: Request) {
+  let body: ContactPayload;
+
+  try {
+    body = (await request.json()) as ContactPayload;
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON payload." },
+      { status: 400 }
+    );
+  }
+
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+
+  if (!name || !EMAIL_PATTERN.test(email) || message.length < 10) {
+    return NextResponse.json(
+      {
+        error:
+          "Please provide a valid name, email address, and message (at least 10 characters).",
+      },
+      { status: 400 }
+    );
+  }
+
+  // TODO: Connect your preferred email provider (e.g., Resend, Nodemailer, SMTP).
+  // Use process.env.RESEND_API_KEY and process.env.CONTACT_TO_EMAIL here.
+  return NextResponse.json(
+    {
+      ok: true,
+      message: "Inquiry received by API starter (connect an email provider to deliver).",
+    },
+    { status: 200 }
+  );
+}
+`;
+
   return [
     { path: `${folderPrefix}/package.json`, content: `${packageJson}\n` },
     { path: `${folderPrefix}/tsconfig.json`, content: `${tsconfigJson}\n` },
     { path: `${folderPrefix}/next.config.ts`, content: nextConfigTs },
     { path: `${folderPrefix}/eslint.config.mjs`, content: eslintConfigMjs },
     { path: `${folderPrefix}/.gitignore`, content: gitignore },
+    { path: `${folderPrefix}/.env.example`, content: envExample },
+    { path: `${folderPrefix}/src/app/sitemap.ts`, content: sitemapTs },
+    { path: `${folderPrefix}/src/app/robots.ts`, content: robotsTs },
+    { path: `${folderPrefix}/src/app/api/contact/route.ts`, content: contactRouteTs },
   ];
 }
