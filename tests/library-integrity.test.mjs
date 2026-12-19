@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+const ROOT = path.resolve(process.cwd());
+const SRC = path.join(ROOT, "src");
+
+function collectFiles(dir, result = []) {
+  if (!existsSync(dir)) return result;
+  for (const entry of readdirSync(dir)) {
+    const fullPath = path.join(dir, entry);
+    const stat = statSync(fullPath);
+    if (stat.isDirectory()) {
+      collectFiles(fullPath, result);
+    } else if (fullPath.endsWith(".ts") || fullPath.endsWith(".tsx")) {
+      result.push(fullPath);
+    }
+  }
+  return result;
+}
+
+function parseRegistryEntries() {
+  const registrySource = readFileSync(
+    path.join(SRC, "registry", "index.ts"),
+    "utf8"
+  );
+  const startIndex = registrySource.indexOf("export const REGISTRY_ITEMS");
+  const endIndex = registrySource.indexOf("export function getItemsByCategory");
+  assert.ok(startIndex !== -1, "REGISTRY_ITEMS export not found");
+  const slice = registrySource.slice(
+    startIndex,
+    endIndex !== -1 ? endIndex : undefined
+  );
+
+  const entries = [];
+  const blockRegex =
+    /^    id:\s*"([^"]+)"[\s\S]*?^    category:\s*"([^"]+)"[\s\S]*?^    sourcePath:\s*"([^"]+)"/gm;
+
+  let match;
+  while ((match = blockRegex.exec(slice)) !== null) {
+    entries.push({
+      id: match[1],
+      category: match[2],
+      sourcePath: match[3],
+    });
+  }
+  return entries;
+}
+
+test("cn utility behavior matches clsx + tailwind-merge contract", () => {
+  const cn = (...inputs) => twMerge(clsx(inputs));
+  assert.equal(cn("px-2 py-1", "px-4"), "py-1 px-4");
+  assert.equal(cn("text-sm", false && "text-lg", undefined, "font-medium"), "text-sm font-medium");
+  assert.equal(cn("bg-primary", "bg-destructive"), "bg-destructive");
+});
+
+test("every registered item has a unique ID, valid category, and existing source file", () => {
+  const entries = parseRegistryEntries();
+  const allowedCategories = new Set([
+    "ui",
+    "forms",
+    "feedback",
+    "navigation",
+    "sections",
+    "templates",
+  ]);
+
+  assert.ok(entries.length >= 49, `Expected at least 49 entries, found ${entries.length}`);
+
+  const seenIds = new Set();
+  for (const entry of entries) {
+    assert.ok(!seenIds.has(entry.id), `Duplicate registry id: ${entry.id}`);
+    seenIds.add(entry.id);
+
+    assert.ok(
+      allowedCategories.has(entry.category),
+      `Invalid category "${entry.category}" on item "${entry.id}"`
+    );
+
+    const absoluteSource = path.resolve(ROOT, entry.sourcePath);
+    const relativeToSrc = path.relative(SRC, absoluteSource);
+    assert.ok(
+      !relativeToSrc.startsWith("..") && !path.isAbsolute(relativeToSrc),
+      `Source path escapes src/: ${entry.sourcePath}`
+    );
+    assert.ok(
+      existsSync(absoluteSource),
+      `Missing source file for "${entry.id}": ${entry.sourcePath}`
+    );
+  }
+});
+
+test("every non-template registry entry has a live preview case", () => {
+  const entries = parseRegistryEntries().filter((e) => e.category !== "templates");
+  const previewMapSource = readFileSync(
+    path.join(SRC, "components", "showcase", "registry-preview-map.tsx"),
+    "utf8"
+  );
+
+  for (const entry of entries) {
+    assert.ok(
+      previewMapSource.includes(`case "${entry.id}":`),
+      `Missing preview map case for "${entry.id}"`
+    );
+  }
+});
+
+test("every template registry entry has a standalone preview slug", () => {
+  const templates = parseRegistryEntries().filter((e) => e.category === "templates");
+  const previewRouteSource = readFileSync(
+    path.join(SRC, "app", "templates", "preview", "[slug]", "page.tsx"),
+    "utf8"
+  );
+
+  assert.ok(templates.length === 6, `Expected 6 templates, found ${templates.length}`);
+  for (const template of templates) {
+    assert.ok(
+      previewRouteSource.includes(`"${template.id}"`),
+      `Missing standalone preview slug for template "${template.id}"`
+    );
+  }
+});
+
+test("reusable components, sections, and templates never import showcase or registry code", () => {
+  const dirs = [
+    path.join(SRC, "components", "ui"),
+    path.join(SRC, "components", "forms"),
+    path.join(SRC, "components", "feedback"),
+    path.join(SRC, "components", "navigation"),
+    path.join(SRC, "sections"),
+    path.join(SRC, "templates"),
+  ];
+
+  const files = dirs.flatMap((dir) => collectFiles(dir));
+  assert.ok(files.length > 0, "Expected reusable source files to exist");
+
+  for (const file of files) {
+    const contents = readFileSync(file, "utf8");
+    const rel = path.relative(ROOT, file);
+    assert.ok(
+      !contents.includes("components/showcase"),
+      `Forbidden showcase import in ${rel}`
+    );
+    assert.ok(
+      !contents.includes("@/registry"),
+      `Forbidden registry import in ${rel}`
+    );
+  }
+});

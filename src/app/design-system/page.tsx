@@ -1,0 +1,542 @@
+import type { Metadata } from "next";
+import {
+  Bell,
+  Calendar,
+  CheckCircle2,
+  Code2,
+  Compass,
+  Copy,
+  Download,
+  ExternalLink,
+  Layers,
+  Mail,
+  Palette,
+  Search,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  User,
+} from "lucide-react";
+import { Checkbox } from "@/components/forms/checkbox";
+import { Input } from "@/components/forms/input";
+import { Select } from "@/components/forms/select";
+import { Switch } from "@/components/forms/switch";
+import { Textarea } from "@/components/forms/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Breadcrumbs } from "@/components/showcase/breadcrumbs";
+import { CopyButton } from "@/components/showcase/copy-button";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Design System",
+  description:
+    "Semantic tokens, typography, spacing, components, breakpoints, and theming guidelines for WebCraft UI.",
+};
+
+const COLOR_TOKENS = [
+  { name: "Background", variable: "--background", light: "#ffffff", dark: "#0b0f19", swatch: "bg-background border border-border" },
+  { name: "Foreground", variable: "--foreground", light: "#0f172a", dark: "#f1f5f9", swatch: "bg-foreground" },
+  { name: "Surface", variable: "--surface", light: "#f8fafc", dark: "#111827", swatch: "bg-surface border border-border" },
+  { name: "Surface Elevated", variable: "--surface-elevated", light: "#ffffff", dark: "#161f32", swatch: "bg-surface-elevated border border-border" },
+  { name: "Muted", variable: "--muted", light: "#f1f5f9", dark: "#1e293b", swatch: "bg-muted border border-border" },
+  { name: "Muted Foreground", variable: "--muted-foreground", light: "#64748b", dark: "#94a3b8", swatch: "bg-muted-foreground" },
+  { name: "Border", variable: "--border", light: "#e2e8f0", dark: "#1e293b", swatch: "bg-border" },
+  { name: "Border Strong", variable: "--border-strong", light: "#cbd5e1", dark: "#334155", swatch: "bg-border-strong" },
+  { name: "Primary", variable: "--primary", light: "#2563eb", dark: "#3b82f6", swatch: "bg-primary" },
+  { name: "Primary Hover", variable: "--primary-hover", light: "#1d4ed8", dark: "#60a5fa", swatch: "bg-primary-hover" },
+  { name: "Primary Muted", variable: "--primary-muted", light: "#eff6ff", dark: "#172554", swatch: "bg-primary-muted border border-border" },
+  { name: "Ring", variable: "--ring", light: "#2563eb", dark: "#3b82f6", swatch: "bg-ring" },
+  { name: "Success", variable: "--success", light: "#16a34a", dark: "#22c55e", swatch: "bg-success" },
+  { name: "Warning", variable: "--warning", light: "#d97706", dark: "#f59e0b", swatch: "bg-warning" },
+  { name: "Destructive", variable: "--destructive", light: "#dc2626", dark: "#ef4444", swatch: "bg-destructive" },
+  { name: "Secondary", variable: "--secondary", light: "#f1f5f9", dark: "#1e293b", swatch: "bg-secondary border border-border" },
+] as const;
+
+const TYPE_SCALE = [
+  { label: "Display", sample: "Build faster with tokens", classes: "text-4xl font-semibold tracking-tight", spec: "2.25rem / 600" },
+  { label: "Page Title", sample: "Reusable Component Library", classes: "text-3xl font-semibold tracking-tight", spec: "1.875rem / 600" },
+  { label: "Section Heading", sample: "Semantic Color Architecture", classes: "text-xl font-semibold tracking-tight", spec: "1.25rem / 600" },
+  { label: "Card Title", sample: "Responsive Preview Card", classes: "text-base font-semibold", spec: "1rem / 600" },
+  { label: "Body Copy", sample: "Clean typography with generous line height and accessible contrast across themes.", classes: "text-sm leading-6 text-muted-foreground", spec: "0.875rem / 400" },
+  { label: "Caption / Mono", sample: "src/app/globals.css · --primary: #2563eb", classes: "font-mono text-xs text-muted-foreground", spec: "0.75rem / mono" },
+] as const;
+
+const FONT_WEIGHTS = [
+  { label: "Regular", className: "font-normal", weight: "400" },
+  { label: "Medium", className: "font-medium", weight: "500" },
+  { label: "Semibold", className: "font-semibold", weight: "600" },
+  { label: "Bold", className: "font-bold", weight: "700" },
+] as const;
+
+const SPACING_SCALE = [
+  { token: "1", px: "4px", widthClass: "w-1" },
+  { token: "2", px: "8px", widthClass: "w-2" },
+  { token: "3", px: "12px", widthClass: "w-3" },
+  { token: "4", px: "16px", widthClass: "w-4" },
+  { token: "6", px: "24px", widthClass: "w-6" },
+  { token: "8", px: "32px", widthClass: "w-8" },
+  { token: "12", px: "48px", widthClass: "w-12" },
+  { token: "16", px: "64px", widthClass: "w-16" },
+  { token: "24", px: "96px", widthClass: "w-24" },
+] as const;
+
+const RADII = [
+  { name: "Small", variable: "--radius-sm", className: "rounded-sm", value: "0.375rem" },
+  { name: "Medium", variable: "--radius-md", className: "rounded-md", value: "0.5rem" },
+  { name: "Large", variable: "--radius-lg", className: "rounded-lg", value: "0.75rem" },
+  { name: "Extra Large", variable: "--radius-xl", className: "rounded-xl", value: "1rem" },
+  { name: "Full Pill", variable: "rounded-full", className: "rounded-full", value: "9999px" },
+] as const;
+
+const SHADOWS = [
+  { name: "Shadow SM", variable: "--shadow-sm", className: "shadow-sm" },
+  { name: "Shadow MD", variable: "--shadow-md", className: "shadow-md" },
+  { name: "Shadow LG", variable: "--shadow-lg", className: "shadow-lg" },
+] as const;
+
+const BREAKPOINTS = [
+  { name: "sm", width: "640px", usage: "Large phones & compact two-column cards" },
+  { name: "md", width: "768px", usage: "Tablets & expanded navigation links" },
+  { name: "lg", width: "1024px", usage: "Laptops & fixed left sidebar dashboard" },
+  { name: "xl", width: "1280px", usage: "Desktop multi-column grids" },
+  { name: "2xl", width: "1536px", usage: "Wide monitors & max-width containers" },
+] as const;
+
+const CONTAINERS = [
+  { label: "Prose / Reading", className: "max-w-3xl", value: "48rem (768px)" },
+  { label: "Dashboard Content", className: "max-w-6xl", value: "72rem (1152px)" },
+  { label: "Wide Template Band", className: "max-w-7xl", value: "80rem (1280px)" },
+] as const;
+
+const ICON_SAMPLES = [
+  { name: "Layers", Icon: Layers },
+  { name: "Palette", Icon: Palette },
+  { name: "Code2", Icon: Code2 },
+  { name: "Compass", Icon: Compass },
+  { name: "Search", Icon: Search },
+  { name: "Copy", Icon: Copy },
+  { name: "CheckCircle2", Icon: CheckCircle2 },
+  { name: "ShieldCheck", Icon: ShieldCheck },
+  { name: "Bell", Icon: Bell },
+  { name: "Mail", Icon: Mail },
+  { name: "Calendar", Icon: Calendar },
+  { name: "Settings", Icon: Settings },
+  { name: "User", Icon: User },
+  { name: "Download", Icon: Download },
+  { name: "ExternalLink", Icon: ExternalLink },
+  { name: "Sparkles", Icon: Sparkles },
+] as const;
+
+const RETHEME_SNIPPET = `/* src/app/globals.css — example Emerald brand override */
+:root {
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-muted: #ecfdf5;
+  --ring: #059669;
+}
+
+.dark {
+  --primary: #10b981;
+  --primary-hover: #34d399;
+  --primary-muted: #064e3b;
+  --ring: #10b981;
+}`;
+
+export default function DesignSystemPage() {
+  return (
+    <div className="flex flex-col gap-12">
+      <div className="space-y-4">
+        <Breadcrumbs
+          items={[{ label: "Overview", href: "/" }, { label: "Design System" }]}
+        />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+              Design System
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+              Visual specification for all semantic tokens, typography, spacing,
+              elevation, breakpoints, and core primitives defined in{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+                src/app/globals.css
+              </code>
+              .
+            </p>
+          </div>
+          <Badge variant="primary">Tailwind CSS v4 Tokens</Badge>
+        </div>
+      </div>
+
+      <section aria-labelledby="color-tokens-heading" className="space-y-4">
+        <h2
+          id="color-tokens-heading"
+          className="text-xl font-semibold tracking-tight text-foreground"
+        >
+          Semantic color tokens
+        </h2>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {COLOR_TOKENS.map((token) => (
+            <div
+              key={token.variable}
+              className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface-elevated p-3 shadow-sm"
+            >
+              <div className={cn("h-12 w-full rounded-lg", token.swatch)} aria-hidden="true" />
+              <div className="min-w-0 space-y-0.5">
+                <p className="truncate text-sm font-medium text-foreground">
+                  {token.name}
+                </p>
+                <p className="truncate font-mono text-xs text-muted-foreground">
+                  {token.variable}
+                </p>
+                <p className="truncate font-mono text-[11px] text-muted-foreground">
+                  {token.light} / {token.dark}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="theme-compare-heading" className="space-y-4">
+        <h2
+          id="theme-compare-heading"
+          className="text-xl font-semibold tracking-tight text-foreground"
+        >
+          Light &amp; dark theme comparison
+        </h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm">
+            <span className="inline-flex rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+              Light (:root)
+            </span>
+            <h3 className="mt-3 text-lg font-semibold">High-contrast clarity</h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Neutral white backgrounds, subtle slate borders, and blue accents.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white">
+                Primary Action
+              </span>
+              <span className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-800">
+                Surface Secondary
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-[#0b0f19] p-6 text-slate-100 shadow-sm">
+            <span className="inline-flex rounded-full bg-blue-950 px-2.5 py-0.5 text-xs font-medium text-blue-300">
+              Dark (.dark)
+            </span>
+            <h3 className="mt-3 text-lg font-semibold">Restrained slate elevation</h3>
+            <p className="mt-1 text-sm text-slate-400">
+              Deep navy surfaces paired with crisp borders and luminous primary actions.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="rounded-lg bg-blue-500 px-3.5 py-1.5 text-xs font-medium text-slate-950">
+                Primary Action
+              </span>
+              <span className="rounded-lg border border-slate-800 bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-200">
+                Surface Secondary
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="typography-heading" className="space-y-4">
+        <h2
+          id="typography-heading"
+          className="text-xl font-semibold tracking-tight text-foreground"
+        >
+          Typography scale &amp; weights
+        </h2>
+        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-sm">
+          {TYPE_SCALE.map((entry) => (
+            <div
+              key={entry.label}
+              className="flex flex-col gap-2 p-5 sm:flex-row sm:items-baseline sm:justify-between"
+            >
+              <div className="min-w-0">
+                <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  {entry.label}
+                </p>
+                <p className={cn("text-foreground", entry.classes)}>
+                  {entry.sample}
+                </p>
+              </div>
+              <code className="shrink-0 font-mono text-xs text-muted-foreground">
+                {entry.spec}
+              </code>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {FONT_WEIGHTS.map((entry) => (
+            <div
+              key={entry.weight}
+              className="rounded-xl border border-border bg-surface-elevated p-4 shadow-sm"
+            >
+              <p className={cn("text-lg text-foreground", entry.className)}>
+                {entry.label}
+              </p>
+              <p className="font-mono text-xs text-muted-foreground">
+                {entry.weight} · {entry.className}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="spacing-heading" className="space-y-4">
+        <h2
+          id="spacing-heading"
+          className="text-xl font-semibold tracking-tight text-foreground"
+        >
+          Spacing scale
+        </h2>
+        <div className="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-sm">
+          <ul className="divide-y divide-border">
+            {SPACING_SCALE.map((entry) => (
+              <li
+                key={entry.token}
+                className="flex items-center gap-4 px-5 py-3 text-sm"
+              >
+                <code className="w-12 shrink-0 font-mono text-xs font-medium text-foreground">
+                  p-{entry.token}
+                </code>
+                <span className="w-14 shrink-0 font-mono text-xs text-muted-foreground">
+                  {entry.px}
+                </span>
+                <div
+                  className={cn("h-3 rounded-sm bg-primary", entry.widthClass)}
+                  aria-hidden="true"
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section aria-labelledby="radius-heading" className="space-y-4">
+          <h2
+            id="radius-heading"
+            className="text-xl font-semibold tracking-tight text-foreground"
+          >
+            Border radius
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {RADII.map((radius) => (
+              <div
+                key={radius.name}
+                className="flex flex-col items-start gap-2.5 rounded-xl border border-border bg-surface-elevated p-4 shadow-sm"
+              >
+                <div
+                  className={cn(
+                    "h-10 w-10 border-2 border-primary bg-primary-muted",
+                    radius.className
+                  )}
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="text-sm font-medium text-foreground">
+                    {radius.name}
+                  </p>
+                  <p className="font-mono text-xs text-muted-foreground">
+                    {radius.value}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="shadow-heading" className="space-y-4">
+          <h2
+            id="shadow-heading"
+            className="text-xl font-semibold tracking-tight text-foreground"
+          >
+            Elevation shadows
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {SHADOWS.map((shadow) => (
+              <div
+                key={shadow.variable}
+                className={cn(
+                  "flex min-h-28 flex-col justify-between rounded-xl border border-border bg-surface-elevated p-4",
+                  shadow.className
+                )}
+              >
+                <p className="text-sm font-medium text-foreground">
+                  {shadow.name}
+                </p>
+                <code className="font-mono text-xs text-muted-foreground">
+                  {shadow.variable}
+                </code>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section aria-labelledby="buttons-specimen" className="space-y-4 rounded-xl border border-border bg-surface-elevated p-6 shadow-sm">
+          <h2 id="buttons-specimen" className="text-lg font-semibold text-foreground">
+            Buttons specimen
+          </h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button variant="primary">Primary</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="danger">Danger</Button>
+            <Button variant="link">Link</Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 pt-2">
+            <Button size="sm">Small</Button>
+            <Button size="md">Medium</Button>
+            <Button size="lg">Large</Button>
+            <Button loading>Loading</Button>
+          </div>
+        </section>
+
+        <section aria-labelledby="forms-specimen" className="space-y-4 rounded-xl border border-border bg-surface-elevated p-6 shadow-sm">
+          <h2 id="forms-specimen" className="text-lg font-semibold text-foreground">
+            Form elements specimen
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input label="Project Name" placeholder="Client Website" />
+            <Select
+              label="Theme Preset"
+              defaultValue="blue"
+              options={[
+                { value: "blue", label: "Neutral Blue" },
+                { value: "emerald", label: "Emerald Studio" },
+              ]}
+            />
+          </div>
+          <Textarea label="Notes" rows={2} placeholder="Brief styling notes..." />
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Checkbox label="Enable dark mode" defaultChecked />
+            <Switch label="Auto-save" defaultChecked />
+          </div>
+        </section>
+      </div>
+
+      <section aria-labelledby="icons-heading" className="space-y-4">
+        <h2
+          id="icons-heading"
+          className="text-xl font-semibold tracking-tight text-foreground"
+        >
+          Iconography (Lucide React)
+        </h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+          {ICON_SAMPLES.map(({ name, Icon }) => (
+            <div
+              key={name}
+              className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface-elevated p-3 text-center shadow-sm"
+            >
+              <Icon className="h-5 w-5 text-foreground" aria-hidden="true" />
+              <span className="truncate font-mono text-[11px] text-muted-foreground">
+                {name}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section aria-labelledby="containers-heading" className="space-y-4">
+          <h2
+            id="containers-heading"
+            className="text-xl font-semibold tracking-tight text-foreground"
+          >
+            Layout containers
+          </h2>
+          <div className="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-sm">
+            <ul className="divide-y divide-border">
+              {CONTAINERS.map((container) => (
+                <li
+                  key={container.className}
+                  className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm"
+                >
+                  <div>
+                    <p className="font-medium text-foreground">
+                      {container.label}
+                    </p>
+                    <code className="font-mono text-xs text-muted-foreground">
+                      {container.className}
+                    </code>
+                  </div>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {container.value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="breakpoints-heading" className="space-y-4">
+          <h2
+            id="breakpoints-heading"
+            className="text-xl font-semibold tracking-tight text-foreground"
+          >
+            Responsive breakpoints
+          </h2>
+          <div className="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-sm">
+            <ul className="divide-y divide-border">
+              {BREAKPOINTS.map((bp) => (
+                <li
+                  key={bp.name}
+                  className="flex flex-col gap-0.5 px-5 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex items-center gap-3">
+                    <code className="w-10 font-mono text-xs font-semibold text-primary">
+                      {bp.name}
+                    </code>
+                    <span className="font-mono text-xs text-foreground">
+                      ≥ {bp.width}
+                    </span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {bp.usage}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <section
+        aria-labelledby="customize-heading"
+        className="space-y-4 rounded-2xl border border-border bg-surface-elevated p-6 shadow-sm"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2
+              id="customize-heading"
+              className="text-xl font-semibold tracking-tight text-foreground"
+            >
+              Customizing for a new client project
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Override semantic CSS variables inside{" "}
+              <code className="font-mono text-xs text-foreground">
+                src/app/globals.css
+              </code>{" "}
+              — every component, section, and template updates automatically.
+            </p>
+          </div>
+          <CopyButton value={RETHEME_SNIPPET} label="Copy snippet" />
+        </div>
+        <pre className="overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono text-xs leading-6 text-foreground">
+          <code>{RETHEME_SNIPPET}</code>
+        </pre>
+      </section>
+    </div>
+  );
+}
