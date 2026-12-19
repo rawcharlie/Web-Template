@@ -701,7 +701,7 @@ export function renderRegistryPreview(id: string): ReactNode {
       );
     case "dropdown-navbar":
       return (
-        <div className="w-full rounded-xl border border-border pb-28">
+        <div className="min-h-48 w-full rounded-xl border border-border">
           <DropdownNavbar
             brand="Launchpad"
             items={[

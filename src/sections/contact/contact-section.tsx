@@ -86,16 +86,16 @@ export function ContactSection({
 
   return (
     <section
-      className={cn("w-full bg-surface-elevated px-6 py-16 sm:py-20", className)}
+      className={cn("@container w-full bg-surface-elevated px-5 py-12 @sm:px-6 @2xl:py-16", className)}
     >
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-5">
+      <div className="mx-auto grid max-w-6xl gap-8 @4xl:grid-cols-12 @4xl:gap-10">
+        <div className="space-y-6 @4xl:col-span-5">
           <div className="space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground @lg:text-3xl">
               {title}
             </h2>
             {description && (
-              <p className="text-sm leading-6 text-muted-foreground sm:text-base">
+              <p className="text-sm leading-6 text-muted-foreground @lg:text-base">
                 {description}
               </p>
             )}
@@ -136,7 +136,7 @@ export function ContactSection({
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-sm lg:col-span-7"
+          className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm @lg:p-6 @4xl:col-span-7"
         >
           {status === "submitted" && (
             <Alert variant="success" title="Submission handled">
@@ -150,7 +150,7 @@ export function ContactSection({
             </Alert>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @lg:grid-cols-2">
             <Input
               label="Full name"
               value={name}

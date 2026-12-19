@@ -21,11 +21,11 @@ export function FeaturedTestimonial({
 }: FeaturedTestimonialProps) {
   return (
     <section
-      className={cn("w-full bg-surface-elevated px-6 py-16 sm:py-24", className)}
+      className={cn("@container w-full bg-surface-elevated px-5 py-12 @sm:px-6 @2xl:py-20", className)}
     >
       <figure className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
         <Quote className="h-8 w-8 text-primary/60" aria-hidden="true" />
-        <blockquote className="text-balance text-xl font-medium leading-9 text-foreground sm:text-2xl">
+        <blockquote className="text-balance text-lg font-medium leading-8 text-foreground @lg:text-2xl @lg:leading-9">
           &ldquo;{quote}&rdquo;
         </blockquote>
         <figcaption className="flex items-center gap-3.5">

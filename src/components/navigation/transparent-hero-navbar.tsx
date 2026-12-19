@@ -43,7 +43,7 @@ export function TransparentHeroNavbar({
   return (
     <header
       className={cn(
-        "w-full transition-colors duration-200",
+        "@container w-full transition-colors duration-200",
         scrolled
           ? "border-b border-border bg-background/90 text-foreground backdrop-blur-md"
           : "bg-transparent text-white",
@@ -52,7 +52,7 @@ export function TransparentHeroNavbar({
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 @sm:px-6"
       >
         <Link
           href={brandHref}
@@ -61,7 +61,7 @@ export function TransparentHeroNavbar({
           {brand}
         </Link>
 
-        <ul className="hidden items-center gap-6 md:flex">
+        <ul className="hidden items-center gap-6 @2xl:flex">
           {links.map((link) => (
             <li key={`${link.href}-${link.label}`} className="shrink-0">
               <Link
@@ -82,7 +82,7 @@ export function TransparentHeroNavbar({
             <Link
               href={ctaHref}
               className={cn(
-                "hidden h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex",
+                "hidden h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @2xl:inline-flex",
                 scrolled
                   ? "bg-primary text-primary-foreground hover:bg-primary-hover"
                   : "border border-white/30 bg-white/15 text-white backdrop-blur-xs hover:bg-white/25"
@@ -98,7 +98,7 @@ export function TransparentHeroNavbar({
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
             onClick={() => setOpen((prev) => !prev)}
             className={cn(
-              "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden",
+              "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @2xl:hidden",
               scrolled
                 ? "border-border bg-surface text-foreground hover:bg-muted"
                 : "border-white/30 bg-white/10 text-white hover:bg-white/20"
@@ -117,7 +117,7 @@ export function TransparentHeroNavbar({
         <div
           id={menuId}
           className={cn(
-            "border-t px-4 py-4 backdrop-blur-md animate-in fade-in-0 slide-in-from-top-1 duration-150 motion-reduce:animate-none md:hidden",
+            "border-t px-4 py-4 backdrop-blur-md animate-in fade-in-0 slide-in-from-top-1 duration-150 motion-reduce:animate-none @2xl:hidden",
             scrolled
               ? "border-border bg-background/95 text-foreground"
               : "border-white/15 bg-slate-950/90 text-white"

@@ -20,10 +20,16 @@
   - Upgraded `Dialog`, `DropdownMenu`, `Accordion`, `Tabs`, and `Toast` with smooth `tw-animate-css` transitions (`motion-reduce:animate-none`).
   - Audited and hardened all 5 navbars (`MinimalNavbar`, `CenteredLogoNavbar`, `TransparentHeroNavbar`, `DropdownNavbar`, `ResponsiveMobileNavbar`) with animated 3-bar-to-X hamburger menus, smooth mobile panels, `Escape` closing, `whitespace-nowrap` links, and `min-w-0 truncate` brand protection to eliminate mobile overlap at `320px–390px`.
   - Upgraded dashboard `Header` (`AnimatedHamburger`), `MobileNav` (slide-in drawer animation), and wrapped `DashboardShell` in `<MotionConfig reducedMotion="user">`.
+- **Production Polish Pass**:
+  - Converted all 5 navbars, 3 footers, and all 12 `src/sections/` to Tailwind CSS v4 container queries (`@container` + `@lg:`/`@2xl:`/`@3xl:`/`@4xl:`) so every component and section reflows accurately inside both real browsers and constrained `390px`/`768px` preview frames.
+  - Added real `Tab` / `Shift+Tab` focus trapping + focus restoration to `Dialog` and `MobileNav`.
+  - Converted `/templates/preview/[slug]` to static prerendering (`●` SSG) using `TemplatePreviewChrome` (`Suspense` + client `useSearchParams`).
+  - Added recursive local `@/` import tracing (`getCopyManifestMap`) and a **Files (N)** production copy checklist on every `TemplateCard`.
+  - Added live brand `ThemePresets` (Blue, Emerald, Violet, Amber, Monochrome) with dark-mode sync and a **Copy full `globals.css`** button on `/design-system`.
 
 ## Current Phase
 
-- **Animation Update complete — verified with `npm test`, `tsc --noEmit`, and `npm run lint`**
+- **Production Polish Pass complete — all checks verified**
 
 ## Remaining Local Steps (Optional)
 

@@ -23,16 +23,16 @@ export function CenteredHero({
   return (
     <section
       className={cn(
-        "w-full bg-surface-elevated px-6 py-20 text-center sm:py-28",
+        "@container w-full bg-surface-elevated px-5 py-16 text-center @sm:px-6 @2xl:py-24",
         className
       )}
     >
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-6">
         {badge && <Badge variant="primary">{badge}</Badge>}
-        <h1 className="text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+        <h1 className="text-balance text-3xl font-semibold tracking-tight text-foreground @lg:text-5xl @4xl:text-6xl">
           {title}
         </h1>
-        <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+        <p className="max-w-2xl text-sm leading-7 text-muted-foreground @lg:text-lg">
           {description}
         </p>
         {(primaryCta || secondaryCta) && (

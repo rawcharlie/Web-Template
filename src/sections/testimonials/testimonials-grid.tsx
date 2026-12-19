@@ -24,20 +24,20 @@ export function TestimonialsGrid({
   className,
 }: TestimonialsGridProps) {
   return (
-    <section className={cn("w-full bg-surface px-6 py-16 sm:py-20", className)}>
-      <div className="mx-auto max-w-6xl space-y-10">
+    <section className={cn("@container w-full bg-surface px-5 py-12 @sm:px-6 @2xl:py-16", className)}>
+      <div className="mx-auto max-w-6xl space-y-8 @2xl:space-y-10">
         <div className="max-w-2xl space-y-2">
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground @lg:text-3xl">
             {title}
           </h2>
           {description && (
-            <p className="text-sm leading-6 text-muted-foreground sm:text-base">
+            <p className="text-sm leading-6 text-muted-foreground @lg:text-base">
               {description}
             </p>
           )}
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 @xl:grid-cols-2 @4xl:grid-cols-3">
           {items.map((item) => (
             <figure
               key={`${item.author}-${item.role}`}

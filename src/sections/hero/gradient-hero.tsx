@@ -25,7 +25,7 @@ export function GradientHero({
   return (
     <section
       className={cn(
-        "relative w-full overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 px-6 py-20 text-white sm:py-28",
+        "@container relative w-full overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 px-5 py-16 text-white @sm:px-6 @2xl:py-24",
         className
       )}
     >
@@ -39,10 +39,10 @@ export function GradientHero({
             {eyebrow}
           </span>
         )}
-        <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+        <h1 className="text-balance text-3xl font-semibold tracking-tight @lg:text-5xl @4xl:text-6xl">
           {title}
         </h1>
-        <p className="max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+        <p className="max-w-2xl text-sm leading-7 text-slate-300 @lg:text-lg">
           {description}
         </p>
         {(primaryCta || secondaryCta) && (

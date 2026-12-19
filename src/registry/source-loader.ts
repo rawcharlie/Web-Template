@@ -5,6 +5,7 @@ import { REGISTRY_ITEMS } from "@/registry";
 import type { LibraryItemMetadata } from "@/types";
 
 const SRC_ROOT = path.join(process.cwd(), "src");
+const IMPORT_REGEX = /from\s+["']@\/([^"']+)["']/g;
 
 async function readRegistrySource(sourcePath: string): Promise<string> {
   if (!sourcePath.startsWith("src/")) {
@@ -20,6 +21,27 @@ async function readRegistrySource(sourcePath: string): Promise<string> {
   }
 
   return readFile(resolved, "utf8");
+}
+
+async function resolveAliasToSourcePath(
+  aliasTarget: string
+): Promise<string | null> {
+  const candidates = [
+    `src/${aliasTarget}.tsx`,
+    `src/${aliasTarget}.ts`,
+    `src/${aliasTarget}/index.ts`,
+    `src/${aliasTarget}/index.tsx`,
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      await readRegistrySource(candidate);
+      return candidate;
+    } catch {
+      // Try next extension candidate.
+    }
+  }
+  return null;
 }
 
 export async function getRegistrySourceMap(
@@ -40,4 +62,44 @@ export async function getRegistrySourceMap(
   );
 
   return Object.fromEntries(entries);
+}
+
+export async function getCopyManifestMap(
+  items: LibraryItemMetadata[]
+): Promise<Record<string, string[]>> {
+  const manifests = await Promise.all(
+    items.map(async (item) => {
+      const visited = new Set<string>([item.sourcePath]);
+      const queue = [item.sourcePath];
+
+      while (queue.length > 0) {
+        const current = queue.shift();
+        if (!current) continue;
+
+        let source = "";
+        try {
+          source = await readRegistrySource(current);
+        } catch {
+          continue;
+        }
+
+        const matches = Array.from(source.matchAll(IMPORT_REGEX));
+        for (const match of matches) {
+          const resolved = await resolveAliasToSourcePath(match[1]);
+          if (resolved && !visited.has(resolved)) {
+            visited.add(resolved);
+            queue.push(resolved);
+          }
+        }
+      }
+
+      return [item.id, Array.from(visited).sort()] as const;
+    })
+  );
+
+  return Object.fromEntries(manifests);
+}
+
+export async function getGlobalsCssSource(): Promise<string> {
+  return readRegistrySource("src/app/globals.css");
 }

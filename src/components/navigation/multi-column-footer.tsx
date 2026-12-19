@@ -31,13 +31,13 @@ export function MultiColumnFooter({
   return (
     <footer
       className={cn(
-        "w-full border-t border-border bg-surface-elevated text-foreground",
+        "@container w-full border-t border-border bg-surface-elevated text-foreground",
         className
       )}
     >
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
-          <div className="space-y-3 lg:col-span-4">
+      <div className="mx-auto max-w-6xl px-4 py-10 @sm:px-6 @sm:py-12">
+        <div className="grid gap-8 @2xl:grid-cols-2 @4xl:grid-cols-12 @4xl:gap-10">
+          <div className="space-y-3 @4xl:col-span-4">
             <p className="text-base font-semibold tracking-tight">{brand}</p>
             {description && (
               <p className="max-w-xs text-sm leading-6 text-muted-foreground">
@@ -46,7 +46,7 @@ export function MultiColumnFooter({
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
+          <div className="grid grid-cols-2 gap-6 @lg:grid-cols-3 @lg:gap-8 @4xl:col-span-8">
             {columns.map((column) => (
               <div key={column.title} className="space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
@@ -69,7 +69,7 @@ export function MultiColumnFooter({
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground @lg:flex-row @lg:items-center">
           <p>{copyright}</p>
           {bottomLinks.length > 0 && (
             <ul className="flex flex-wrap items-center gap-5">

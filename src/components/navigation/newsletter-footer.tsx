@@ -60,13 +60,13 @@ export function NewsletterFooter({
   return (
     <footer
       className={cn(
-        "w-full border-t border-border bg-surface-elevated text-foreground",
+        "@container w-full border-t border-border bg-surface-elevated text-foreground",
         className
       )}
     >
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
+      <div className="mx-auto max-w-6xl px-4 py-10 @sm:px-6 @sm:py-12">
+        <div className="grid gap-8 @4xl:grid-cols-12 @4xl:gap-10">
+          <div className="space-y-4 @4xl:col-span-5">
             <div className="space-y-2">
               <p className="text-base font-semibold tracking-tight">{brand}</p>
               {description && (
@@ -83,7 +83,7 @@ export function NewsletterFooter({
               <p className="text-xs text-muted-foreground">
                 {newsletterDescription}
               </p>
-              <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+              <div className="flex flex-col gap-2 pt-1 @md:flex-row">
                 <input
                   type="email"
                   value={email}
@@ -117,7 +117,7 @@ export function NewsletterFooter({
             </form>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+          <div className="grid grid-cols-2 gap-6 @lg:grid-cols-3 @lg:gap-8 @4xl:col-span-7">
             {columns.map((column) => (
               <div key={column.title} className="space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">

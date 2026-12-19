@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Code2, ExternalLink, Eye, Package } from "lucide-react";
+import { Code2, ExternalLink, Eye, FolderGit2, Package } from "lucide-react";
 import { CopyButton } from "@/components/showcase/copy-button";
 import {
   ViewportToggle,
@@ -14,17 +14,24 @@ import type { LibraryItemMetadata } from "@/types";
 interface TemplateCardProps {
   item: LibraryItemMetadata;
   sourceCode: string;
+  copyManifest: string[];
 }
 
-type TemplatePanel = "none" | "preview" | "code";
+type TemplatePanel = "none" | "preview" | "code" | "files";
 
-export function TemplateCard({ item, sourceCode }: TemplateCardProps) {
+export function TemplateCard({
+  item,
+  sourceCode,
+  copyManifest,
+}: TemplateCardProps) {
   const [panel, setPanel] = useState<TemplatePanel>("none");
   const [viewport, setViewport] = useState<ViewportSize>("desktop");
 
   const togglePanel = (next: TemplatePanel) => {
     setPanel((prev) => (prev === next ? "none" : next));
   };
+
+  const manifestText = copyManifest.join("\n");
 
   return (
     <article className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-sm">
@@ -61,6 +68,15 @@ export function TemplateCard({ item, sourceCode }: TemplateCardProps) {
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               Full Preview
             </Link>
+            <button
+              type="button"
+              onClick={() => togglePanel("files")}
+              aria-expanded={panel === "files"}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Files ({copyManifest.length})
+            </button>
             <button
               type="button"
               onClick={() => togglePanel("code")}
@@ -116,6 +132,38 @@ export function TemplateCard({ item, sourceCode }: TemplateCardProps) {
               className="mx-auto block h-[600px] max-w-full rounded-lg border border-border bg-background shadow-sm"
             />
           </div>
+        </div>
+      )}
+
+      {panel === "files" && (
+        <div className="space-y-3 border-t border-border bg-surface p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-semibold text-foreground">
+                Production copy checklist ({copyManifest.length} local files)
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                All local <code className="font-mono">@/</code> imports traced automatically. Copy these files plus{" "}
+                <code className="font-mono">src/app/globals.css</code> tokens into your target project.
+              </p>
+            </div>
+            <CopyButton
+              value={manifestText}
+              label="Copy file list"
+              copiedLabel="Copied"
+            />
+          </div>
+          <ul className="grid gap-1.5 rounded-lg border border-border bg-surface-elevated p-3.5 sm:grid-cols-2">
+            {copyManifest.map((filePath) => (
+              <li
+                key={filePath}
+                className="truncate font-mono text-xs text-foreground"
+                title={filePath}
+              >
+                {filePath}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

@@ -46,13 +46,13 @@ export function ResponsiveMobileNavbar({
   return (
     <header
       className={cn(
-        "w-full border-b border-border bg-surface-elevated",
+        "@container w-full border-b border-border bg-surface-elevated",
         className
       )}
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 @sm:px-6"
       >
         <Link
           href={brandHref}
@@ -61,7 +61,7 @@ export function ResponsiveMobileNavbar({
           {brand}
         </Link>
 
-        <ul className="hidden items-center gap-6 md:flex">
+        <ul className="hidden items-center gap-6 @2xl:flex">
           {links.map((link) => (
             <li key={`${link.href}-${link.label}`} className="shrink-0">
               <Link
@@ -84,7 +84,7 @@ export function ResponsiveMobileNavbar({
           {ctaLabel && (
             <Link
               href={ctaHref}
-              className="hidden h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
+              className="hidden h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @2xl:inline-flex"
             >
               {ctaLabel}
             </Link>
@@ -95,7 +95,7 @@ export function ResponsiveMobileNavbar({
             aria-controls={menuId}
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
             onClick={() => setOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @2xl:hidden"
           >
             <span aria-hidden="true" className="relative flex h-4 w-5 flex-col items-center justify-center">
               <span className={cn("block h-0.5 w-5 rounded-full bg-current transition-transform duration-200 motion-reduce:transition-none", open ? "translate-y-[1px] rotate-45" : "-translate-y-1.5")} />
@@ -109,7 +109,7 @@ export function ResponsiveMobileNavbar({
       {open && (
         <div
           id={menuId}
-          className="border-t border-border bg-surface-elevated px-4 py-4 animate-in fade-in-0 slide-in-from-top-1 duration-150 motion-reduce:animate-none md:hidden"
+          className="border-t border-border bg-surface-elevated px-4 py-4 animate-in fade-in-0 slide-in-from-top-1 duration-150 motion-reduce:animate-none @2xl:hidden"
         >
           <ul className="space-y-1">
             {links.map((link) => (

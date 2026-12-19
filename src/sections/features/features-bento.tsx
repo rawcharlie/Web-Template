@@ -22,26 +22,26 @@ export function FeaturesBento({
   className,
 }: FeaturesBentoProps) {
   return (
-    <section className={cn("w-full bg-surface px-6 py-16 sm:py-20", className)}>
-      <div className="mx-auto max-w-6xl space-y-10">
+    <section className={cn("@container w-full bg-surface px-5 py-12 @sm:px-6 @2xl:py-16", className)}>
+      <div className="mx-auto max-w-6xl space-y-8 @2xl:space-y-10">
         <div className="mx-auto max-w-2xl space-y-2 text-center">
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground @lg:text-3xl">
             {title}
           </h2>
           {description && (
-            <p className="text-sm leading-6 text-muted-foreground sm:text-base">
+            <p className="text-sm leading-6 text-muted-foreground @lg:text-base">
               {description}
             </p>
           )}
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 @3xl:grid-cols-3">
           {items.map((item) => (
             <article
               key={item.title}
               className={cn(
-                "flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface-elevated p-6 shadow-sm",
-                item.span === "wide" && "md:col-span-2"
+                "flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface-elevated p-5 shadow-sm @lg:p-6",
+                item.span === "wide" && "@3xl:col-span-2"
               )}
             >
               {item.icon && (

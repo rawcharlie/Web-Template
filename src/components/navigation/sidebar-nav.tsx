@@ -31,7 +31,7 @@ export function SidebarNav({
   return (
     <aside
       className={cn(
-        "flex w-64 flex-col rounded-xl border border-border bg-surface-elevated",
+        "flex w-64 max-w-full flex-col rounded-xl border border-border bg-surface-elevated",
         className
       )}
     >

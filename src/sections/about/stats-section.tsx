@@ -20,24 +20,24 @@ export function StatsSection({
   className,
 }: StatsSectionProps) {
   return (
-    <section className={cn("w-full bg-surface px-6 py-16 sm:py-20", className)}>
-      <div className="mx-auto max-w-6xl space-y-10">
+    <section className={cn("@container w-full bg-surface px-5 py-12 @sm:px-6 @2xl:py-16", className)}>
+      <div className="mx-auto max-w-6xl space-y-8 @2xl:space-y-10">
         {(title || description) && (
           <div className="max-w-2xl space-y-2">
             {title && (
-              <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              <h2 className="text-2xl font-semibold tracking-tight text-foreground @lg:text-3xl">
                 {title}
               </h2>
             )}
             {description && (
-              <p className="text-sm leading-6 text-muted-foreground sm:text-base">
+              <p className="text-sm leading-6 text-muted-foreground @lg:text-base">
                 {description}
               </p>
             )}
           </div>
         )}
 
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
           {stats.map((stat) => (
             <div
               key={stat.label}

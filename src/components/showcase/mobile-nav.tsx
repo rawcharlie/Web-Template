@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { Sidebar } from "@/components/showcase/sidebar";
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface MobileNavProps {
   open: boolean;
@@ -10,12 +13,41 @@ interface MobileNavProps {
 }
 
 export function MobileNav({ open, onClose }: MobileNavProps) {
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const previousActiveRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
+
+    previousActiveRef.current = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+
+      if (event.key === "Tab" && drawerRef.current) {
+        const focusable = Array.from(
+          drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (!active || active === first || !drawerRef.current.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !drawerRef.current.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -26,6 +58,7 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      previousActiveRef.current?.focus();
     };
   }, [open, onClose]);
 
@@ -43,8 +76,12 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
         aria-hidden="true"
         onClick={onClose}
       />
-      <div className="relative flex h-full w-72 max-w-[85vw] flex-col bg-surface-elevated shadow-lg animate-in slide-in-from-left duration-200 motion-reduce:animate-none">
+      <div
+        ref={drawerRef}
+        className="relative flex h-full w-72 max-w-[85vw] flex-col bg-surface-elevated shadow-lg animate-in slide-in-from-left duration-200 motion-reduce:animate-none"
+      >
         <button
+          ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Close navigation menu"

@@ -22,12 +22,12 @@ export function MinimalFooter({
   return (
     <footer
       className={cn(
-        "w-full border-t border-border bg-surface-elevated text-foreground",
+        "@container w-full border-t border-border bg-surface-elevated text-foreground",
         className
       )}
     >
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 @lg:flex-row @lg:items-center @sm:px-6">
+        <div className="flex flex-col gap-1 @lg:flex-row @lg:items-center @lg:gap-4">
           <span className="text-sm font-semibold tracking-tight">{brand}</span>
           <span className="text-xs text-muted-foreground">{copyright}</span>
         </div>

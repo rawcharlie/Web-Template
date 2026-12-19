@@ -111,12 +111,16 @@ export function RegistryPreviewCard({
           id={previewPanelId}
           role="tabpanel"
           aria-labelledby={previewTabId}
-          className="overflow-x-auto bg-surface p-6"
+          className={cn(
+            "overflow-x-auto bg-surface",
+            viewport === "mobile" ? "p-3 sm:p-6" : "p-4 sm:p-6"
+          )}
         >
           <div
             className={cn(
-              "flex min-h-40 items-center justify-center transition-all",
-              viewport !== "desktop" && "bg-background p-4",
+              "flex min-h-40 min-w-0 items-center justify-center transition-all",
+              viewport !== "desktop" &&
+                (viewport === "mobile" ? "bg-background p-2.5" : "bg-background p-4"),
               getViewportFrameClass(viewport)
             )}
           >

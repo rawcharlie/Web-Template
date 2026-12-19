@@ -25,7 +25,8 @@ import { Textarea } from "@/components/forms/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/showcase/breadcrumbs";
-import { CopyButton } from "@/components/showcase/copy-button";
+import { ThemePresets } from "@/components/showcase/theme-presets";
+import { getGlobalsCssSource } from "@/registry/source-loader";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -128,22 +129,8 @@ const ICON_SAMPLES = [
   { name: "Sparkles", Icon: Sparkles },
 ] as const;
 
-const RETHEME_SNIPPET = `/* src/app/globals.css — example Emerald brand override */
-:root {
-  --primary: #059669;
-  --primary-hover: #047857;
-  --primary-muted: #ecfdf5;
-  --ring: #059669;
-}
-
-.dark {
-  --primary: #10b981;
-  --primary-hover: #34d399;
-  --primary-muted: #064e3b;
-  --ring: #10b981;
-}`;
-
-export default function DesignSystemPage() {
+export default async function DesignSystemPage() {
+  const globalsCss = await getGlobalsCssSource();
   return (
     <div className="flex flex-col gap-12">
       <div className="space-y-4">
@@ -515,27 +502,23 @@ export default function DesignSystemPage() {
         aria-labelledby="customize-heading"
         className="space-y-4 rounded-2xl border border-border bg-surface-elevated p-6 shadow-sm"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2
-              id="customize-heading"
-              className="text-xl font-semibold tracking-tight text-foreground"
-            >
-              Customizing for a new client project
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Override semantic CSS variables inside{" "}
-              <code className="font-mono text-xs text-foreground">
-                src/app/globals.css
-              </code>{" "}
-              — every component, section, and template updates automatically.
-            </p>
-          </div>
-          <CopyButton value={RETHEME_SNIPPET} label="Copy snippet" />
+        <div>
+          <h2
+            id="customize-heading"
+            className="text-xl font-semibold tracking-tight text-foreground"
+          >
+            Customizing for a new client project
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Test client palettes live across the entire library, then copy either
+            the brand override or the full{" "}
+            <code className="font-mono text-xs text-foreground">
+              src/app/globals.css
+            </code>
+            .
+          </p>
         </div>
-        <pre className="overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono text-xs leading-6 text-foreground">
-          <code>{RETHEME_SNIPPET}</code>
-        </pre>
+        <ThemePresets globalsCss={globalsCss} />
       </section>
     </div>
   );

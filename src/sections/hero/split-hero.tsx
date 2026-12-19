@@ -30,17 +30,17 @@ export function SplitHero({
   return (
     <section
       className={cn(
-        "w-full bg-surface-elevated px-6 py-16 sm:py-24",
+        "@container w-full bg-surface-elevated px-5 py-12 @sm:px-6 @2xl:py-20",
         className
       )}
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <div className={cn("space-y-6", reverse && "lg:order-2")}>
+      <div className="mx-auto grid max-w-6xl items-center gap-8 @3xl:grid-cols-2 @3xl:gap-14">
+        <div className={cn("min-w-0 space-y-5 @lg:space-y-6", reverse && "@3xl:order-2")}>
           {badge && <Badge variant="primary">{badge}</Badge>}
-          <h1 className="text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
+          <h1 className="text-balance text-3xl font-semibold tracking-tight text-foreground @lg:text-4xl @4xl:text-5xl">
             {title}
           </h1>
-          <p className="max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+          <p className="max-w-xl text-sm leading-7 text-muted-foreground @lg:text-base @4xl:text-lg">
             {description}
           </p>
           {(primaryCta || secondaryCta) && (
@@ -79,7 +79,7 @@ export function SplitHero({
           )}
         </div>
 
-        <div className={cn("w-full", reverse && "lg:order-1")}>{media}</div>
+        <div className={cn("min-w-0 w-full", reverse && "@3xl:order-1")}>{media}</div>
       </div>
     </section>
   );

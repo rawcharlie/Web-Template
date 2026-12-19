@@ -7,7 +7,10 @@ import {
   getCategoryCount,
   getItemsByCategory,
 } from "@/registry";
-import { getRegistrySourceMap } from "@/registry/source-loader";
+import {
+  getCopyManifestMap,
+  getRegistrySourceMap,
+} from "@/registry/source-loader";
 
 export const metadata: Metadata = {
   title: "Website Templates",
@@ -16,7 +19,10 @@ export const metadata: Metadata = {
 
 export default async function TemplatesPage() {
   const templateItems = getItemsByCategory("templates");
-  const sourceMap = await getRegistrySourceMap(templateItems);
+  const [sourceMap, manifestMap] = await Promise.all([
+    getRegistrySourceMap(templateItems),
+    getCopyManifestMap(templateItems),
+  ]);
   const categories = LIBRARY_CATEGORIES.map((entry) => ({
     ...entry,
     count: getCategoryCount(entry.id),
@@ -55,6 +61,7 @@ export default async function TemplatesPage() {
             sourceCode={
               sourceMap[item.id] ?? `// Unable to read ${item.sourcePath}`
             }
+            copyManifest={manifestMap[item.id] ?? [item.sourcePath]}
           />
         ))}
       </div>
