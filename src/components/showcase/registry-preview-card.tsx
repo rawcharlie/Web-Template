@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
-import { Code2, Eye, FileCode2, Package } from "lucide-react";
+import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Code2, Eye, FileCode2, Monitor, Moon, Package, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/showcase/copy-button";
 import {
@@ -19,6 +19,17 @@ interface RegistryPreviewCardProps {
 }
 
 type CardTab = "preview" | "code";
+type PreviewTheme = "system" | "light" | "dark";
+
+function subscribePrefersDark(callback: () => void) {
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getPrefersDarkSnapshot() {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
 
 export function RegistryPreviewCard({
   item,
@@ -29,11 +40,26 @@ export function RegistryPreviewCard({
   const baseId = useId();
   const [activeTab, setActiveTab] = useState<CardTab>("preview");
   const [viewport, setViewport] = useState<ViewportSize>("desktop");
+  const [previewTheme, setPreviewTheme] = useState<PreviewTheme>("system");
+  const systemIsDark = useSyncExternalStore(
+    subscribePrefersDark,
+    getPrefersDarkSnapshot,
+    () => false
+  );
 
   const previewTabId = `${baseId}-preview-tab`;
   const codeTabId = `${baseId}-code-tab`;
   const previewPanelId = `${baseId}-preview-panel`;
   const codePanelId = `${baseId}-code-panel`;
+
+  const resolvedThemeClass =
+    previewTheme === "dark"
+      ? "dark"
+      : previewTheme === "light"
+        ? "light"
+        : systemIsDark
+          ? "dark"
+          : "light";
 
   return (
     <article
@@ -59,7 +85,39 @@ export function RegistryPreviewCard({
 
         <div className="flex flex-wrap items-center gap-2">
           {activeTab === "preview" && (
-            <ViewportToggle value={viewport} onChange={setViewport} />
+            <>
+              <div
+                role="group"
+                aria-label={`${item.name} container theme`}
+                className="inline-flex items-center rounded-lg border border-border bg-muted p-0.5"
+              >
+                {(
+                  [
+                    { value: "system", label: "System theme", Icon: Monitor },
+                    { value: "light", label: "Light container", Icon: Sun },
+                    { value: "dark", label: "Dark container", Icon: Moon },
+                  ] as const
+                ).map(({ value, label, Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-label={label}
+                    aria-pressed={previewTheme === value}
+                    title={label}
+                    onClick={() => setPreviewTheme(value)}
+                    className={cn(
+                      "inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      previewTheme === value
+                        ? "bg-surface-elevated text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+              <ViewportToggle value={viewport} onChange={setViewport} />
+            </>
           )}
           <div
             role="tablist"
@@ -111,8 +169,10 @@ export function RegistryPreviewCard({
           id={previewPanelId}
           role="tabpanel"
           aria-labelledby={previewTabId}
+          data-theme={previewTheme}
           className={cn(
-            "overflow-x-auto bg-surface",
+            "overflow-x-auto bg-surface text-foreground transition-colors",
+            resolvedThemeClass,
             viewport === "mobile" ? "p-3 sm:p-6" : "p-4 sm:p-6"
           )}
         >

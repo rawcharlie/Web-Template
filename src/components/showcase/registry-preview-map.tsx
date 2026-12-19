@@ -5,6 +5,7 @@ import { ArrowRight, Code2, Copy, Download, Edit, Home, Layers, Mail, Palette, P
 import { Alert } from "@/components/feedback/alert";
 import { useToast } from "@/components/feedback/toast";
 import { Checkbox } from "@/components/forms/checkbox";
+import { Combobox } from "@/components/forms/combobox";
 import { Input } from "@/components/forms/input";
 import { RadioGroup } from "@/components/forms/radio-group";
 import { Select } from "@/components/forms/select";
@@ -42,7 +43,10 @@ import { Tabs } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 import { AnimatedHamburger } from "@/components/ui/animated-hamburger";
+import { DataTable } from "@/components/ui/data-table";
 import { FadeIn } from "@/components/ui/fade-in";
+import { Popover } from "@/components/ui/popover";
+import { Sheet } from "@/components/ui/sheet";
 import { StaggerItem, StaggerList } from "@/components/ui/stagger-list";
 import { StatsSection } from "@/sections/about/stats-section";
 import { TeamSection } from "@/sections/about/team-section";
@@ -426,6 +430,135 @@ function HamburgerPreview() {
           onClick={() => setOpen((prev) => !prev)}
         />
       </div>
+    </div>
+  );
+}
+
+function SheetPreview() {
+  const [open, setOpen] = useState(false);
+  const [side, setSide] = useState<"right" | "left">("right");
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Button
+        variant="outline"
+        onClick={() => {
+          setSide("left");
+          setOpen(true);
+        }}
+      >
+        Open Left Sheet
+      </Button>
+      <Button
+        onClick={() => {
+          setSide("right");
+          setOpen(true);
+        }}
+      >
+        Open Right Sheet
+      </Button>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        side={side}
+        title="Filter Results"
+        description="Slide-over panel with focus trap and Escape dismissal."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => setOpen(false)}>Apply Filters</Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <Checkbox label="Include dark theme tokens" defaultChecked />
+          <Checkbox label="Zero external images" defaultChecked />
+          <Checkbox label="Animated transitions" />
+        </div>
+      </Sheet>
+    </div>
+  );
+}
+
+function ComboboxPreview() {
+  const [value, setValue] = useState("next");
+  return (
+    <div className="w-full max-w-sm space-y-2">
+      <Combobox
+        label="Framework"
+        value={value}
+        onValueChange={setValue}
+        placeholder="Search frameworks..."
+        helperText={`Selected value: ${value || "none"}`}
+        options={[
+          { value: "next", label: "Next.js", description: "App Router + RSC" },
+          { value: "react", label: "React (Vite)", description: "SPA starter" },
+          { value: "astro", label: "Astro", description: "Content-focused sites" },
+          { value: "remix", label: "Remix", description: "Web standards router" },
+          { value: "svelte", label: "SvelteKit", description: "Compiler-first UI" },
+        ]}
+      />
+    </div>
+  );
+}
+
+interface SampleClientRow {
+  id: string;
+  client: string;
+  template: string;
+  status: "Live" | "Review" | "Draft";
+  value: number;
+}
+
+const SAMPLE_ROWS: SampleClientRow[] = [
+  { id: "1", client: "BrightSmile Dental", template: "Dental Clinic", status: "Live", value: 3200 },
+  { id: "2", client: "Cedarline Stay", template: "Homestay & Hotel", status: "Review", value: 2800 },
+  { id: "3", client: "PulseFlow Inc.", template: "SaaS Landing", status: "Live", value: 4500 },
+  { id: "4", client: "Meridian Advisory", template: "Business Site", status: "Draft", value: 3800 },
+  { id: "5", client: "Atelier Goods", template: "E-commerce", status: "Review", value: 5100 },
+  { id: "6", client: "Alex Rivera", template: "Portfolio", status: "Live", value: 1900 },
+];
+
+function DataTablePreview() {
+  return (
+    <div className="w-full">
+      <DataTable
+        data={SAMPLE_ROWS}
+        pageSize={4}
+        searchPlaceholder="Search sample clients..."
+        columns={[
+          { key: "client", header: "Client", sortable: true },
+          { key: "template", header: "Template", sortable: true },
+          {
+            key: "status",
+            header: "Status",
+            sortable: true,
+            render: (row) => (
+              <Badge
+                variant={
+                  row.status === "Live"
+                    ? "success"
+                    : row.status === "Review"
+                      ? "warning"
+                      : "secondary"
+                }
+              >
+                {row.status}
+              </Badge>
+            ),
+          },
+          {
+            key: "value",
+            header: "Budget",
+            sortable: true,
+            align: "right",
+            render: (row) => (
+              <span className="font-mono text-xs">${row.value.toLocaleString()}</span>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -1126,6 +1259,26 @@ export function renderRegistryPreview(id: string): ReactNode {
       );
     case "animated-hamburger":
       return <HamburgerPreview />;
+    case "sheet":
+      return <SheetPreview />;
+    case "popover":
+      return (
+        <div className="flex flex-wrap items-center justify-center gap-4 pb-20">
+          <Popover triggerLabel="Open Popover">
+            <div className="space-y-2">
+              <p className="font-semibold text-foreground">Quick settings</p>
+              <p className="text-xs leading-5 text-muted-foreground">
+                Click outside or press Escape to dismiss and restore focus.
+              </p>
+              <Switch label="Auto-save drafts" defaultChecked />
+            </div>
+          </Popover>
+        </div>
+      );
+    case "combobox":
+      return <ComboboxPreview />;
+    case "data-table":
+      return <DataTablePreview />;
     default:
       return (
         <p className="text-sm text-muted-foreground">

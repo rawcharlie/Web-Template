@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Code2, ExternalLink, Eye, FolderGit2, Package } from "lucide-react";
+import { Check, Code2, Download, ExternalLink, Eye, FolderGit2, Package } from "lucide-react";
+import { createZipBlob, type ZipFileEntry } from "@/lib/zip";
 import { CopyButton } from "@/components/showcase/copy-button";
 import {
   ViewportToggle,
@@ -15,6 +16,7 @@ interface TemplateCardProps {
   item: LibraryItemMetadata;
   sourceCode: string;
   copyManifest: string[];
+  bundleFiles: ZipFileEntry[];
 }
 
 type TemplatePanel = "none" | "preview" | "code" | "files";
@@ -23,12 +25,28 @@ export function TemplateCard({
   item,
   sourceCode,
   copyManifest,
+  bundleFiles,
 }: TemplateCardProps) {
   const [panel, setPanel] = useState<TemplatePanel>("none");
   const [viewport, setViewport] = useState<ViewportSize>("desktop");
+  const [downloaded, setDownloaded] = useState(false);
 
   const togglePanel = (next: TemplatePanel) => {
     setPanel((prev) => (prev === next ? "none" : next));
+  };
+
+  const handleDownloadZip = () => {
+    const blob = createZipBlob(bundleFiles);
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `webcraft-${item.id}.zip`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setDownloaded(true);
+    setTimeout(() => setDownloaded(false), 2000);
   };
 
   const manifestText = copyManifest.join("\n");
@@ -85,6 +103,24 @@ export function TemplateCard({
             >
               <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
               {panel === "code" ? "Hide Code" : "View Code"}
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadZip}
+              aria-live="polite"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {downloaded ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+                  Downloaded
+                </>
+              ) : (
+                <>
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Download .zip
+                </>
+              )}
             </button>
             <CopyButton value={sourceCode} label="Copy" copiedLabel="Copied" />
           </div>

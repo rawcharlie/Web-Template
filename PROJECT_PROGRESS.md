@@ -26,10 +26,27 @@
   - Converted `/templates/preview/[slug]` to static prerendering (`●` SSG) using `TemplatePreviewChrome` (`Suspense` + client `useSearchParams`).
   - Added recursive local `@/` import tracing (`getCopyManifestMap`) and a **Files (N)** production copy checklist on every `TemplateCard`.
   - Added live brand `ThemePresets` (Blue, Emerald, Violet, Amber, Monochrome) with dark-mode sync and a **Copy full `globals.css`** button on `/design-system`.
+- **Docs Starter Blueprint & ZIP Download**:
+  - Added pure-TypeScript, zero-dependency ZIP archive builder (`src/lib/zip.ts`).
+  - Added `StarterDownloadButton` (`src/components/showcase/starter-download-button.tsx`) bundling the fixed client folder structure plus live `globals.css`, `utils.ts`, `layout.tsx`, `page.tsx`, `site.ts`, and folder README guides into `webcraft-starter-structure.zip`.
+  - Expanded `/docs` with the **Fixed Client Project Structure**, one-click **Download Starter Structure (.zip)** button, and an **8-step production build guide**.
+- **System-Theme Containers, Template ZIP Bundles & Cmd+K Palette**:
+  - Updated `src/app/globals.css` with `:root, .light` and scoped `@custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));` so individual containers can safely render System, Light, or Dark independently.
+  - Added per-card **System / Light / Dark** container theme switcher to `RegistryPreviewCard`.
+  - Added one-click **Download `.zip`** bundle button to every `TemplateCard` (template + all traced `@/` files + `globals.css` + `README.md`).
+  - Added global `Cmd+K` / `Ctrl+K` **CommandPalette** with keyboard navigation and header Quick jump trigger.
+- **Everyday Production Components Batch (58 total items)**:
+  - `src/components/ui/sheet.tsx` — slide-over drawer (`left`, `right`, `top`, `bottom`) with focus trapping, `Escape`, scroll lock, and `tw-animate-css` transitions.
+  - `src/components/ui/popover.tsx` — anchored floating panel with click-outside, `Escape`, and focus restoration.
+  - `src/components/forms/combobox.tsx` — searchable autocomplete with keyboard navigation, clear button, and error/helper wiring.
+  - `src/components/ui/data-table.tsx` — typed sortable, searchable, paginated table reusing `Pagination` with `aria-sort`.
+- **Design System Project Kit Builder**:
+  - Created shared `src/lib/theme-presets.ts` (`THEME_PRESETS`, `RADIUS_PRESETS`, `buildOverrideCss`, `bakeThemeIntoGlobalsCss`).
+  - Built `ProjectKitBuilder` (`src/components/showcase/project-kit-builder.tsx`) on `/design-system` allowing selection of project (`Blank Starter` + all 6 templates), live brand color theme, and corner radius style — downloading a ready-to-drop `.zip` with pre-themed `globals.css`, wired `page.tsx`/`layout.tsx`, `site.ts`, and every traced local `@/` file.
 
 ## Current Phase
 
-- **Production Polish Pass complete — all checks verified**
+- **58 registered items + Project Kit Builder — ready for commit**
 
 ## Remaining Local Steps (Optional)
 

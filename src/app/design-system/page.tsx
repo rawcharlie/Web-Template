@@ -25,8 +25,18 @@ import { Textarea } from "@/components/forms/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/showcase/breadcrumbs";
+import {
+  ProjectKitBuilder,
+  type ProjectKitOption,
+} from "@/components/showcase/project-kit-builder";
 import { ThemePresets } from "@/components/showcase/theme-presets";
-import { getGlobalsCssSource } from "@/registry/source-loader";
+import { getItemsByCategory } from "@/registry";
+import {
+  getCopyManifestMap,
+  getGlobalsCssSource,
+  getTemplateBundleMap,
+  getUtilsTsSource,
+} from "@/registry/source-loader";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -129,8 +139,69 @@ const ICON_SAMPLES = [
   { name: "Sparkles", Icon: Sparkles },
 ] as const;
 
+const TEMPLATE_ENTRY_MAP: Record<
+  string,
+  { component: string; importPath: string }
+> = {
+  "dental-clinic": {
+    component: "DentalClinicTemplate",
+    importPath: "@/templates/healthcare/dental-clinic-template",
+  },
+  "homestay-hotel": {
+    component: "HomestayHotelTemplate",
+    importPath: "@/templates/hospitality/homestay-hotel-template",
+  },
+  "developer-portfolio": {
+    component: "DeveloperPortfolioTemplate",
+    importPath: "@/templates/portfolio/developer-portfolio-template",
+  },
+  "saas-landing": {
+    component: "SaasLandingTemplate",
+    importPath: "@/templates/saas/saas-landing-template",
+  },
+  "business-website": {
+    component: "BusinessWebsiteTemplate",
+    importPath: "@/templates/business/business-website-template",
+  },
+  "ecommerce-storefront": {
+    component: "EcommerceStorefrontTemplate",
+    importPath: "@/templates/ecommerce/ecommerce-storefront-template",
+  },
+};
+
 export default async function DesignSystemPage() {
-  const globalsCss = await getGlobalsCssSource();
+  const templates = getItemsByCategory("templates");
+  const [globalsCss, utilsTs, manifestMap] = await Promise.all([
+    getGlobalsCssSource(),
+    getUtilsTsSource(),
+    getCopyManifestMap(templates),
+  ]);
+  const bundleMap = await getTemplateBundleMap(templates, manifestMap);
+
+  const projectOptions: ProjectKitOption[] = [
+    {
+      id: "blank-starter",
+      name: "Blank Starter",
+      description: "Clean folder structure + pre-themed tokens ready for copy-paste.",
+      dependencies: ["clsx", "tailwind-merge", "lucide-react", "motion"],
+      bundleFiles: [],
+    },
+    ...templates.map((item) => {
+      const entry = TEMPLATE_ENTRY_MAP[item.id];
+      return {
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        entryComponent: entry?.component,
+        entryImportPath: entry?.importPath,
+        dependencies: Array.from(
+          new Set(["clsx", "tailwind-merge", "lucide-react", "motion", ...item.dependencies])
+        ),
+        bundleFiles: bundleMap[item.id] ?? [],
+      };
+    }),
+  ];
+
   return (
     <div className="flex flex-col gap-12">
       <div className="space-y-4">
@@ -154,6 +225,12 @@ export default async function DesignSystemPage() {
           <Badge variant="primary">Tailwind CSS v4 Tokens</Badge>
         </div>
       </div>
+
+      <ProjectKitBuilder
+        projects={projectOptions}
+        globalsCss={globalsCss}
+        utilsTs={utilsTs}
+      />
 
       <section aria-labelledby="color-tokens-heading" className="space-y-4">
         <h2

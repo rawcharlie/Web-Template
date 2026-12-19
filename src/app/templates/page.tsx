@@ -10,6 +10,7 @@ import {
 import {
   getCopyManifestMap,
   getRegistrySourceMap,
+  getTemplateBundleMap,
 } from "@/registry/source-loader";
 
 export const metadata: Metadata = {
@@ -23,6 +24,7 @@ export default async function TemplatesPage() {
     getRegistrySourceMap(templateItems),
     getCopyManifestMap(templateItems),
   ]);
+  const bundleMap = await getTemplateBundleMap(templateItems, manifestMap);
   const categories = LIBRARY_CATEGORIES.map((entry) => ({
     ...entry,
     count: getCategoryCount(entry.id),
@@ -62,6 +64,7 @@ export default async function TemplatesPage() {
               sourceMap[item.id] ?? `// Unable to read ${item.sourcePath}`
             }
             copyManifest={manifestMap[item.id] ?? [item.sourcePath]}
+            bundleFiles={bundleMap[item.id] ?? []}
           />
         ))}
       </div>

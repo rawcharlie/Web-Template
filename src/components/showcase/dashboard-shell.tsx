@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { MotionConfig } from "motion/react";
+import { CommandPalette } from "@/components/showcase/command-palette";
 import { Header } from "@/components/showcase/header";
 import { MobileNav } from "@/components/showcase/mobile-nav";
 import { Sidebar } from "@/components/showcase/sidebar";
@@ -10,6 +11,18 @@ import { Sidebar } from "@/components/showcase/sidebar";
 export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   if (pathname.startsWith("/templates/preview")) {
     return (
@@ -29,11 +42,17 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </div>
 
         <MobileNav open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
+        <CommandPalette
+          key={paletteOpen ? "open" : "closed"}
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+        />
 
         <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
           <Header
             mobileNavOpen={mobileNavOpen}
             onToggleMobileNav={() => setMobileNavOpen((prev) => !prev)}
+            onOpenCommandPalette={() => setPaletteOpen(true)}
           />
           <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
             {children}

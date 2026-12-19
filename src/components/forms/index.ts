@@ -8,3 +8,8 @@ export {
   type RadioOption,
 } from "./radio-group";
 export { Switch, type SwitchProps } from "./switch";
+export {
+  Combobox,
+  type ComboboxOption,
+  type ComboboxProps,
+} from "./combobox";

@@ -828,6 +828,61 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     addedAt: "2026-12-19",
     featured: true,
   },
+  {
+    id: "sheet",
+    name: "Sheet",
+    description:
+      "Slide-over drawer panel (left, right, top, bottom) with focus trapping, Escape dismiss, scroll lock, and smooth animations.",
+    category: "ui",
+    tags: ["sheet", "drawer", "panel", "overlay", "mobile"],
+    sourcePath: "src/components/ui/sheet.tsx",
+    dependencies: ["lucide-react", "clsx", "tailwind-merge", "tw-animate-css"],
+    usageExample: `<Sheet open={open} onClose={() => setOpen(false)} title="Filters" side="right">
+  Filter controls go here.
+</Sheet>`,
+    addedAt: "2026-12-19",
+    featured: true,
+  },
+  {
+    id: "popover",
+    name: "Popover",
+    description:
+      "Floating anchored panel with click-outside closing, Escape dismissal, focus restoration, and smooth entrance transition.",
+    category: "ui",
+    tags: ["popover", "floating", "overlay", "menu"],
+    sourcePath: "src/components/ui/popover.tsx",
+    dependencies: ["clsx", "tailwind-merge", "tw-animate-css"],
+    usageExample: `<Popover triggerLabel="Options" align="left">
+  Quick settings content.
+</Popover>`,
+    addedAt: "2026-12-19",
+  },
+  {
+    id: "combobox",
+    name: "Combobox",
+    description:
+      "Searchable autocomplete select control with keyboard navigation, clear button, descriptions, empty state, and error handling.",
+    category: "forms",
+    tags: ["combobox", "autocomplete", "search", "select", "form"],
+    sourcePath: "src/components/forms/combobox.tsx",
+    dependencies: ["lucide-react", "clsx", "tailwind-merge", "tw-animate-css"],
+    usageExample: `<Combobox label="Framework" options={[{ value: "next", label: "Next.js" }]} />`,
+    addedAt: "2026-12-19",
+    featured: true,
+  },
+  {
+    id: "data-table",
+    name: "Data Table",
+    description:
+      "Typed sortable, searchable, paginated table reusing Pagination with responsive horizontal scroll and accessible aria-sort headers.",
+    category: "ui",
+    tags: ["table", "data", "sort", "search", "pagination"],
+    sourcePath: "src/components/ui/data-table.tsx",
+    dependencies: ["lucide-react", "clsx", "tailwind-merge"],
+    usageExample: `<DataTable data={rows} columns={[{ key: "name", header: "Name", sortable: true }]} pageSize={5} />`,
+    addedAt: "2026-12-19",
+    featured: true,
+  },
 ];
 
 export function getItemsByCategory(

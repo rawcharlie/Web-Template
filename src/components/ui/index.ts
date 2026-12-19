@@ -58,3 +58,10 @@ export {
   AnimatedHamburger,
   type AnimatedHamburgerProps,
 } from "./animated-hamburger";
+export { Sheet, type SheetProps, type SheetSide } from "./sheet";
+export { Popover, type PopoverProps } from "./popover";
+export {
+  DataTable,
+  type DataTableColumn,
+  type DataTableProps,
+} from "./data-table";

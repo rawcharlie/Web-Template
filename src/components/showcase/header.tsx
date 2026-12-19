@@ -9,9 +9,14 @@ import { ThemeToggle } from "@/components/showcase/theme-toggle";
 interface HeaderProps {
   mobileNavOpen: boolean;
   onToggleMobileNav: () => void;
+  onOpenCommandPalette: () => void;
 }
 
-export function Header({ mobileNavOpen, onToggleMobileNav }: HeaderProps) {
+export function Header({
+  mobileNavOpen,
+  onToggleMobileNav,
+  onOpenCommandPalette,
+}: HeaderProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
 
@@ -54,10 +59,19 @@ export function Header({ mobileNavOpen, onToggleMobileNav }: HeaderProps) {
         </form>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5">
-        <span className="hidden rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-muted-foreground md:inline-flex">
-          v0.1.0
-        </span>
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={onOpenCommandPalette}
+          aria-label="Open command palette"
+          className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="hidden md:inline">Quick jump</span>
+          <kbd className="hidden rounded border border-border bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground md:inline">
+            Ctrl K
+          </kbd>
+        </button>
         <ThemeToggle />
       </div>
     </header>

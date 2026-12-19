@@ -103,3 +103,44 @@ export async function getCopyManifestMap(
 export async function getGlobalsCssSource(): Promise<string> {
   return readRegistrySource("src/app/globals.css");
 }
+
+export async function getUtilsTsSource(): Promise<string> {
+  return readRegistrySource("src/lib/utils.ts");
+}
+
+export async function getTemplateBundleMap(
+  items: LibraryItemMetadata[],
+  manifestMap: Record<string, string[]>
+): Promise<Record<string, Array<{ path: string; content: string }>>> {
+  const globalsCss = await getGlobalsCssSource();
+
+  const entries = await Promise.all(
+    items.map(async (item) => {
+      const files = manifestMap[item.id] ?? [item.sourcePath];
+      const prefix = `webcraft-${item.id}`;
+      const bundled: Array<{ path: string; content: string }> = [
+        {
+          path: `${prefix}/README.md`,
+          content: `# ${item.name}\n\n${item.description}\n\n## Required npm packages\n\n\`\`\`bash\nnpm install ${item.dependencies.join(" ")}\n\`\`\`\n\n## Usage\n\n\`\`\`tsx\n${item.usageExample}\n\`\`\`\n\nCopy everything under \`src/\` into your Next.js App Router project (with \`@/*\` import alias).\n`,
+        },
+        {
+          path: `${prefix}/src/app/globals.css`,
+          content: globalsCss,
+        },
+      ];
+
+      for (const filePath of files) {
+        try {
+          const content = await readRegistrySource(filePath);
+          bundled.push({ path: `${prefix}/${filePath}`, content });
+        } catch {
+          // Skip unreadable files safely.
+        }
+      }
+
+      return [item.id, bundled] as const;
+    })
+  );
+
+  return Object.fromEntries(entries);
+}
