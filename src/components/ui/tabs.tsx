@@ -116,11 +116,12 @@ export function Tabs({
 
       {activeItem && (
         <div
+          key={activeItem.value}
           id={`${baseId}-panel-${activeItem.value}`}
           role="tabpanel"
           aria-labelledby={`${baseId}-tab-${activeItem.value}`}
           tabIndex={0}
-          className="rounded-lg border border-border bg-surface-elevated p-4 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-lg border border-border bg-surface-elevated p-4 text-sm text-foreground animate-in fade-in-0 duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:animate-none"
         >
           {activeItem.content}
         </div>

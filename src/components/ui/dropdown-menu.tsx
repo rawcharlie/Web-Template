@@ -109,7 +109,7 @@ export function DropdownMenu({
           id={menuId}
           role="menu"
           className={cn(
-            "absolute top-full z-40 mt-2 min-w-48 overflow-hidden rounded-xl border border-border bg-surface-elevated p-1.5 shadow-lg",
+            "absolute top-full z-40 mt-2 min-w-48 overflow-hidden rounded-xl border border-border bg-surface-elevated p-1.5 shadow-lg animate-in fade-in-0 zoom-in-95 slide-in-from-top-1 duration-150 motion-reduce:animate-none",
             align === "right" ? "right-0" : "left-0"
           )}
         >

@@ -101,9 +101,9 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
 
       <div className="shrink-0 border-t border-border p-4">
         <div className="rounded-lg border border-border bg-surface p-3">
-          <p className="text-xs font-medium text-foreground">WebCraft UI v0.1.0</p>
+          <p className="text-xs font-medium text-foreground">WebCraft UI v0.2.0</p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            49 reusable items ready across UI, Forms, Navigation, Sections &amp; Templates.
+            54 reusable items with Motion, tw-animate-css &amp; responsive mobile navbars.
           </p>
         </div>
       </div>

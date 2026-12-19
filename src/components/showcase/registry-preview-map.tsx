@@ -40,6 +40,10 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
 import { Tooltip } from "@/components/ui/tooltip";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
+import { AnimatedHamburger } from "@/components/ui/animated-hamburger";
+import { FadeIn } from "@/components/ui/fade-in";
+import { StaggerItem, StaggerList } from "@/components/ui/stagger-list";
 import { StatsSection } from "@/sections/about/stats-section";
 import { TeamSection } from "@/sections/about/team-section";
 import { ContactSection } from "@/sections/contact/contact-section";
@@ -307,6 +311,119 @@ function TransparentNavbarPreview() {
           ]}
           ctaLabel="Book Now"
           scrolled={scrolled}
+        />
+      </div>
+    </div>
+  );
+}
+
+function FadeInPreview() {
+  const [replayKey, setReplayKey] = useState(0);
+  return (
+    <div className="flex w-full flex-col items-center gap-4">
+      <div className="grid w-full max-w-lg gap-3 sm:grid-cols-3">
+        <FadeIn key={`up-${replayKey}`} direction="up" delay={0}>
+          <div className="rounded-lg border border-border bg-surface-elevated p-4 text-center text-xs font-medium shadow-sm">
+            Up
+          </div>
+        </FadeIn>
+        <FadeIn key={`left-${replayKey}`} direction="left" delay={0.1}>
+          <div className="rounded-lg border border-border bg-surface-elevated p-4 text-center text-xs font-medium shadow-sm">
+            Left
+          </div>
+        </FadeIn>
+        <FadeIn key={`none-${replayKey}`} direction="none" delay={0.2}>
+          <div className="rounded-lg border border-border bg-surface-elevated p-4 text-center text-xs font-medium shadow-sm">
+            Fade
+          </div>
+        </FadeIn>
+      </div>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setReplayKey((prev) => prev + 1)}
+      >
+        Replay Animation
+      </Button>
+    </div>
+  );
+}
+
+function StaggerPreview() {
+  const [replayKey, setReplayKey] = useState(0);
+  return (
+    <div className="flex w-full flex-col items-center gap-4">
+      <StaggerList
+        key={replayKey}
+        className="grid w-full max-w-lg grid-cols-2 gap-3 sm:grid-cols-4"
+      >
+        {["Design", "Build", "Animate", "Ship"].map((label) => (
+          <StaggerItem key={label}>
+            <div className="rounded-lg border border-border bg-surface-elevated p-3 text-center text-xs font-medium shadow-sm">
+              {label}
+            </div>
+          </StaggerItem>
+        ))}
+      </StaggerList>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setReplayKey((prev) => prev + 1)}
+      >
+        Replay Stagger
+      </Button>
+    </div>
+  );
+}
+
+function CounterPreview() {
+  const [replayKey, setReplayKey] = useState(0);
+  return (
+    <div className="flex w-full flex-col items-center gap-4">
+      <div className="grid w-full max-w-md grid-cols-3 gap-4 text-center">
+        <div>
+          <p className="text-2xl font-semibold text-foreground">
+            <AnimatedCounter key={`a-${replayKey}`} value={54} suffix="+" />
+          </p>
+          <p className="text-xs text-muted-foreground">Items</p>
+        </div>
+        <div>
+          <p className="text-2xl font-semibold text-foreground">
+            <AnimatedCounter key={`b-${replayKey}`} value={99.9} decimals={1} suffix="%" />
+          </p>
+          <p className="text-xs text-muted-foreground">Target Score</p>
+        </div>
+        <div>
+          <p className="text-2xl font-semibold text-foreground">
+            <AnimatedCounter key={`c-${replayKey}`} value={1200} />
+          </p>
+          <p className="text-xs text-muted-foreground">Downloads</p>
+        </div>
+      </div>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setReplayKey((prev) => prev + 1)}
+      >
+        Replay Counter
+      </Button>
+    </div>
+  );
+}
+
+function HamburgerPreview() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex items-center gap-4">
+      <AnimatedHamburger open={open} onClick={() => setOpen((prev) => !prev)} />
+      <span className="text-xs text-muted-foreground">
+        State: <strong className="text-foreground">{open ? "Open (X)" : "Closed (≡)"}</strong>
+      </span>
+      <div className="rounded-lg bg-slate-900 p-2">
+        <AnimatedHamburger
+          tone="light"
+          open={open}
+          onClick={() => setOpen((prev) => !prev)}
         />
       </div>
     </div>
@@ -986,6 +1103,29 @@ export function renderRegistryPreview(id: string): ReactNode {
           />
         </div>
       );
+    case "fade-in":
+      return <FadeInPreview />;
+    case "stagger-list":
+      return <StaggerPreview />;
+    case "animated-counter":
+      return <CounterPreview />;
+    case "scroll-progress":
+      return (
+        <div className="w-full max-w-md space-y-3">
+          <div className="overflow-hidden rounded-full bg-muted">
+            <div className="h-1.5 w-2/3 rounded-full bg-primary" />
+          </div>
+          <p className="text-center text-xs text-muted-foreground">
+            Fixed top reading bar powered by{" "}
+            <code className="font-mono text-foreground">useScroll</code> +{" "}
+            <code className="font-mono text-foreground">useSpring</code>. Drop{" "}
+            <code className="font-mono text-foreground">&lt;ScrollProgress /&gt;</code>{" "}
+            into any page layout to track vertical scroll.
+          </p>
+        </div>
+      );
+    case "animated-hamburger":
+      return <HamburgerPreview />;
     default:
       return (
         <p className="text-sm text-muted-foreground">

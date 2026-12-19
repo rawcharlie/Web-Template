@@ -39,11 +39,11 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
       aria-label="Mobile navigation"
     >
       <div
-        className="fixed inset-0 bg-foreground/30 backdrop-blur-xs"
+        className="fixed inset-0 bg-foreground/30 backdrop-blur-xs animate-in fade-in-0 duration-150 motion-reduce:animate-none"
         aria-hidden="true"
         onClick={onClose}
       />
-      <div className="relative flex h-full w-72 max-w-[85vw] flex-col bg-surface-elevated shadow-lg">
+      <div className="relative flex h-full w-72 max-w-[85vw] flex-col bg-surface-elevated shadow-lg animate-in slide-in-from-left duration-200 motion-reduce:animate-none">
         <button
           type="button"
           onClick={onClose}

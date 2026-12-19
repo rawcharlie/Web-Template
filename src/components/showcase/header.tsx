@@ -2,14 +2,16 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Menu, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import { AnimatedHamburger } from "@/components/ui/animated-hamburger";
 import { ThemeToggle } from "@/components/showcase/theme-toggle";
 
 interface HeaderProps {
-  onOpenMobileNav: () => void;
+  mobileNavOpen: boolean;
+  onToggleMobileNav: () => void;
 }
 
-export function Header({ onOpenMobileNav }: HeaderProps) {
+export function Header({ mobileNavOpen, onToggleMobileNav }: HeaderProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
 
@@ -24,16 +26,13 @@ export function Header({ onOpenMobileNav }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <button
-          type="button"
-          onClick={onOpenMobileNav}
-          aria-label="Open navigation menu"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-elevated text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
-        >
-          <Menu className="h-4 w-4" aria-hidden="true" />
-        </button>
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-background/85 px-3 backdrop-blur-md sm:gap-3 sm:px-6 lg:px-8">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+        <AnimatedHamburger
+          open={mobileNavOpen}
+          onClick={onToggleMobileNav}
+          className="bg-surface-elevated lg:hidden"
+        />
 
         <form
           onSubmit={handleSubmit}

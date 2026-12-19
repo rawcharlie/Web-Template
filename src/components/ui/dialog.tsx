@@ -62,14 +62,14 @@ export function Dialog({
       aria-describedby={description ? descriptionId : undefined}
     >
       <div
-        className="fixed inset-0 bg-foreground/35 backdrop-blur-xs"
+        className="fixed inset-0 bg-foreground/35 backdrop-blur-xs animate-in fade-in-0 duration-150 motion-reduce:animate-none"
         aria-hidden="true"
         onClick={onClose}
       />
 
       <div
         className={cn(
-          "relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-surface-elevated text-foreground shadow-lg",
+          "relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-surface-elevated text-foreground shadow-lg animate-in fade-in-0 zoom-in-95 duration-200 motion-reduce:animate-none",
           className
         )}
       >

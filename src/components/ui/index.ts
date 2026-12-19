@@ -35,3 +35,26 @@ export {
   type DropdownMenuItem,
   type DropdownMenuProps,
 } from "./dropdown-menu";
+export {
+  FadeIn,
+  type FadeInDirection,
+  type FadeInProps,
+} from "./fade-in";
+export {
+  StaggerItem,
+  StaggerList,
+  type StaggerItemProps,
+  type StaggerListProps,
+} from "./stagger-list";
+export {
+  AnimatedCounter,
+  type AnimatedCounterProps,
+} from "./animated-counter";
+export {
+  ScrollProgress,
+  type ScrollProgressProps,
+} from "./scroll-progress";
+export {
+  AnimatedHamburger,
+  type AnimatedHamburgerProps,
+} from "./animated-hamburger";

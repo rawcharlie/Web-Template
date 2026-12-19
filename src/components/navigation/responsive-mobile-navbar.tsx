@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface ResponsiveNavLink {
@@ -53,23 +52,23 @@ export function ResponsiveMobileNavbar({
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6"
       >
         <Link
           href={brandHref}
-          className="text-base font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+          className="min-w-0 truncate rounded-sm text-base font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {brand}
         </Link>
 
         <ul className="hidden items-center gap-6 md:flex">
           {links.map((link) => (
-            <li key={`${link.href}-${link.label}`}>
+            <li key={`${link.href}-${link.label}`} className="shrink-0">
               <Link
                 href={link.href}
                 aria-current={link.active ? "page" : undefined}
                 className={cn(
-                  "text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm",
+                  "whitespace-nowrap rounded-sm text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   link.active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -81,11 +80,11 @@ export function ResponsiveMobileNavbar({
           ))}
         </ul>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {ctaLabel && (
             <Link
               href={ctaHref}
-              className="hidden h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
+              className="hidden h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
             >
               {ctaLabel}
             </Link>
@@ -96,13 +95,13 @@ export function ResponsiveMobileNavbar({
             aria-controls={menuId}
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
             onClick={() => setOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
           >
-            {open ? (
-              <X className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Menu className="h-4 w-4" aria-hidden="true" />
-            )}
+            <span aria-hidden="true" className="relative flex h-4 w-5 flex-col items-center justify-center">
+              <span className={cn("block h-0.5 w-5 rounded-full bg-current transition-transform duration-200 motion-reduce:transition-none", open ? "translate-y-[1px] rotate-45" : "-translate-y-1.5")} />
+              <span className={cn("block h-0.5 w-5 rounded-full bg-current transition-opacity duration-150 motion-reduce:transition-none", open ? "opacity-0" : "opacity-100")} />
+              <span className={cn("block h-0.5 w-5 rounded-full bg-current transition-transform duration-200 motion-reduce:transition-none", open ? "-translate-y-[3px] -rotate-45" : "translate-y-1.5")} />
+            </span>
           </button>
         </div>
       </nav>
@@ -110,7 +109,7 @@ export function ResponsiveMobileNavbar({
       {open && (
         <div
           id={menuId}
-          className="border-t border-border bg-surface-elevated px-4 py-4 md:hidden"
+          className="border-t border-border bg-surface-elevated px-4 py-4 animate-in fade-in-0 slide-in-from-top-1 duration-150 motion-reduce:animate-none md:hidden"
         >
           <ul className="space-y-1">
             {links.map((link) => (

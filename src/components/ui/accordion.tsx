@@ -74,7 +74,7 @@ export function Accordion({
                 id={panelId}
                 role="region"
                 aria-labelledby={triggerId}
-                className="border-t border-border/60 bg-surface px-5 py-4 text-sm leading-6 text-muted-foreground"
+                className="border-t border-border/60 bg-surface px-5 py-4 text-sm leading-6 text-muted-foreground animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none"
               >
                 {item.content}
               </div>

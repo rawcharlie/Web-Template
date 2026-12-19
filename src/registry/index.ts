@@ -761,6 +761,73 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     usageExample: `<EcommerceStorefrontTemplate storeName="Atelier Goods" />`,
     addedAt: "2026-12-19",
   },
+  {
+    id: "fade-in",
+    name: "Fade In",
+    description:
+      "Viewport-triggered entrance animation powered by motion/react with directional offset, delay, and reduced-motion support.",
+    category: "ui",
+    tags: ["animation", "motion", "reveal", "scroll"],
+    sourcePath: "src/components/ui/fade-in.tsx",
+    dependencies: ["motion", "clsx", "tailwind-merge"],
+    usageExample: `<FadeIn direction="up" delay={0.1}>
+  <Card>Smoothly revealed content</Card>
+</FadeIn>`,
+    addedAt: "2026-12-19",
+    featured: true,
+  },
+  {
+    id: "stagger-list",
+    name: "Stagger List",
+    description:
+      "Sequenced parent/child reveal wrapper using motion/react staggerChildren with reduced-motion fallback.",
+    category: "ui",
+    tags: ["animation", "motion", "stagger", "list"],
+    sourcePath: "src/components/ui/stagger-list.tsx",
+    dependencies: ["motion", "clsx", "tailwind-merge"],
+    usageExample: `<StaggerList className="grid gap-3 sm:grid-cols-3">
+  <StaggerItem>Item 1</StaggerItem>
+  <StaggerItem>Item 2</StaggerItem>
+</StaggerList>`,
+    addedAt: "2026-12-19",
+  },
+  {
+    id: "animated-counter",
+    name: "Animated Counter",
+    description:
+      "Scroll-triggered number tween built with motion/react useInView and animate, supporting prefix, suffix, and decimals.",
+    category: "ui",
+    tags: ["animation", "counter", "stats", "motion"],
+    sourcePath: "src/components/ui/animated-counter.tsx",
+    dependencies: ["motion", "clsx", "tailwind-merge"],
+    usageExample: `<AnimatedCounter value={1250} suffix="+" duration={1.2} />`,
+    addedAt: "2026-12-19",
+  },
+  {
+    id: "scroll-progress",
+    name: "Scroll Progress",
+    description:
+      "Smooth spring-damped top reading progress bar driven by motion/react useScroll and useSpring.",
+    category: "ui",
+    tags: ["animation", "scroll", "progress", "motion"],
+    sourcePath: "src/components/ui/scroll-progress.tsx",
+    dependencies: ["motion", "clsx", "tailwind-merge"],
+    usageExample: `<ScrollProgress className="bg-primary" />`,
+    addedAt: "2026-12-19",
+  },
+  {
+    id: "animated-hamburger",
+    name: "Animated Hamburger",
+    description:
+      "Accessible 3-bar-to-X morphing mobile menu button using pure CSS transforms with reduced-motion support.",
+    category: "ui",
+    tags: ["animation", "hamburger", "menu", "mobile"],
+    sourcePath: "src/components/ui/animated-hamburger.tsx",
+    dependencies: ["clsx", "tailwind-merge"],
+    usageExample: `<AnimatedHamburger open={open} onClick={() => setOpen((v) => !v)} />`,
+    addedAt: "2026-12-19",
+    featured: true,
+  },
 ];
 
 export function getItemsByCategory(

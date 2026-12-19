@@ -14,10 +14,16 @@
 - **Phase 10 — Documentation**: Comprehensive `README.md` and expanded `/docs` guides.
 - **Phase 11 — Testing & Quality Assurance**: Boundary audit (0 forbidden imports), removed 3 superseded files, added `tests/library-integrity.test.mjs` (`npm test` passing 5/5), `tsc --noEmit` and `npm run lint` passing with 0 errors.
 - **Phase 12 — Git Commits**: Preserved initial `create-next-app` commit (`943e101`) and created clean local commits for each architectural layer (no remote creation, push, or deploy).
+- **Animation Update — Step 1 (Dependencies & CSS Setup)**: Installed `motion` (`^15.0.3`) and dev dependency `tw-animate-css` (`^1.5.0`), and imported `@import "tw-animate-css";` in `src/app/globals.css`.
+- **Animation Update — Step 2 (Animated Components & Responsive Polish)**:
+  - Added 5 reusable animated components under `src/components/ui/` (all reduced-motion-safe): `FadeIn`, `StaggerList` / `StaggerItem`, `AnimatedCounter`, `ScrollProgress`, and `AnimatedHamburger` (total registered items: **54**).
+  - Upgraded `Dialog`, `DropdownMenu`, `Accordion`, `Tabs`, and `Toast` with smooth `tw-animate-css` transitions (`motion-reduce:animate-none`).
+  - Audited and hardened all 5 navbars (`MinimalNavbar`, `CenteredLogoNavbar`, `TransparentHeroNavbar`, `DropdownNavbar`, `ResponsiveMobileNavbar`) with animated 3-bar-to-X hamburger menus, smooth mobile panels, `Escape` closing, `whitespace-nowrap` links, and `min-w-0 truncate` brand protection to eliminate mobile overlap at `320px–390px`.
+  - Upgraded dashboard `Header` (`AnimatedHamburger`), `MobileNav` (slide-in drawer animation), and wrapped `DashboardShell` in `<MotionConfig reducedMotion="user">`.
 
 ## Current Phase
 
-- **All 12 phases complete — local repository clean and ready for review.**
+- **Animation Update complete — verified with `npm test`, `tsc --noEmit`, and `npm run lint`**
 
 ## Remaining Local Steps (Optional)
 

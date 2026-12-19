@@ -4,13 +4,18 @@ import path from "node:path";
 import { REGISTRY_ITEMS } from "@/registry";
 import type { LibraryItemMetadata } from "@/types";
 
-const SRC_ROOT = path.resolve(process.cwd(), "src");
+const SRC_ROOT = path.join(process.cwd(), "src");
 
 async function readRegistrySource(sourcePath: string): Promise<string> {
-  const resolved = path.resolve(process.cwd(), sourcePath);
-  const relative = path.relative(SRC_ROOT, resolved);
+  if (!sourcePath.startsWith("src/")) {
+    throw new Error(`Invalid registry source path: ${sourcePath}`);
+  }
 
-  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+  const relativeToSrc = sourcePath.slice("src/".length);
+  const resolved = path.join(SRC_ROOT, relativeToSrc);
+  const check = path.relative(SRC_ROOT, resolved);
+
+  if (check.startsWith("..") || path.isAbsolute(check)) {
     throw new Error(`Invalid registry source path: ${sourcePath}`);
   }
 

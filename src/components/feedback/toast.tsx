@@ -103,7 +103,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={item.id}
               role={item.variant === "danger" ? "alert" : "status"}
               className={cn(
-                "pointer-events-auto flex items-start gap-3 rounded-xl border bg-surface-elevated p-4 text-sm shadow-lg",
+                "pointer-events-auto flex items-start gap-3 rounded-xl border bg-surface-elevated p-4 text-sm shadow-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none",
                 VARIANT_CLASSES[item.variant]
               )}
             >
