@@ -127,6 +127,11 @@ const REGISTER_SNIPPET = `{
 }`;
 
 const INCLUDED_FILES = [
+  "webcraft-starter/package.json (all Next.js deps)",
+  "webcraft-starter/tsconfig.json",
+  "webcraft-starter/next.config.ts",
+  "webcraft-starter/eslint.config.mjs",
+  "webcraft-starter/.gitignore",
   "webcraft-starter/README.md",
   "webcraft-starter/src/app/globals.css",
   "webcraft-starter/src/app/layout.tsx",

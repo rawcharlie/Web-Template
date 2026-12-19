@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Download } from "lucide-react";
+import { buildNextProjectScaffold } from "@/lib/project-scaffold";
 import { createZipBlob, type ZipFileEntry } from "@/lib/zip";
 import { cn } from "@/lib/utils";
 
@@ -110,25 +111,24 @@ export interface FooterColumn {
 
 const STARTER_README = `# Client Project Starter Structure (WebCraft UI)
 
-This folder mirrors the exact architecture used by WebCraft UI so you can copy
-and paste components, sections, and templates directly with zero import changes.
+This archive is a complete, runnable Next.js App Router starter with all
+WebCraft UI dependencies pre-configured in \`package.json\`.
 
-## Setup Steps
+## Quick Start
 
-1. Initialize a new Next.js project (TypeScript, Tailwind CSS, ESLint, App Router, src/, @/* alias):
-   npx create-next-app@latest my-client-site
+1. Install dependencies:
+   npm install
 
-2. Install the shared dependencies:
-   npm install clsx tailwind-merge lucide-react motion
-   npm install -D tw-animate-css
+2. Start the dev server:
+   npm run dev
 
-3. Copy the contents of this folder into your new project root (overwrite src/app/globals.css, layout.tsx, and page.tsx).
+3. Open WebCraft UI, switch to any item's Code tab, click Copy source, and paste
+   it into the matching folder under \`src/\`.
 
-4. Open WebCraft UI, switch to any item's Code tab, click Copy source, and paste it into the matching folder under src/.
+4. Customize client brand colors in \`src/app/globals.css\` and branding details
+   in \`src/config/site.ts\`.
 
-5. Customize client brand colors in src/app/globals.css and branding details in src/config/site.ts.
-
-6. Verify before deploying:
+5. Verify before deploying:
    npx tsc --noEmit
    npm run lint
    npm run build
@@ -137,6 +137,7 @@ and paste components, sections, and templates directly with zero import changes.
 function buildStarterFiles(globalsCss: string, utilsTs: string): ZipFileEntry[] {
   const prefix = "webcraft-starter";
   return [
+    ...buildNextProjectScaffold(prefix, "webcraft-starter"),
     { path: `${prefix}/README.md`, content: STARTER_README },
     { path: `${prefix}/src/app/globals.css`, content: globalsCss },
     { path: `${prefix}/src/app/layout.tsx`, content: STARTER_LAYOUT },

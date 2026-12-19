@@ -1,6 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { buildNextProjectScaffold } from "@/lib/project-scaffold";
 import { REGISTRY_ITEMS } from "@/registry";
 import type { LibraryItemMetadata } from "@/types";
 
@@ -119,9 +120,10 @@ export async function getTemplateBundleMap(
       const files = manifestMap[item.id] ?? [item.sourcePath];
       const prefix = `webcraft-${item.id}`;
       const bundled: Array<{ path: string; content: string }> = [
+        ...buildNextProjectScaffold(prefix, item.id, item.dependencies),
         {
           path: `${prefix}/README.md`,
-          content: `# ${item.name}\n\n${item.description}\n\n## Required npm packages\n\n\`\`\`bash\nnpm install ${item.dependencies.join(" ")}\n\`\`\`\n\n## Usage\n\n\`\`\`tsx\n${item.usageExample}\n\`\`\`\n\nCopy everything under \`src/\` into your Next.js App Router project (with \`@/*\` import alias).\n`,
+          content: `# ${item.name}\n\n${item.description}\n\n## Quick Start\n\nAll Next.js, Tailwind CSS, and component dependencies are pre-configured in \`package.json\`.\n\n\`\`\`bash\nnpm install\nnpm run dev\n\`\`\`\n\n## Usage\n\n\`\`\`tsx\n${item.usageExample}\n\`\`\`\n`,
         },
         {
           path: `${prefix}/src/app/globals.css`,
