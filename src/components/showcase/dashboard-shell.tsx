@@ -24,7 +24,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  if (pathname.startsWith("/templates/preview")) {
+  if (pathname==="/studio" || pathname.startsWith("/templates/preview")) {
     return (
       <MotionConfig reducedMotion="user">
         <div className="min-h-screen w-full bg-background text-foreground">

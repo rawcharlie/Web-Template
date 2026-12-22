@@ -1,3 +1,4 @@
+import exportLock from "./export-lock.json";
 import type { ZipFileEntry } from "@/lib/zip";
 
 function toPackageName(name: string): string {
@@ -155,7 +156,7 @@ next-env.d.ts
 *.tsbuildinfo
 `;
 
-  const envExample = `# Public site URL used by sitemap.ts and robots.ts
+  const envExample = `# Server only. Set to a contact endpoint that returns 2xx on acceptance.\nCONTACT_PROVIDER=webhook\nCONTACT_WEBHOOK_URL=\n# For resend use a verified sender.\nRESEND_API_KEY=\nCONTACT_FROM_EMAIL=\nCONTACT_TO_EMAIL=\n# For supabase use the server-side secret and an inquiries table.\nSUPABASE_URL=\nSUPABASE_SECRET_KEY=\n# Public site URL used by sitemap.ts and robots.ts
 NEXT_PUBLIC_SITE_URL=https://example.com
 
 # Optional: Spring Boot / external Java API base URL
@@ -219,6 +220,7 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!body || typeof body !== "object") return NextResponse.json({error:"Invalid payload"},{status:400});
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -233,30 +235,38 @@ export async function POST(request: Request) {
     );
   }
 
-  // TODO (Step 1 - Save Form Data to Database): Persist the validated inquiry/feedback
-  // in PostgreSQL/MySQL (e.g., via Prisma) OR forward it to your Spring Boot API:
-  // await fetch(\`\${process.env.NEXT_PUBLIC_API_BASE_URL}/api/contact\`, {
-  //   method: "POST",
-  //   headers: { "Content-Type": "application/json" },
-  //   body: JSON.stringify({ name, email, message }),
-  // });
-  //
-  // TODO (Step 2 - Send Email Notification): Connect Resend, Nodemailer, or SMTP
-  // using process.env.RESEND_API_KEY and process.env.CONTACT_TO_EMAIL.
-  //
-  // TODO (Step 3 - Handle Server Failures): If saving or emailing fails, return HTTP 500
-  // so the frontend can show a real error instead of a false success message.
-  return NextResponse.json(
-    {
-      ok: true,
-      message: "Inquiry received by API starter (connect a database or email provider before launch).",
-    },
-    { status: 200 }
-  );
+  const env = process.env;
+  let url = env.CONTACT_WEBHOOK_URL;
+  const headers: Record<string,string> = {"Content-Type":"application/json"};
+  let data: Record<string,string> = {name,email,message};
+  if(env.CONTACT_PROVIDER==="resend"){
+    url=undefined;
+    if(env.RESEND_API_KEY && env.CONTACT_FROM_EMAIL && env.CONTACT_TO_EMAIL){
+      url="https://api.resend.com/emails";
+      headers.Authorization="Bearer "+env.RESEND_API_KEY;
+      data={from:env.CONTACT_FROM_EMAIL,to:env.CONTACT_TO_EMAIL,reply_to:email,subject:"Website inquiry",text:name+" via "+email+"\\n"+message};
+    }
+  } else if(env.CONTACT_PROVIDER==="supabase"){
+    url=undefined;
+    if(env.SUPABASE_URL && env.SUPABASE_SECRET_KEY){
+      url=env.SUPABASE_URL+"/rest/v1/inquiries";
+      headers.apikey=env.SUPABASE_SECRET_KEY;
+    }
+  }
+  if (!url) return NextResponse.json({error:"Contact delivery is not configured"},{status:503});
+  try {
+    const result = await fetch(url,{method:"POST",headers,body:JSON.stringify(data),signal:AbortSignal.timeout(10000),redirect:"error"});
+    if (result.ok) return NextResponse.json({ok:true});
+  } catch { /* Report delivery failures without exposing configuration. */ }
+  return NextResponse.json({error:"Delivery failed"},{status:502});
 }
 `;
 
   return [
+    {
+      path: `${folderPrefix}/package-lock.json`,
+      content: JSON.stringify({...exportLock,name:toPackageName(projectName),packages:{...exportLock.packages,"":{...exportLock.packages[""],name:toPackageName(projectName)}}},null,2)+"\n"
+    },
     { path: `${folderPrefix}/package.json`, content: `${packageJson}\n` },
     { path: `${folderPrefix}/tsconfig.json`, content: `${tsconfigJson}\n` },
     { path: `${folderPrefix}/next.config.ts`, content: nextConfigTs },

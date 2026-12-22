@@ -1,5 +1,30 @@
 # WebCraft UI
 
+## Freelance Studio
+
+Open [Studio](http://127.0.0.1:3000/studio) after starting the server. Use the same host, port and browser profile each time. Projects, drafts added to a project, favorites, collections and snapshots live in IndexedDB. The browser stores backups locally when you choose **Projects → Back up workspace**. Keep those backups private. Restore only trusted files, as they include executable TSX.
+
+1. Create a client under **Projects**. Choose a blank page, a six-section industry starter, or one of the complete templates. The starter uses industry-specific service labels and a style preset. Review template sample copy and demo handlers manually.
+2. Set **Brand** details and choose your palette. The generated page and blocks use `src/config/site.ts` for shared fields. Overriding a field or editing a block’s TSX takes precedence over the corresponding generated defaults.
+3. Use **Add block** or **Customize** in the component registry. A registry preview stays temporary until you add it to your project. Reorder layers by dragging or using the arrows. **Isolate** previews the selected block. Save a version before major edits. Snapshots and exports retain 20 versions across the workspace.
+4. Use **Code** to edit the selected instance or the source shared by this project. The editor supports TSX, formatting, undo, redo and syntax diagnostics. Review the original before resetting. The sandbox supports the library’s imports and a subset of icons. It uses an anchor for Next Link, disables outbound form submission and renders existing Tailwind classes. Newly typed utilities may require an exported build. Never enter credentials in the editor.
+5. Copy the block wrapper for an existing project with the required imports installed. Use **Block ZIP** to include dependencies, or download the customized registry JSON to the client project root. Run the copied shadcn dry run and check changed files before installation. The public `/r/<id>.json` routes contain original library code only. They target Next.js with Tailwind 4 and `@/*` pointing to `src/*`. See [registry format](https://ui.shadcn.com/docs/registry/registry-item-json).
+6. **Export** downloads the full app or a mergeable source bundle. Keep local modifications under version control. Run `npm install` and `npm run build` in the extracted app. Validate customized code, images, anchor links, analytics consent, accessibility and integrations before delivery. The checklist records your own checks.
+
+### Configure integrations
+
+Hosted payment, booking, map, WhatsApp and content links are external links. They do not handle order fulfillment. The exported contact section posts to `/api/contact`. Copy the exported `.env.example` to `.env.local` on the server. Select one provider with `CONTACT_PROVIDER`.
+
+- `webhook` posts name, email and message to `CONTACT_WEBHOOK_URL`. Return a 2xx response only after acceptance.
+- `resend` requires `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` and `CONTACT_TO_EMAIL`. Use a verified sender. See [Resend email API](https://resend.com/docs/api-reference/emails/send-email).
+- `supabase` uses `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Review the exported `inquiries.sql` before applying it to a fresh database. Keep the secret server-side. See [Supabase REST API](https://supabase.com/docs/guides/api).
+
+The contact API reports a missing configuration or delivery error. Test with your own account and add rate limiting and spam protection before going live. Template-specific demo forms need their own wiring.
+
+### Optional code suggestions
+
+Set `STUDIO_CHAT_URL` to the full URL of a trusted chat completions endpoint, `STUDIO_CHAT_MODEL` to its model ID and optionally `STUDIO_CHAT_KEY` in WebCraft’s server-side `.env.local`. Restart Next.js. **Send to provider** sends the selected file, instruction and style context. Review the response before applying it. The copyable prompt works offline. Production chat is disabled by default. Enable `STUDIO_ENABLE_CHAT=true` only in an access-controlled deployment. This local development tool has no account system.
+
 A reusable **Next.js component, website section, and template library** paired with an interactive showcase dashboard. Built as a personal engineering library for freelance projects, client websites, portfolios, and future web applications.
 
 Every reusable component, section, and template stays decoupled from the showcase dashboard so you can copy source code directly into another Next.js project with minimal dependencies.
@@ -31,16 +56,16 @@ Every reusable component, section, and template stays decoupled from the showcas
 
 ---
 
-## Library Inventory (49 Registered Items)
+## Library Inventory (63 Registered Items)
 
 | Category | Count | Location |
 |---|---|---|
-| UI Components | 12 | `src/components/ui/` |
-| Form Controls | 6 | `src/components/forms/` |
+| UI Components | 20 | `src/components/ui/` |
+| Form Controls | 7 | `src/components/forms/` |
 | Feedback | 2 | `src/components/feedback/` |
 | Navigation | 11 | `src/components/navigation/` |
 | Website Sections | 12 | `src/sections/` |
-| Website Templates | 6 | `src/templates/` |
+| Website Templates | 11 | `src/templates/` |
 
 ---
 
@@ -66,8 +91,8 @@ webcraft-ui/
 │   │   ├── design-system/page.tsx
 │   │   └── docs/page.tsx
 │   ├── components/
-│   │   ├── ui/           # 12 standalone UI primitives
-│   │   ├── forms/        # 6 accessible form controls
+│   │   ├── ui/           # 20 standalone UI primitives
+│   │   ├── forms/        # 7 accessible form controls
 │   │   ├── feedback/     # Alert & Toast
 │   │   ├── navigation/   # 11 navbars, sidebar, breadcrumb, pagination, footers
 │   │   └── showcase/     # Dashboard-only UI (never imported by reusable items)

@@ -1,5 +1,6 @@
 "use client";
 
+import { ProjectPicker } from "@/studio/store";
 import { Search } from "lucide-react";
 import { AnimatedHamburger } from "@/components/ui/animated-hamburger";
 import { ThemeToggle } from "@/components/showcase/theme-toggle";
@@ -23,6 +24,7 @@ export function Header({
           onClick={onToggleMobileNav}
           className="bg-surface-elevated lg:hidden"
         />
+        <ProjectPicker />
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
