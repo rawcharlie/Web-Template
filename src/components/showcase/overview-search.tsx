@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { SearchX } from "lucide-react";
+import { ArrowRight, SearchX } from "lucide-react";
 import { ComponentPreviewCard } from "@/components/showcase/component-preview-card";
 import { EmptyState } from "@/components/showcase/empty-state";
 import { SearchBar } from "@/components/showcase/search-bar";
-import { searchLibraryItems } from "@/registry";
+import { getItemHref, searchLibraryItems } from "@/registry";
 
 interface OverviewSearchProps {
   totalCount: number;
@@ -67,6 +68,15 @@ function SearchPanel({
               description={item.description}
               category={item.category}
               tags={item.tags}
+              footer={
+                <Link
+                  href={getItemHref(item)}
+                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                >
+                  {item.category === "templates" ? "Open preview" : "Preview & code"}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              }
             >
               <code className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground">
                 {item.sourcePath}

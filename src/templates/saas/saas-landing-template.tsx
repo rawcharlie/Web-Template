@@ -193,6 +193,7 @@ export function SaasLandingTemplate({
         />
       </div>
 
+      {/* TODO (Step 1 - Newsletter Backend): Pass an `onSubscribe` prop to <NewsletterFooter /> that POSTs subscriber emails to `/api/newsletter` or your Spring Boot endpoint to save subscribers in your database. */}
       <NewsletterFooter
         brand={productName}
         description="Demo SaaS landing template assembled from WebCraft UI."

@@ -205,6 +205,7 @@ export function DeveloperPortfolioTemplate({
       </section>
 
       <div id="contact">
+        {/* TODO (Step 1 - Contact Backend): Pass an `onSubmit` prop to <ContactSection /> that POSTs messages to `/api/contact` or your Spring Boot API to store leads in your database and email you. */}
         <ContactSection
           title="Let's build something together"
           description="Demo contact form with client-side validation only."

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Code2, Download, ExternalLink, Eye, FolderGit2, Package } from "lucide-react";
 import { createZipBlob, type ZipFileEntry } from "@/lib/zip";
 import { CopyButton } from "@/components/showcase/copy-button";
+import { SetupStepsBox } from "@/components/showcase/setup-steps-box";
 import {
   ViewportToggle,
   getViewportIframeWidth,
@@ -30,6 +31,13 @@ export function TemplateCard({
   const [panel, setPanel] = useState<TemplatePanel>("none");
   const [viewport, setViewport] = useState<ViewportSize>("desktop");
   const [downloaded, setDownloaded] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const togglePanel = (next: TemplatePanel) => {
     setPanel((prev) => (prev === next ? "none" : next));
@@ -46,7 +54,8 @@ export function TemplateCard({
     document.body.removeChild(anchor);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setDownloaded(true);
-    setTimeout(() => setDownloaded(false), 2000);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setDownloaded(false), 2000);
   };
 
   const manifestText = copyManifest.join("\n");
@@ -205,6 +214,7 @@ export function TemplateCard({
 
       {panel === "code" && (
         <div className="space-y-3 border-t border-border bg-surface p-5">
+          <SetupStepsBox steps={item.setupSteps} />
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-foreground">

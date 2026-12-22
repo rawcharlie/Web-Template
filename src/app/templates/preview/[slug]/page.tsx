@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TemplatePreviewChrome } from "@/components/showcase/template-preview-chrome";
+import { SignInTemplate } from "@/templates/auth/sign-in-template";
+import { SignUpTemplate } from "@/templates/auth/sign-up-template";
 import { BusinessWebsiteTemplate } from "@/templates/business/business-website-template";
+import { AdminDashboardTemplate } from "@/templates/dashboard/admin-dashboard-template";
 import { EcommerceStorefrontTemplate } from "@/templates/ecommerce/ecommerce-storefront-template";
 import { DentalClinicTemplate } from "@/templates/healthcare/dental-clinic-template";
 import { HomestayHotelTemplate } from "@/templates/hospitality/homestay-hotel-template";
+import { RestaurantCafeTemplate } from "@/templates/hospitality/restaurant-cafe-template";
+import { RestaurantWhatsappTemplate } from "@/templates/hospitality/restaurant-whatsapp-template";
 import { DeveloperPortfolioTemplate } from "@/templates/portfolio/developer-portfolio-template";
 import { SaasLandingTemplate } from "@/templates/saas/saas-landing-template";
 
@@ -14,12 +20,43 @@ const TEMPLATE_SLUGS = [
   "saas-landing",
   "business-website",
   "ecommerce-storefront",
+  "sign-in",
+  "sign-up",
+  "admin-dashboard",
+  "restaurant-cafe",
+  "restaurant-whatsapp",
 ] as const;
 
 type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];
 
+const TEMPLATE_TITLES: Record<TemplateSlug, string> = {
+  "dental-clinic": "Dental Clinic Website",
+  "homestay-hotel": "Homestay & Hotel Website",
+  "developer-portfolio": "Developer Portfolio",
+  "saas-landing": "SaaS Landing Page",
+  "business-website": "Business Website",
+  "ecommerce-storefront": "E-commerce Storefront",
+  "sign-in": "Sign In / Login Page",
+  "sign-up": "Sign Up / Registration Page",
+  "admin-dashboard": "Admin Dashboard",
+  "restaurant-cafe": "Restaurant & Café Website",
+  "restaurant-whatsapp": "Restaurant + WhatsApp Navbar",
+};
+
 export function generateStaticParams() {
   return TEMPLATE_SLUGS.map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const title = TEMPLATE_TITLES[slug as TemplateSlug];
+  return {
+    title: title ? `${title} Preview` : "Template Preview",
+  };
 }
 
 export default async function TemplatePreviewPage({
@@ -43,6 +80,16 @@ export default async function TemplatePreviewPage({
         return <BusinessWebsiteTemplate />;
       case "ecommerce-storefront":
         return <EcommerceStorefrontTemplate />;
+      case "sign-in":
+        return <SignInTemplate />;
+      case "sign-up":
+        return <SignUpTemplate />;
+      case "admin-dashboard":
+        return <AdminDashboardTemplate />;
+      case "restaurant-cafe":
+        return <RestaurantCafeTemplate />;
+      case "restaurant-whatsapp":
+        return <RestaurantWhatsappTemplate />;
     }
   };
 

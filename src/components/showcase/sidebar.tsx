@@ -101,9 +101,9 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
 
       <div className="shrink-0 border-t border-border p-4">
         <div className="rounded-lg border border-border bg-surface p-3">
-          <p className="text-xs font-medium text-foreground">WebCraft UI v0.3.0</p>
+          <p className="text-xs font-medium text-foreground">WebCraft UI v0.4.0</p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            58 reusable items including Sheet, Popover, Combobox &amp; DataTable.
+            63 reusable items including 11 templates (Sign In, Sign Up, Dashboard &amp; more).
           </p>
         </div>
       </div>

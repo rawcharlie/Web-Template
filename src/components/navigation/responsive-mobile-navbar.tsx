@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface ResponsiveNavLink {
@@ -16,6 +17,9 @@ export interface ResponsiveMobileNavbarProps {
   links: ResponsiveNavLink[];
   ctaLabel?: string;
   ctaHref?: string;
+  /** Optional WhatsApp click-to-chat URL (e.g. `https://wa.me/15554192210?text=...`). */
+  whatsappHref?: string;
+  whatsappLabel?: string;
   className?: string;
 }
 
@@ -25,6 +29,8 @@ export function ResponsiveMobileNavbar({
   links,
   ctaLabel,
   ctaHref = "#",
+  whatsappHref,
+  whatsappLabel = "WhatsApp",
   className,
 }: ResponsiveMobileNavbarProps) {
   const menuId = useId();
@@ -81,6 +87,17 @@ export function ResponsiveMobileNavbar({
         </ul>
 
         <div className="flex shrink-0 items-center gap-2">
+          {whatsappHref && (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-success/40 bg-success/10 px-3.5 text-sm font-medium text-success transition-colors hover:bg-success/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @2xl:inline-flex"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {whatsappLabel}
+            </a>
+          )}
           {ctaLabel && (
             <Link
               href={ctaHref}
@@ -130,6 +147,18 @@ export function ResponsiveMobileNavbar({
               </li>
             ))}
           </ul>
+          {whatsappHref && (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-success/40 bg-success/10 px-4 text-sm font-medium text-success transition-colors hover:bg-success/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {whatsappLabel}
+            </a>
+          )}
           {ctaLabel && (
             <Link
               href={ctaHref}

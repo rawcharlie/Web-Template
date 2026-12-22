@@ -15,6 +15,8 @@ export type NavIconKey =
   | "text-cursor-input"
   | "panels-top-left"
   | "layout-template"
+  | "mouse-pointer-click"
+  | "shapes"
   | "palette"
   | "book-open"
   | "bell";
@@ -46,6 +48,7 @@ export interface LibraryItemMetadata {
   sourcePath: string;
   dependencies: string[];
   usageExample: string;
+  setupSteps?: string[];
   addedAt: string;
   featured?: boolean;
 }

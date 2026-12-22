@@ -1,29 +1,12 @@
 import type { Metadata } from "next";
-import {
-  Bell,
-  Calendar,
-  CheckCircle2,
-  Code2,
-  Compass,
-  Copy,
-  Download,
-  ExternalLink,
-  Layers,
-  Mail,
-  Palette,
-  Search,
-  Settings,
-  ShieldCheck,
-  Sparkles,
-  User,
-} from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, MousePointerClick, Shapes } from "lucide-react";
 import { Checkbox } from "@/components/forms/checkbox";
 import { Input } from "@/components/forms/input";
 import { Select } from "@/components/forms/select";
 import { Switch } from "@/components/forms/switch";
 import { Textarea } from "@/components/forms/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/showcase/breadcrumbs";
 import {
   ProjectKitBuilder,
@@ -120,25 +103,6 @@ const CONTAINERS = [
   { label: "Wide Template Band", className: "max-w-7xl", value: "80rem (1280px)" },
 ] as const;
 
-const ICON_SAMPLES = [
-  { name: "Layers", Icon: Layers },
-  { name: "Palette", Icon: Palette },
-  { name: "Code2", Icon: Code2 },
-  { name: "Compass", Icon: Compass },
-  { name: "Search", Icon: Search },
-  { name: "Copy", Icon: Copy },
-  { name: "CheckCircle2", Icon: CheckCircle2 },
-  { name: "ShieldCheck", Icon: ShieldCheck },
-  { name: "Bell", Icon: Bell },
-  { name: "Mail", Icon: Mail },
-  { name: "Calendar", Icon: Calendar },
-  { name: "Settings", Icon: Settings },
-  { name: "User", Icon: User },
-  { name: "Download", Icon: Download },
-  { name: "ExternalLink", Icon: ExternalLink },
-  { name: "Sparkles", Icon: Sparkles },
-] as const;
-
 const TEMPLATE_ENTRY_MAP: Record<
   string,
   { component: string; importPath: string }
@@ -167,6 +131,26 @@ const TEMPLATE_ENTRY_MAP: Record<
     component: "EcommerceStorefrontTemplate",
     importPath: "@/templates/ecommerce/ecommerce-storefront-template",
   },
+  "sign-in": {
+    component: "SignInTemplate",
+    importPath: "@/templates/auth/sign-in-template",
+  },
+  "sign-up": {
+    component: "SignUpTemplate",
+    importPath: "@/templates/auth/sign-up-template",
+  },
+  "admin-dashboard": {
+    component: "AdminDashboardTemplate",
+    importPath: "@/templates/dashboard/admin-dashboard-template",
+  },
+  "restaurant-cafe": {
+    component: "RestaurantCafeTemplate",
+    importPath: "@/templates/hospitality/restaurant-cafe-template",
+  },
+  "restaurant-whatsapp": {
+    component: "RestaurantWhatsappTemplate",
+    importPath: "@/templates/hospitality/restaurant-whatsapp-template",
+  },
 };
 
 export default async function DesignSystemPage() {
@@ -194,6 +178,7 @@ export default async function DesignSystemPage() {
         description: item.description,
         entryComponent: entry?.component,
         entryImportPath: entry?.importPath,
+        setupSteps: item.setupSteps,
         dependencies: Array.from(
           new Set(["clsx", "tailwind-merge", "lucide-react", "motion", ...item.dependencies])
         ),
@@ -446,25 +431,49 @@ export default async function DesignSystemPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="buttons-specimen" className="space-y-4 rounded-xl border border-border bg-surface-elevated p-6 shadow-sm">
-          <h2 id="buttons-specimen" className="text-lg font-semibold text-foreground">
-            Buttons specimen
-          </h2>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button variant="primary">Primary</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="outline">Outline</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="danger">Danger</Button>
-            <Button variant="link">Link</Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5 pt-2">
-            <Button size="sm">Small</Button>
-            <Button size="md">Medium</Button>
-            <Button size="lg">Large</Button>
-            <Button loading>Loading</Button>
-          </div>
-        </section>
+        <div className="grid gap-4">
+          <Link
+            href="/buttons"
+            className="group flex items-start justify-between gap-4 rounded-xl border border-border bg-surface-elevated p-6 shadow-sm transition-colors hover:border-primary/40 hover:bg-muted/30"
+          >
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-primary-muted text-primary">
+                <MousePointerClick className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold text-foreground group-hover:text-primary">
+                  Buttons Section
+                </h2>
+                <p className="text-xs leading-5 text-muted-foreground">
+                  Explore all 9 variants, 8 sizes, pill CTAs, loading states,
+                  interactive playground, and copyable source code.
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+          </Link>
+
+          <Link
+            href="/icons"
+            className="group flex items-start justify-between gap-4 rounded-xl border border-border bg-surface-elevated p-6 shadow-sm transition-colors hover:border-primary/40 hover:bg-muted/30"
+          >
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-primary-muted text-primary">
+                <Shapes className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold text-foreground group-hover:text-primary">
+                  Icons Section (Lucide React)
+                </h2>
+                <p className="text-xs leading-5 text-muted-foreground">
+                  Search 56 curated icons across Actions, Contact &amp; WhatsApp,
+                  Navigation, Shop &amp; Food, and Auth with one-click JSX copy.
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+          </Link>
+        </div>
 
         <section aria-labelledby="forms-specimen" className="space-y-4 rounded-xl border border-border bg-surface-elevated p-6 shadow-sm">
           <h2 id="forms-specimen" className="text-lg font-semibold text-foreground">
@@ -488,28 +497,6 @@ export default async function DesignSystemPage() {
           </div>
         </section>
       </div>
-
-      <section aria-labelledby="icons-heading" className="space-y-4">
-        <h2
-          id="icons-heading"
-          className="text-xl font-semibold tracking-tight text-foreground"
-        >
-          Iconography (Lucide React)
-        </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-          {ICON_SAMPLES.map(({ name, Icon }) => (
-            <div
-              key={name}
-              className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface-elevated p-3 text-center shadow-sm"
-            >
-              <Icon className="h-5 w-5 text-foreground" aria-hidden="true" />
-              <span className="truncate font-mono text-[11px] text-muted-foreground">
-                {name}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="containers-heading" className="space-y-4">

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowRight, Code2, Copy, Download, Edit, Home, Layers, Mail, Palette, Plus, Search, Settings, ShieldCheck, Trash2, Zap } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Code2, Copy, Download, Edit, ExternalLink, Home, Layers, LayoutTemplate, Mail, MessageCircle, Palette, Plus, Search, Settings, ShieldCheck, Sparkles, Trash2, Zap } from "lucide-react";
 import { Alert } from "@/components/feedback/alert";
 import { useToast } from "@/components/feedback/toast";
 import { Checkbox } from "@/components/forms/checkbox";
@@ -67,20 +68,37 @@ function ButtonPreview() {
       <div className="flex flex-wrap items-center justify-center gap-2.5">
         <Button variant="primary">Primary</Button>
         <Button variant="secondary">Secondary</Button>
+        <Button variant="soft">Soft</Button>
         <Button variant="outline">Outline</Button>
         <Button variant="ghost">Ghost</Button>
+        <Button variant="success">Success</Button>
+        <Button variant="warning">Warning</Button>
         <Button variant="danger">Danger</Button>
         <Button variant="link">Link</Button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2.5">
+        <Button size="xs">Extra Small</Button>
         <Button size="sm">Small</Button>
         <Button size="md">Medium</Button>
         <Button size="lg">Large</Button>
+        <Button size="xl">Extra Large</Button>
+        <Button size="icon-sm" variant="outline" aria-label="Add compact">
+          <Plus className="h-3.5 w-3.5" />
+        </Button>
         <Button size="icon" variant="outline" aria-label="Add item">
           <Plus className="h-4 w-4" />
         </Button>
+        <Button size="icon-lg" variant="soft" aria-label="AI Spark">
+          <Sparkles className="h-5 w-5" />
+        </Button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2.5">
+        <Button pill variant="primary" leftIcon={<Sparkles className="h-4 w-4" />}>
+          Pill CTA
+        </Button>
+        <Button pill variant="success" leftIcon={<MessageCircle className="h-4 w-4" />}>
+          WhatsApp
+        </Button>
         <Button disabled>Disabled</Button>
         <Button loading>Loading</Button>
         <Button leftIcon={<Download className="h-4 w-4" />}>Download</Button>
@@ -563,7 +581,59 @@ function DataTablePreview() {
   );
 }
 
+const TEMPLATE_PREVIEW_SLUGS = new Set([
+  "dental-clinic",
+  "homestay-hotel",
+  "developer-portfolio",
+  "saas-landing",
+  "business-website",
+  "ecommerce-storefront",
+  "sign-in",
+  "sign-up",
+  "admin-dashboard",
+  "restaurant-cafe",
+  "restaurant-whatsapp",
+]);
+
+function TemplatePreviewShortcut({ slug }: { slug: string }) {
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-surface-elevated p-6 text-center">
+      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-primary-muted text-primary">
+        <LayoutTemplate className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <div className="space-y-1">
+        <p className="text-sm font-semibold text-foreground">
+          Full-page template preview
+        </p>
+        <p className="text-xs leading-5 text-muted-foreground">
+          This template renders as a complete responsive page with its own
+          viewport switcher and download kit.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <Link
+          href={`/templates/preview/${slug}`}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Open full preview
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+        <Link
+          href="/templates"
+          className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          All templates
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function renderRegistryPreview(id: string): ReactNode {
+  if (TEMPLATE_PREVIEW_SLUGS.has(id)) {
+    return <TemplatePreviewShortcut slug={id} />;
+  }
+
   switch (id) {
     case "button":
       return <ButtonPreview />;

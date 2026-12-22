@@ -30,7 +30,7 @@ export function SearchBar({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="h-10 w-full rounded-lg border border-border bg-surface-elevated pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
+        className="h-10 w-full appearance-none rounded-lg border border-border bg-surface-elevated pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button

@@ -177,6 +177,7 @@ export function DentalClinicTemplate({
       </div>
 
       <div id="appointment">
+        {/* TODO (Step 1 - Appointment Backend): Pass an `onSubmit` prop to <ContactSection /> that POSTs the form payload to `/api/contact` or your Spring Boot endpoint to save the appointment in your database and send a confirmation email. */}
         <ContactSection
           title="Request an appointment"
           description="Demo booking form with client-side validation only. Connect a backend handler before launching."

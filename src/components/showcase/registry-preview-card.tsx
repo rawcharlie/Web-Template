@@ -4,6 +4,7 @@ import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Code2, Eye, FileCode2, Monitor, Moon, Package, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/showcase/copy-button";
+import { SetupStepsBox } from "@/components/showcase/setup-steps-box";
 import {
   ViewportToggle,
   getViewportFrameClass,
@@ -200,6 +201,11 @@ export function RegistryPreviewCard({
           aria-labelledby={codeTabId}
           className="divide-y divide-border bg-surface"
         >
+          {item.setupSteps && item.setupSteps.length > 0 && (
+            <div className="p-4">
+              <SetupStepsBox steps={item.setupSteps} />
+            </div>
+          )}
           <div className="space-y-2 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">

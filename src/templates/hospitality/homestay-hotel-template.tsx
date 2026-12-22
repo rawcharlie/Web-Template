@@ -244,6 +244,7 @@ export function HomestayHotelTemplate({
       </section>
 
       <div id="booking">
+        {/* TODO (Step 1 - Booking Inquiry Backend): Pass an `onSubmit` prop to <ContactSection /> that POSTs the guest inquiry to `/api/contact` or your Spring Boot API to store the request in your database and notify the host. */}
         <ContactSection
           title="Booking inquiry"
           description="Demo inquiry form — client-side validation only. No real reservations are created."

@@ -128,7 +128,11 @@ WebCraft UI dependencies pre-configured in \`package.json\`.
 4. Customize client brand colors in \`src/app/globals.css\` and branding details
    in \`src/config/site.ts\`.
 
-5. Verify before deploying:
+5. Search \`src/\` for \`TODO (Step\` comments whenever you paste forms or API routes
+   so every submit handler is connected to \`src/app/api/contact/route.ts\`, a database,
+   or your Spring Boot backend before launch.
+
+6. Verify before deploying:
    npx tsc --noEmit
    npm run lint
    npm run build

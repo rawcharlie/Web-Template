@@ -124,6 +124,7 @@ export function BusinessWebsiteTemplate({
       />
 
       <div id="contact">
+        {/* TODO (Step 1 - Lead Inquiry Backend): Pass an `onSubmit` prop to <ContactSection /> that POSTs inquiries to `/api/contact` or your Spring Boot API to save client leads in your database. */}
         <ContactSection
           title="Connect with our team"
           description="Demo inquiry form with client-side validation only."

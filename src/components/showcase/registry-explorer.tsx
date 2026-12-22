@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { SearchX } from "lucide-react";
 import { ToastProvider } from "@/components/feedback/toast";
 import { EmptyState } from "@/components/showcase/empty-state";
@@ -8,6 +9,7 @@ import { RegistryPreviewCard } from "@/components/showcase/registry-preview-card
 import { renderRegistryPreview } from "@/components/showcase/registry-preview-map";
 import { SearchBar } from "@/components/showcase/search-bar";
 import { cn } from "@/lib/utils";
+import { filterAndRankItems } from "@/registry";
 import type { LibraryCategory, LibraryItemMetadata } from "@/types";
 
 type CategoryFilter = LibraryCategory | "all";
@@ -34,30 +36,19 @@ interface RegistryExplorerProps {
   showCategoryFilters?: boolean;
 }
 
-export function RegistryExplorer({
+function RegistryExplorerInner({
   items,
   sourceMap,
   initialCategory = "all",
   showCategoryFilters = true,
-}: RegistryExplorerProps) {
-  const [query, setQuery] = useState("");
+  initialQuery = "",
+}: RegistryExplorerProps & { initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [activeCategory, setActiveCategory] =
     useState<CategoryFilter>(initialCategory);
 
   const normalized = query.trim().toLowerCase();
-
-  const filtered = items.filter((item) => {
-    if (activeCategory !== "all" && item.category !== activeCategory) {
-      return false;
-    }
-    if (!normalized) return true;
-    return (
-      item.name.toLowerCase().includes(normalized) ||
-      item.description.toLowerCase().includes(normalized) ||
-      item.category.toLowerCase().includes(normalized) ||
-      item.tags.some((tag) => tag.toLowerCase().includes(normalized))
-    );
-  });
+  const filtered = filterAndRankItems(items, query, activeCategory);
 
   const getCount = (value: CategoryFilter) =>
     value === "all"
@@ -156,5 +147,21 @@ export function RegistryExplorer({
         )}
       </div>
     </ToastProvider>
+  );
+}
+
+function RegistryExplorerWithSearchParams(props: RegistryExplorerProps) {
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams.get("q") ?? "";
+  return (
+    <RegistryExplorerInner key={urlQuery} {...props} initialQuery={urlQuery} />
+  );
+}
+
+export function RegistryExplorer(props: RegistryExplorerProps) {
+  return (
+    <Suspense fallback={<RegistryExplorerInner {...props} />}>
+      <RegistryExplorerWithSearchParams {...props} />
+    </Suspense>
   );
 }

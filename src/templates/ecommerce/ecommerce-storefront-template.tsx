@@ -17,6 +17,8 @@ export interface DemoProduct {
   badge?: string;
 }
 
+// TODO (Step 1 - Load Real Catalog): Fetch products from your database or API
+// (Next.js Server Component / Spring Boot `GET /api/products`) instead of this static list.
 const PRODUCTS: DemoProduct[] = [
   {
     id: "desk-lamp",
@@ -300,6 +302,10 @@ export function EcommerceStorefrontTemplate({
               </span>
               <Button
                 onClick={() => {
+                  // TODO (Step 2 - Create Order & Payment Session): Replace local demo checkout
+                  // with a POST call to `/api/checkout` or your Spring Boot `/api/orders` endpoint
+                  // with `{ items: cartEntries }`, save the pending order in your database, redirect
+                  // to Stripe/Razorpay, and clear the cart only after payment/server confirmation.
                   setCart({});
                   setCheckoutDone(true);
                 }}

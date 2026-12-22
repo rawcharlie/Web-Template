@@ -22,6 +22,20 @@ export const LIBRARY_NAVIGATION: LibraryNavItem[] = [
     category: "ui",
   },
   {
+    title: "Buttons",
+    href: "/buttons",
+    icon: "mouse-pointer-click",
+    description: "Interactive button variants, sizes, pill CTAs, loading states, and source code.",
+    group: "library",
+  },
+  {
+    title: "Icons",
+    href: "/icons",
+    icon: "shapes",
+    description: "Searchable Lucide React icon gallery with one-click JSX copy.",
+    group: "library",
+  },
+  {
     title: "Navigation",
     href: "/navigation",
     icon: "compass",
@@ -129,12 +143,12 @@ export const REGISTRY_ITEMS: LibraryItemMetadata[] = [
     id: "button",
     name: "Button",
     description:
-      "Accessible action button with 6 variants, 4 sizes, loading spinner, disabled state, and optional icons.",
+      "Accessible action button with 9 variants (including soft, success, warning), 8 sizes (xs to xl + icon sizes), pill & fullWidth modifiers, loading spinner, disabled state, and optional icons.",
     category: "ui",
-    tags: ["button", "action", "cta", "loading", "icon"],
+    tags: ["button", "action", "cta", "loading", "icon", "pill"],
     sourcePath: "src/components/ui/button.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
-    usageExample: `<Button variant="primary" size="md" leftIcon={<Plus className="h-4 w-4" />}>
+    usageExample: `<Button variant="primary" size="md" pill leftIcon={<Plus className="h-4 w-4" />}>
   Create Project
 </Button>`,
     addedAt: "2026-12-19",
@@ -537,6 +551,11 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     sourcePath: "src/components/navigation/newsletter-footer.tsx",
     dependencies: ["clsx", "tailwind-merge"],
     usageExample: `<NewsletterFooter brand="Pulse" columns={[]} copyright="© 2026 Pulse" onSubscribe={(email) => console.log(email)} />`,
+    setupSteps: [
+      "Pass an onSubscribe handler (or update handleSubmit) to POST the email to /api/newsletter or your Spring Boot endpoint.",
+      "Validate and save the subscriber email in your database or email marketing provider (Resend, Mailchimp, ConvertKit).",
+      "Handle duplicate email responses (HTTP 409) and server errors before showing confirmation.",
+    ],
     addedAt: "2026-12-19",
   },
   {
@@ -684,6 +703,11 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     sourcePath: "src/sections/contact/contact-section.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
     usageExample: `<ContactSection title="Get in touch" email="hello@example.com" onSubmit={(data) => console.log(data)} />`,
+    setupSteps: [
+      "Pass an onSubmit handler to POST { name, email, message } to src/app/api/contact/route.ts or your Spring Boot /api/contact endpoint.",
+      "Validate inputs on the server, then save the inquiry/feedback in PostgreSQL/MySQL and send an email notification.",
+      "Show a real error message if !res.ok before clearing the form fields.",
+    ],
     addedAt: "2026-12-19",
   },
   {
@@ -696,6 +720,11 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     sourcePath: "src/templates/healthcare/dental-clinic-template.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
     usageExample: `<DentalClinicTemplate clinicName="BrightSmile Dental Studio" />`,
+    setupSteps: [
+      "Connect the Request an Appointment <ContactSection /> to /api/contact or your Spring Boot booking endpoint.",
+      "Save patient appointment requests to your clinic database and email confirmation to front-desk staff.",
+      "Replace demo doctor profiles, insurance FAQ copy, and placeholder clinic media with verified client assets.",
+    ],
     addedAt: "2026-12-19",
     featured: true,
   },
@@ -709,6 +738,11 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     sourcePath: "src/templates/hospitality/homestay-hotel-template.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
     usageExample: `<HomestayHotelTemplate propertyName="Cedarline Homestay" />`,
+    setupSteps: [
+      "Connect the Booking Inquiry <ContactSection /> to /api/contact or your Spring Boot inquiry/booking API.",
+      "Store guest inquiries in your database, notify the property host, and add date/room availability checks if needed.",
+      "Replace room placeholder blocks with licensed property photography.",
+    ],
     addedAt: "2026-12-19",
     featured: true,
   },
@@ -722,6 +756,10 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     sourcePath: "src/templates/portfolio/developer-portfolio-template.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
     usageExample: `<DeveloperPortfolioTemplate ownerName="Alex Rivera" />`,
+    setupSteps: [
+      "Connect the Contact form <ContactSection /> to /api/contact or your backend to receive and store client messages.",
+      "Update project links, experience timeline, and social URLs with your own details.",
+    ],
     addedAt: "2026-12-19",
     featured: true,
   },
@@ -735,6 +773,10 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     sourcePath: "src/templates/saas/saas-landing-template.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
     usageExample: `<SaasLandingTemplate productName="PulseFlow" />`,
+    setupSteps: [
+      "Connect <NewsletterFooter /> via onSubscribe to save newsletter signups in your database or email list.",
+      "Point Hero and Pricing CTAs (/pricing, Get Started) to your real signup flow or checkout links.",
+    ],
     addedAt: "2026-12-19",
   },
   {
@@ -747,6 +789,10 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     sourcePath: "src/templates/business/business-website-template.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
     usageExample: `<BusinessWebsiteTemplate companyName="Meridian Advisory" />`,
+    setupSteps: [
+      "Pass an onSubmit handler to <ContactSection /> to save client consultation requests in your CRM or database.",
+      "Replace sample leadership profiles, stats, and company contact details with real client data.",
+    ],
     addedAt: "2026-12-19",
   },
   {
@@ -759,6 +805,11 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     sourcePath: "src/templates/ecommerce/ecommerce-storefront-template.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
     usageExample: `<EcommerceStorefrontTemplate storeName="Atelier Goods" />`,
+    setupSteps: [
+      "Replace the static PRODUCTS array with a fetch from your database or Spring Boot GET /api/products endpoint.",
+      "Replace the Simulate Checkout button handler with a POST to /api/checkout or /api/orders that persists the order in your DB.",
+      "Integrate Stripe or Razorpay on the server and clear the cart only after confirmed payment.",
+    ],
     addedAt: "2026-12-19",
   },
   {
@@ -883,6 +934,94 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     addedAt: "2026-12-19",
     featured: true,
   },
+  {
+    id: "sign-in",
+    name: "Sign In / Login Page",
+    description:
+      "Split-screen login page with email/password validation, show/hide toggle, remember me, and demo mode ready for Spring Boot or NextAuth.",
+    category: "templates",
+    tags: ["auth", "login", "sign-in", "form", "split"],
+    sourcePath: "src/templates/auth/sign-in-template.tsx",
+    dependencies: ["lucide-react", "clsx", "tailwind-merge"],
+    usageExample: `<SignInTemplate brandName="Workspace" onSubmit={(data) => console.log(data)} />`,
+    setupSteps: [
+      "Pass an onSubmit handler (or edit handleSubmit) to POST { email, password, rememberMe } to /api/auth/login or Spring Boot /api/auth/login.",
+      "Verify the password hash on the server and issue an HttpOnly session cookie or JWT.",
+      "Display server invalid-credential errors cleanly and redirect authenticated users via router.push('/dashboard').",
+    ],
+    addedAt: "2026-12-19",
+    featured: true,
+  },
+  {
+    id: "sign-up",
+    name: "Sign Up / Registration Page",
+    description:
+      "Split-screen registration page with live password strength meter, confirm password check, terms checkbox, and demo-mode validation.",
+    category: "templates",
+    tags: ["auth", "register", "sign-up", "form", "onboarding"],
+    sourcePath: "src/templates/auth/sign-up-template.tsx",
+    dependencies: ["lucide-react", "clsx", "tailwind-merge"],
+    usageExample: `<SignUpTemplate brandName="Workspace" onSubmit={(data) => console.log(data)} />`,
+    setupSteps: [
+      "Connect handleSubmit / onSubmit to POST { fullName, email, password } to /api/auth/register or Spring Boot /api/auth/register.",
+      "Re-validate password strength on the server, hash with BCrypt/Argon2, check for existing accounts (HTTP 409), and save to your database.",
+      "Send an email verification link or create the initial session cookie before redirecting.",
+    ],
+    addedAt: "2026-12-19",
+    featured: true,
+  },
+  {
+    id: "admin-dashboard",
+    name: "Admin Dashboard",
+    description:
+      "Responsive SaaS/admin console with collapsible Sheet mobile sidebar, KPI stat cards, and sortable searchable DataTable.",
+    category: "templates",
+    tags: ["dashboard", "admin", "analytics", "table", "saas"],
+    sourcePath: "src/templates/dashboard/admin-dashboard-template.tsx",
+    dependencies: ["lucide-react", "clsx", "tailwind-merge", "tw-animate-css"],
+    usageExample: `<AdminDashboardTemplate workspaceName="Ops Console" />`,
+    setupSteps: [
+      "Protect this route behind server-side session and admin role verification before rendering.",
+      "Replace KPI_CARDS and SAMPLE_ORDERS with live queries from your database or Spring Boot GET /api/admin/overview.",
+    ],
+    addedAt: "2026-12-19",
+    featured: true,
+  },
+  {
+    id: "restaurant-cafe",
+    name: "Restaurant & Café Website",
+    description:
+      "Hospitality landing page featuring tabbed food & drink menu, stats, guest reviews, and demo table reservation inquiry form.",
+    category: "templates",
+    tags: ["restaurant", "cafe", "menu", "hospitality", "booking"],
+    sourcePath: "src/templates/hospitality/restaurant-cafe-template.tsx",
+    dependencies: ["lucide-react", "clsx", "tailwind-merge"],
+    usageExample: `<RestaurantCafeTemplate restaurantName="Hearth & Table" />`,
+    setupSteps: [
+      "Connect the Table Reservation <ContactSection /> to /api/contact or your Spring Boot reservations endpoint.",
+      "Store booking requests in your database and send SMS/email confirmations.",
+      "Replace the sample MENU_CATEGORIES items, prices, and dish placeholders with the restaurant's live menu.",
+    ],
+    addedAt: "2026-12-19",
+  },
+  {
+    id: "restaurant-whatsapp",
+    name: "Restaurant + WhatsApp Navbar",
+    description:
+      "Restaurant template with a WhatsApp contact button in the navbar (desktop & mobile drawer) plus an interactive WhatsApp table/order composer.",
+    category: "templates",
+    tags: ["restaurant", "whatsapp", "booking", "menu", "hospitality"],
+    sourcePath: "src/templates/hospitality/restaurant-whatsapp-template.tsx",
+    dependencies: ["lucide-react", "clsx", "tailwind-merge"],
+    usageExample: `<RestaurantWhatsappTemplate restaurantName="Saffron & Stone Kitchen" whatsappNumber="919876543210" />`,
+    setupSteps: [
+      "Replace DEFAULT_WHATSAPP_NUMBER (or pass the whatsappNumber prop) with the restaurant's real digits-only WhatsApp number including country code.",
+      "Replace sample MENU_TABS dishes, prices, address, and opening hours with the restaurant's real details.",
+      "Optionally pass an onSubmit handler to <ContactSection /> or log WhatsApp inquiries to /api/contact or your Spring Boot backend.",
+    ],
+    addedAt: "2026-12-19",
+    featured: true,
+  },
 ];
 
 export function getItemsByCategory(
@@ -914,28 +1053,72 @@ export function getFeaturedItemsByCategory(
   return (featured.length > 0 ? featured : categoryItems).slice(0, limit);
 }
 
-export function searchLibraryItems(
+const CATEGORY_ROUTE_MAP: Record<LibraryCategory, string> = {
+  ui: "/components",
+  forms: "/forms",
+  feedback: "/components",
+  navigation: "/navigation",
+  sections: "/sections",
+  templates: "/templates",
+};
+
+export function getItemHref(item: LibraryItemMetadata): string {
+  if (item.category === "templates") {
+    return `/templates/preview/${item.id}`;
+  }
+  return `${CATEGORY_ROUTE_MAP[item.category]}?q=${encodeURIComponent(item.name)}`;
+}
+
+function scoreSearchMatch(item: LibraryItemMetadata, normalized: string): number {
+  const name = item.name.toLowerCase();
+  const id = item.id.toLowerCase();
+  if (name === normalized || id === normalized) return 4;
+  if (name.startsWith(normalized) || id.startsWith(normalized)) return 3;
+  if (name.includes(normalized)) return 2;
+  if (item.tags.some((tag) => tag.toLowerCase().includes(normalized))) return 1;
+  return 0;
+}
+
+export function filterAndRankItems(
+  items: LibraryItemMetadata[],
   query: string,
   category?: LibraryCategory | "all"
 ): LibraryItemMetadata[] {
   const normalized = query.trim().toLowerCase();
+  const tokens = normalized.split(/\s+/).filter(Boolean);
 
-  return REGISTRY_ITEMS.filter((item) => {
+  const matched = items.filter((item) => {
     if (category && category !== "all" && item.category !== category) {
       return false;
     }
+    if (tokens.length === 0) return true;
 
-    if (!normalized) {
-      return true;
-    }
+    const haystack = [
+      item.id,
+      item.name,
+      item.description,
+      item.category,
+      item.sourcePath,
+      ...item.tags,
+    ]
+      .join(" ")
+      .toLowerCase();
 
-    return (
-      item.name.toLowerCase().includes(normalized) ||
-      item.description.toLowerCase().includes(normalized) ||
-      item.category.toLowerCase().includes(normalized) ||
-      item.tags.some((tag) => tag.toLowerCase().includes(normalized))
-    );
+    return tokens.every((token) => haystack.includes(token));
   });
+
+  if (tokens.length === 0) return matched;
+
+  return [...matched].sort(
+    (a, b) => scoreSearchMatch(b, normalized) - scoreSearchMatch(a, normalized)
+  );
+}
+
+export function searchLibraryItems(
+  query: string,
+  category?: LibraryCategory | "all"
+): LibraryItemMetadata[] {
+  return filterAndRankItems(REGISTRY_ITEMS, query, category);
 }
 
 export function getCategoryMeta(

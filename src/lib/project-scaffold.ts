@@ -10,6 +10,22 @@ function toPackageName(name: string): string {
 }
 
 /**
+ * Formats optional integration steps as a Markdown checklist for downloaded
+ * template and starter README files.
+ */
+export function formatSetupStepsMarkdown(steps?: string[]): string {
+  const todoTip =
+    "Search for `TODO (Step` across `src/` to jump straight to every form, checkout, and API handler that needs backend wiring.";
+
+  if (!steps || steps.length === 0) {
+    return `\n## Next Steps (Backend & Database Setup)\n\n- ${todoTip}\n- Wire any contact/inquiry forms to \`src/app/api/contact/route.ts\` or your external backend (e.g., Spring Boot).\n`;
+  }
+
+  const numbered = steps.map((step, index) => `${index + 1}. ${step}`).join("\n");
+  return `\n## Next Steps (Backend & Database Setup)\n\n${numbered}\n\n> **Tip:** ${todoTip}\n`;
+}
+
+/**
  * Generates Next.js + Tailwind v4 + Motion dependency manifests and config
  * files so every downloaded starter/template ZIP is immediately runnable with
  * `npm install && npm run dev`.
@@ -142,6 +158,9 @@ next-env.d.ts
   const envExample = `# Public site URL used by sitemap.ts and robots.ts
 NEXT_PUBLIC_SITE_URL=https://example.com
 
+# Optional: Spring Boot / external Java API base URL
+# NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
+
 # Optional: Email provider key for src/app/api/contact/route.ts
 # RESEND_API_KEY=
 # CONTACT_TO_EMAIL=hello@example.com
@@ -214,12 +233,23 @@ export async function POST(request: Request) {
     );
   }
 
-  // TODO: Connect your preferred email provider (e.g., Resend, Nodemailer, SMTP).
-  // Use process.env.RESEND_API_KEY and process.env.CONTACT_TO_EMAIL here.
+  // TODO (Step 1 - Save Form Data to Database): Persist the validated inquiry/feedback
+  // in PostgreSQL/MySQL (e.g., via Prisma) OR forward it to your Spring Boot API:
+  // await fetch(\`\${process.env.NEXT_PUBLIC_API_BASE_URL}/api/contact\`, {
+  //   method: "POST",
+  //   headers: { "Content-Type": "application/json" },
+  //   body: JSON.stringify({ name, email, message }),
+  // });
+  //
+  // TODO (Step 2 - Send Email Notification): Connect Resend, Nodemailer, or SMTP
+  // using process.env.RESEND_API_KEY and process.env.CONTACT_TO_EMAIL.
+  //
+  // TODO (Step 3 - Handle Server Failures): If saving or emailing fails, return HTTP 500
+  // so the frontend can show a real error instead of a false success message.
   return NextResponse.json(
     {
       ok: true,
-      message: "Inquiry received by API starter (connect an email provider to deliver).",
+      message: "Inquiry received by API starter (connect a database or email provider before launch).",
     },
     { status: 200 }
   );

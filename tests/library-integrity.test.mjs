@@ -115,7 +115,7 @@ test("every template registry entry has a standalone preview slug", () => {
     "utf8"
   );
 
-  assert.ok(templates.length === 6, `Expected 6 templates, found ${templates.length}`);
+  assert.ok(templates.length === 11, `Expected 11 templates, found ${templates.length}`);
   for (const template of templates) {
     assert.ok(
       previewRouteSource.includes(`"${template.id}"`),

@@ -1,29 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CornerDownLeft, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { LIBRARY_NAVIGATION, REGISTRY_ITEMS } from "@/registry";
-import type { LibraryCategory } from "@/types";
+import { getItemHref, LIBRARY_NAVIGATION, REGISTRY_ITEMS } from "@/registry";
 
 interface CommandEntry {
   id: string;
   label: string;
   description: string;
+  keywords: string;
   group: "Pages" | "Library Items";
   href: string;
   badge?: string;
 }
-
-const CATEGORY_HREFS: Record<LibraryCategory, string> = {
-  ui: "/components",
-  forms: "/forms",
-  feedback: "/components",
-  navigation: "/navigation",
-  sections: "/sections",
-  templates: "/templates",
-};
 
 interface CommandPaletteProps {
   open: boolean;
@@ -36,11 +27,18 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const handleClose = useCallback(() => {
+    setQuery("");
+    setActiveIndex(0);
+    onClose();
+  }, [onClose]);
+
   const allEntries = useMemo<CommandEntry[]>(() => {
     const pages: CommandEntry[] = LIBRARY_NAVIGATION.map((item) => ({
       id: `page-${item.href}`,
       label: item.title,
       description: item.description ?? "",
+      keywords: `${item.title} ${item.href} ${item.description ?? ""}`.toLowerCase(),
       group: "Pages",
       href: item.href,
       badge: "Page",
@@ -50,11 +48,18 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       id: `item-${item.id}`,
       label: item.name,
       description: item.description,
+      keywords: [
+        item.id,
+        item.name,
+        item.description,
+        item.category,
+        item.sourcePath,
+        ...item.tags,
+      ]
+        .join(" ")
+        .toLowerCase(),
       group: "Library Items",
-      href:
-        item.category === "templates"
-          ? `/templates/preview/${item.id}`
-          : CATEGORY_HREFS[item.category],
+      href: getItemHref(item),
       badge: item.category,
     }));
 
@@ -63,14 +68,20 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    if (!normalized) return allEntries.slice(0, 14);
+    const tokens = normalized.split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return allEntries.slice(0, 14);
+
+    const score = (entry: CommandEntry) => {
+      const label = entry.label.toLowerCase();
+      if (label === normalized) return 4;
+      if (label.startsWith(normalized)) return 3;
+      if (label.includes(normalized)) return 2;
+      return 1;
+    };
+
     return allEntries
-      .filter(
-        (entry) =>
-          entry.label.toLowerCase().includes(normalized) ||
-          entry.description.toLowerCase().includes(normalized) ||
-          (entry.badge?.toLowerCase().includes(normalized) ?? false)
-      )
+      .filter((entry) => tokens.every((token) => entry.keywords.includes(token)))
+      .sort((a, b) => score(b) - score(a))
       .slice(0, 16);
   }, [allEntries, query]);
 
@@ -86,7 +97,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        handleClose();
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
         setActiveIndex((prev) =>
@@ -102,7 +113,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       } else if (event.key === "Enter" && filtered[safeActiveIndex]) {
         event.preventDefault();
         router.push(filtered[safeActiveIndex].href);
-        onClose();
+        handleClose();
       }
     };
 
@@ -112,7 +123,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, onClose, filtered, safeActiveIndex, router]);
+  }, [open, handleClose, filtered, safeActiveIndex, router]);
 
   if (!open) return null;
 
@@ -126,7 +137,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       <div
         className="fixed inset-0 bg-foreground/35 backdrop-blur-xs animate-in fade-in-0 duration-150 motion-reduce:animate-none"
         aria-hidden="true"
-        onClick={onClose}
+        onClick={handleClose}
       />
 
       <div className="relative z-10 flex w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-surface-elevated shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none">
@@ -149,7 +160,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           />
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close command palette"
             className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
@@ -173,7 +184,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => {
                         router.push(entry.href);
-                        onClose();
+                        handleClose();
                       }}
                       className={cn(
                         "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors",

@@ -72,6 +72,21 @@ export function ContactSection({
       message: message.trim(),
     };
 
+    // TODO (Step 1 - Connect Backend): Wire `onSubmit` (or replace this else block)
+    // to send `payload` to your API and store the inquiry/feedback in a database.
+    // - Next.js API example:
+    //   await fetch("/api/contact", {
+    //     method: "POST",
+    //     headers: { "Content-Type": "application/json" },
+    //     body: JSON.stringify(payload),
+    //   });
+    // - Spring Boot API example:
+    //   await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/contact`, {
+    //     method: "POST",
+    //     headers: { "Content-Type": "application/json" },
+    //     body: JSON.stringify(payload),
+    //   });
+    // TODO (Step 2 - Error Handling): Check `if (!res.ok)` and display a server error before resetting fields.
     if (onSubmit) {
       await onSubmit(payload);
       setStatus("submitted");

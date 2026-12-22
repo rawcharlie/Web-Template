@@ -46,6 +46,11 @@ export function NewsletterFooter({
       return;
     }
 
+    // TODO (Step 1 - Save Subscriber): Pass `onSubscribe` or call your backend API here
+    // to save `trimmed` email in your database or email marketing tool (Resend/Mailchimp).
+    // - Next.js API: await fetch("/api/newsletter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: trimmed }) });
+    // - Spring Boot: await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/newsletter`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: trimmed }) });
+    // TODO (Step 2 - Duplicate Check): Handle HTTP 409 / server errors gracefully before clearing the input.
     if (onSubscribe) {
       await onSubscribe(trimmed);
       setStatus("submitted");
