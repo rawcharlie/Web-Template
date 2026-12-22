@@ -26,23 +26,42 @@ export default function Editor({
   edit: (x: Partial<Block>) => void;
 }) {
   const item = library[b.id],
-    eg = example(b, p);
+    eg = example(b, p, true);
+  const catalog = {
+    ...files,
+    ...p.overrides,
+    "src/config/site.ts": "export const siteConfig = {}",
+  };
   const [path, setPath] = useState(""),
     [error, setError] = useState(""),
     [request, setRequest] = useState(""),
     [suggestion, setSuggestion] = useState(""),
+    [image, setImage] = useState(""),
     [busy, setBusy] = useState(false);
-  const original = path ? files[path] : eg.code;
+  const original = path
+    ? files[path]
+    : (b.originalCode ?? (b.label ? b.code : undefined) ?? eg.code);
   const value = path ? (p.overrides[path] ?? original) : (b.code ?? original);
   let issue = "";
+  let sources = path ? [path] : [];
   try {
     transform(value, { transforms: ["jsx", "typescript", "imports"] });
-    gather(files, [value]);
+    sources = Array.from(
+      new Set([
+        ...sources,
+        ...Object.keys(gather(catalog, [b.code ?? eg.code])),
+      ]),
+    );
   } catch (e) {
     issue = String(e);
   }
   function set(value?: string) {
-    if (!path) edit({ code: value });
+    if (!path)
+      edit(
+        b.label
+          ? { code: value ?? original, originalCode: original }
+          : { code: value },
+      );
     else {
       const overrides = { ...p.overrides };
       if (value === undefined) delete overrides[path];
@@ -76,11 +95,22 @@ export default function Editor({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          image: image || undefined,
           source: value,
           instruction: request,
-          context: [p.industry, p.font, p.primary, p.secondary, item.name].join(
-            ", ",
-          ),
+          context: [
+            p.industry,
+            p.font,
+            p.primary,
+            p.secondary,
+            item.name,
+            "Visible layers: " +
+              p.blocks
+                .filter((x) => !x.hidden)
+                .map((x) => x.id + "#" + x.anchor)
+                .join(", "),
+            "Keep siteConfig bindings for client fields.",
+          ].join(", "),
         }),
       });
       const data = await res.json();
@@ -104,17 +134,19 @@ export default function Editor({
           }}
         >
           <option value="">Block usage · this instance</option>
-          {Object.keys(gather(files, [eg.code])).map((x) => (
-            <option key={x} value={x}>
-              {x}
-            </option>
-          ))}
+          {sources
+            .filter((s) => s in files)
+            .map((x) => (
+              <option key={x} value={x}>
+                {x}
+              </option>
+            ))}
         </select>
       </label>
       <p>
         {path
           ? "Source edits affect all uses in this project."
-          : "Manual edits detach this block from generated fields until reset."}
+          : "Keep siteConfig references to preserve brand updates. Manual TSX replaces visual fields until reset."}
       </p>
       <div className="wc-row">
         <CopyButton label="Copy TSX" value={value} />
@@ -122,7 +154,7 @@ export default function Editor({
         <button
           disabled={
             value === original &&
-            (!path ? b.code === undefined : !(path in p.overrides))
+            (!path ? !!b.label || b.code === undefined : !(path in p.overrides))
           }
           onClick={() => {
             if (confirm("Discard edits to this file?")) set();
@@ -144,20 +176,50 @@ export default function Editor({
         <summary>Compare with original</summary>
         <pre>{original}</pre>
       </details>
-      <details>
-        <summary>Installation · original library item</summary>
-        <p>{item.dependencies.join(", ")}</p>
-        <div className="wc-row">
-          <Install id={item.id} />
-        </div>
-        <p>Use the component bundle for your customized files.</p>
-      </details>
+      {!b.label && (
+        <details>
+          <summary>Installation · original library item</summary>
+          <p>{item.dependencies.join(", ")}</p>
+          <div className="wc-row">
+            <Install id={item.id} />
+          </div>
+          <p>Use the component bundle for your customized files.</p>
+        </details>
+      )}
       <details>
         <summary>AI suggestion</summary>
         <p>
-          Sending shares this file, your instruction, industry and style
-          settings with your configured chat provider.
+          Sending shares this file, your instruction, industry, style settings,
+          visible layer names and any attached reference image with your
+          configured chat provider.
         </p>
+        <label>
+          Reference screenshot · optional, requires a vision model
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => {
+              const file = e.currentTarget.files?.[0];
+              setImage("");
+              setError("");
+              if (!file) return;
+              if (
+                file.size > 2000000 ||
+                !["image/png", "image/jpeg", "image/webp"].includes(file.type)
+              ) {
+                e.currentTarget.value = "";
+                setError("Use a PNG, JPEG or WebP up to 2 MB.");
+                return;
+              }
+              const input = e.currentTarget;
+              const reader = new FileReader();
+              reader.onload = () => {
+                if (input.files?.[0] === file) setImage(String(reader.result));
+              };
+              reader.readAsDataURL(file);
+            }}
+          />
+        </label>
         <textarea
           value={request}
           placeholder="Describe a change…"

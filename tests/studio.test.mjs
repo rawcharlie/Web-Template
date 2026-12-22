@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,7 +9,7 @@ import { createRequire } from "node:module";
 const bundle = buildSync({
   stdin: {
     contents:
-      'export * from "./src/studio/model";export * from "./src/studio/generate"',
+      'export * from "./src/studio/identity";export * from "./src/studio/patterns";export * from "./src/studio/model";export * from "./src/studio/generate"',
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -73,6 +74,11 @@ test("Exported app with every registered item type-checks independently", () => 
   const p = create("All"),
     root = path.resolve("node_modules/.webcraft-check-" + crypto.randomUUID());
   p.blocks = Object.keys(library).map(makeBlock);
+  p.blocks[1].elements = { 0.1: { text: "Example", size: 28 } };
+  for (const label of Object.keys(m.exports.patterns))
+    p.blocks.push(
+      m.exports.pattern(makeBlock("card"), label, ["one", "two", "three"]),
+    );
   try {
     for (const file of archive(p, files, css)) {
       const target = path.join(
@@ -119,6 +125,24 @@ test("The customized install manifest preserves brand tokens, TSX and nested fil
   );
   assert.equal(item.cssVars.light.primary, p.primary);
   assert.equal(item.files.length, 4);
+  const scoped = m.exports.registryItem(
+    b.id,
+    files,
+    css,
+    example(b, p).code,
+    m.exports.theme(p),
+    "client-instance",
+  );
+  assert(
+    scoped.files.every((f) =>
+      f.target.startsWith("@components/webcraft/client-instance/"),
+    ),
+  );
+  assert(
+    scoped.files.some((f) =>
+      f.content.includes("@/components/webcraft/client-instance/"),
+    ),
+  );
   assert(item.files.some((f) => f.content.includes("Launch day")));
   assert(item.dependencies.includes("lucide-react"));
 });
@@ -187,4 +211,132 @@ test("Starter lockfile matches production and development dependency declaration
   const declarations = read("package.json");
   for (const key of ["name", "dependencies", "devDependencies"])
     assert.deepEqual(locked[key], declarations[key]);
+});
+test("Separate bundles have disjoint paths and stable filenames after reordering", () => {
+  const p = create("Studio");
+  const parts = (b) =>
+    archive({ ...p, blocks: [b] }, files, css, true).map((x) => x.path);
+  assert(!parts(p.blocks[1]).some((x) => parts(p.blocks[2]).includes(x)));
+  const first = Object.keys(compose(p, files));
+  assert.deepEqual(
+    first.sort(),
+    Object.keys(
+      compose({ ...p, blocks: [...p.blocks].reverse() }, files),
+    ).sort(),
+  );
+});
+test("Duplicate anchors are normalized and scoped imports include subpaths", () => {
+  const p = create("Studio");
+  p.blocks.push(makeBlock("services-grid"));
+  assert.match(compose(p, files)["src/app/page.tsx"], /services-2/);
+  const b = p.blocks[1];
+  b.code =
+    'import {Widget} from "@sample/widget/sub"; export default function Comp(){return <Widget/>}; const lazy=()=>import("more/client"); // from "false"';
+  const parts = archive(p, files, css);
+  const deps = JSON.parse(
+    parts.find((f) => f.path.endsWith("/package.json")).content,
+  ).dependencies;
+  assert.equal(deps["@sample/widget"], "latest");
+  assert.equal(deps.more, "latest");
+  assert(!deps.false);
+  assert(!parts.some((f) => f.path.endsWith("package-lock.json")));
+  assert.deepEqual(
+    m.exports.registryItem(b.id, files, css, b.code).dependencies,
+    ["@sample/widget", "more", "tw-animate-css"],
+  );
+  assert.deepEqual(
+    Object.keys(
+      m.exports.gather({ "src/lib/item.ts": "export const n=1" }, [
+        'import {n} from "../lib/item"',
+      ]),
+    ),
+    ["src/lib/item.ts"],
+  );
+});
+test("Edited linked code follows a rename, stale literal data blocks delivery", () => {
+  const p = create("Client A");
+  const b = p.blocks[1];
+  b.code = example(b, p, true).code;
+  assert(
+    !JSON.stringify(
+      archive(m.exports.track(p, { name: "Client B" }), files, css),
+    ).includes("Client A"),
+  );
+  b.code = example(b, p).code;
+  assert.throws(
+    () => archive(m.exports.track(p, { name: "Client B" }), files, css),
+    /Previous client/,
+  );
+});
+test("Every industry kit can export with a unique set of layers", () => {
+  for (const industry of Object.keys(m.exports.kits)) {
+    const p = create("Test", industry);
+    const a = archive(p, files, css);
+    assert.equal(new Set(a.map((x) => x.path)).size, a.length);
+  }
+});
+test("Connector previews, applies on a feature branch and blocks conflicting files", () => {
+  const root = fs.mkdtempSync(
+      path.resolve("node_modules/.webcraft-connector-"),
+    ),
+    repo = path.join(root, "client");
+  const git = (...args) =>
+    execFileSync("git", args, {
+      cwd: repo,
+      encoding: "utf8",
+      stdio: "pipe",
+    }).trim();
+  try {
+    fs.mkdirSync(repo);
+    git("init", "-b", "main");
+    fs.writeFileSync(
+      path.join(repo, "package.json"),
+      JSON.stringify({
+        name: "fixture",
+        dependencies: { next: "16", tailwindcss: "4" },
+      }),
+    );
+    fs.writeFileSync(
+      path.join(repo, "tsconfig.json"),
+      JSON.stringify({ compilerOptions: { paths: { "~/*": ["./src/*"] } } }),
+    );
+    git("add", ".");
+    git(
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@localhost",
+      "commit",
+      "-m",
+      "fixture",
+    );
+    const p = create("Example");
+    const entries = archive(p, files, css, true);
+    for (const f of entries) {
+      const file = path.join(root, f.path);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, f.content);
+    }
+    const dir = path.join(root, entries[0].path.split("/")[0]);
+    const run = (...args) =>
+      execFileSync(
+        process.execPath,
+        ["scripts/connect.mjs", "--target", repo, "--bundle", dir, ...args],
+        { encoding: "utf8", stdio: "pipe" },
+      );
+    assert.match(run(), /Dry run/);
+    assert.equal(git("status", "--porcelain"), "");
+    run("--apply", "--branch", "feature/test");
+    assert.equal(git("branch", "--show-current"), "feature/test");
+    const target = path.join(
+      repo,
+      "src/webcraft/" + p.uid + "-page/blocks/assembled-page.tsx",
+    );
+    assert.match(fs.readFileSync(target, "utf8"), /~\/webcraft/);
+    fs.writeFileSync(target, "client edits");
+    assert.throws(() => run(), /overwrite client code/);
+    assert.equal(fs.readFileSync(target, "utf8"), "client edits");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -263,10 +263,10 @@ export async function POST(request: Request) {
 `;
 
   return [
-    {
+    ...((Object.values(dependencies).includes("latest"))?[]:[{
       path: `${folderPrefix}/package-lock.json`,
       content: JSON.stringify({...exportLock,name:toPackageName(projectName),packages:{...exportLock.packages,"":{...exportLock.packages[""],name:toPackageName(projectName)}}},null,2)+"\n"
-    },
+    }]),
     { path: `${folderPrefix}/package.json`, content: `${packageJson}\n` },
     { path: `${folderPrefix}/tsconfig.json`, content: `${tsconfigJson}\n` },
     { path: `${folderPrefix}/next.config.ts`, content: nextConfigTs },

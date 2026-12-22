@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
+import { track, uniqueAnchors } from "./identity";
 import { get, set } from "idb-keyval";
 import Link from "next/link";
 import { schema, initial, type Workspace, type Project } from "./model";
@@ -40,17 +41,53 @@ export function update(w: Workspace) {
 export function current(w: Workspace) {
   return w.projects.find((p) => p.uid === w.active) ?? w.projects[0];
 }
+const logs = new Map<string, { undo: Project[]; redo: Project[] }>();
+function log(p: Project) {
+  if (!logs.has(p.uid)) logs.set(p.uid, { undo: [], redo: [] });
+  return logs.get(p.uid)!;
+}
+export function restoreWorkspace(w: Workspace) {
+  logs.clear();
+  update(w);
+}
+export function travel(w: Workspace, direction: "undo" | "redo") {
+  const p = current(w),
+    list = log(p),
+    target = list[direction].pop();
+  if (!target) return;
+  list[direction === "undo" ? "redo" : "undo"].push(p);
+  update({
+    ...w,
+    projects: w.projects.map((x) =>
+      x === p ? { ...target, review: p.review, feedback: p.feedback } : x,
+    ),
+  });
+}
+export function canTravel(p: Project, dir: "undo" | "redo") {
+  return !!logs.get(p.uid)?.[dir].length;
+}
 export function change(
   w: Workspace,
   patch: Partial<Project>,
   more: Partial<Workspace> = {},
 ) {
   const p = current(w);
+  const list = log(p);
+  if (Object.keys(patch).some((k) => k !== "review" && k !== "feedback")) {
+    list.undo = [...list.undo.slice(-49), p];
+    list.redo = [];
+  }
   update({
     ...w,
     ...more,
     projects: w.projects.map((x) =>
-      x === p ? { ...p, ...patch, updated: Date.now() } : x,
+      x === p
+        ? {
+            ...track(p, patch),
+            blocks: uniqueAnchors(patch.blocks ?? p.blocks),
+            updated: Date.now(),
+          }
+        : x,
     ),
   });
 }
@@ -66,6 +103,7 @@ export function useWorkspace() {
         const before = state;
         const parsed = schema.safeParse(await get(key));
         if (before === state && parsed.success) {
+          logs.clear();
           state = parsed.data;
           notify();
         }

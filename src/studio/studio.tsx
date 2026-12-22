@@ -1,5 +1,10 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { pattern, patterns } from "./patterns";
+import { kits } from "./model";
+import { Review } from "./review";
+import { ElementPanel, Health, Details, ImportBlock } from "./tools";
+import type { Picked, Audit } from "./effects";
+import { useMemo, useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
@@ -29,7 +34,23 @@ import {
 } from "lucide-react";
 import { CopyButton } from "@/components/showcase/copy-button";
 import { Projects, Brand, Connections, Delivery, saveFile } from "./panels";
-import { useWorkspace, current, update, change } from "./store";
+import {
+  priorData,
+  personal,
+  uniqueAnchors,
+  snapshot,
+  assertClean,
+  keyOf,
+} from "./identity";
+import { portable } from "./generate";
+import {
+  travel,
+  canTravel,
+  useWorkspace,
+  current,
+  update,
+  change,
+} from "./store";
 import {
   makeBlock,
   theme,
@@ -67,6 +88,10 @@ function Desk({
   status,
 }: Input & { w: Workspace; status: string }) {
   const p = current(w);
+  const [inspect, setInspect] = useState(false),
+    [picked, pick] = useState<Picked>(),
+    [audit, report] = useState<Audit>(),
+    [zoom, scale] = useState(100);
   const choices: Record<string, string[]> = {
     variant: [
       "primary",
@@ -120,16 +145,21 @@ function Desk({
   const eg = b && example(b, p);
   const patch = (x: Partial<Project>) => change(w, x);
   function edit(x: Partial<Block>) {
+    if (b.locked && x.locked === undefined) return;
     if (draft) stage({ ...draft, ...x });
     else patch({ blocks: p.blocks.map((v) => (v === b ? { ...v, ...x } : v)) });
   }
   function choose(uid: string) {
+    pick(undefined);
     stage(undefined);
     select(uid);
     setCode(false);
   }
   function insert(blocks: Block[], overrides: Files = {}) {
-    const added = blocks.map((x) => ({ ...x, uid: crypto.randomUUID() }));
+    const added = uniqueAnchors(
+      blocks.map((x) => ({ ...x, uid: crypto.randomUUID() })),
+      p.blocks.map((x) => x.anchor),
+    );
     if (!added.length) return;
     const next = [...p.blocks];
     next.splice(index < 0 ? p.blocks.length : index + 1, 0, ...added);
@@ -156,6 +186,7 @@ function Desk({
   }
   function move(i: number, j: number) {
     if (i < 0 || j < 0 || j >= p.blocks.length || i >= p.blocks.length) return;
+    if (p.blocks[i].locked || p.blocks[j].locked) return;
     const blocks = [...p.blocks];
     blocks.splice(j, 0, ...blocks.splice(i, 1));
     patch({ blocks });
@@ -169,14 +200,31 @@ function Desk({
     try {
       const deps = gather(
         { ...files, ...p.overrides },
-        blocks.map((b) => b.code ?? example(b, p).code),
+        blocks.map((b) => portable(p, b)),
       );
       const overrides = Object.fromEntries(
         Object.entries(p.overrides).filter(([k]) => k in deps),
       );
       update({
         ...w,
-        collections: [{ name, blocks, overrides }, ...w.collections],
+        collections: [
+          {
+            name,
+            blocks: blocks.map((b) => ({
+              ...b,
+              origins: [
+                ...new Set([
+                  ...(b.origins ?? []),
+                  ...personal(p).filter((v) =>
+                    JSON.stringify([b, overrides]).includes(v),
+                  ),
+                ]),
+              ],
+            })),
+            overrides,
+          },
+          ...w.collections,
+        ],
       });
       say("Saved to My library");
     } catch (e) {
@@ -186,7 +234,7 @@ function Desk({
   function download() {
     try {
       saveFile(
-        b.id + ".zip",
+        keyOf(b) + ".zip",
         createZipBlob(
           archive(
             { ...p, blocks: [{ ...b, hidden: false }] },
@@ -212,8 +260,28 @@ function Desk({
         (filter === "Favorites" && w.favorites.includes(i.id))) &&
       [i.name, ...i.tags].join(" ").toLowerCase().includes(q.toLowerCase()),
   );
-  const preview =
-    b && (solo || draft) ? { ...p, blocks: [{ ...b, hidden: false }] } : p;
+  const preview = useMemo(
+    () =>
+      b && (solo || draft) ? { ...p, blocks: [{ ...b, hidden: false }] } : p,
+    [b, solo, draft, p],
+  );
+  useEffect(() => {
+    function keys(e: KeyboardEvent) {
+      if (
+        !(e.ctrlKey || e.metaKey) ||
+        modal ||
+        (e.target instanceof HTMLElement &&
+          e.target.closest("input,textarea,[contenteditable=true]"))
+      )
+        return;
+      if (e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        travel(w, e.shiftKey ? "redo" : "undo");
+      }
+    }
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, [w, modal]);
   return (
     <>
       <header className="wc-row wc-top">
@@ -236,6 +304,15 @@ function Desk({
           ))}
         </select>
         <span className="grow wc-status">{status}</span>
+        {(["undo", "redo"] as const).map((dir) => (
+          <button
+            key={dir}
+            disabled={!canTravel(p, dir)}
+            onClick={() => travel(w, dir)}
+          >
+            {dir === "undo" ? "Undo" : "Redo"}
+          </button>
+        ))}
         <button onClick={() => show("brand")}>
           <Palette />
           Brand
@@ -259,10 +336,16 @@ function Desk({
             <Plus />
             Add block
           </button>
+          <div className="wc-row">
+            <button onClick={() => show("import")}>Import TSX</button>
+            <button onClick={() => show("health")}>
+              Health {priorData(p).length ? "⚠" : ""}
+            </button>
+          </div>
           <div className="wc-list">
             {p.blocks.map((block, i) => (
               <button
-                draggable
+                draggable={!block.locked}
                 key={block.uid}
                 data-active={block === b}
                 onDragStart={(e) =>
@@ -276,8 +359,8 @@ function Desk({
                 }}
                 onClick={() => choose(block.uid)}
               >
-                <GripVertical />
-                <span>{library[block.id].name}</span>
+                {block.locked ? "🔒" : <GripVertical />}
+                <span>{block.label || library[block.id].name}</span>
                 {block.hidden ? <EyeOff /> : block.code ? <Code2 /> : null}
               </button>
             ))}
@@ -310,7 +393,7 @@ function Desk({
               return (
                 <button
                   key={String(name)}
-                  disabled={index < 0}
+                  disabled={index < 0 || b?.locked}
                   title={String(name)}
                   aria-label={String(name)}
                   onClick={action as () => void}
@@ -343,10 +426,7 @@ function Desk({
             onClick={() => {
               update({
                 ...w,
-                history: [{ ...p, updated: Date.now() }, ...w.history].slice(
-                  0,
-                  20,
-                ),
+                history: snapshot(p, w.history),
               });
               say("Snapshot saved");
             }}
@@ -354,12 +434,36 @@ function Desk({
             <History />
             Save snapshot
           </button>
+          <button onClick={() => show("brief")}>Client brief</button>
+          <button onClick={() => show("review")}>Client review</button>
+          <button onClick={() => show("connect")}>Connect project</button>
           <Link className="back" href="/components">
             ← Browse all components
           </Link>
         </aside>
         <section className="wc-canvas">
           <div className="wc-row wc-bar">
+            <button
+              data-active={inspect}
+              onClick={() => {
+                setInspect(!inspect);
+                pick(undefined);
+              }}
+            >
+              Select element
+            </button>
+            <select
+              aria-label="Zoom"
+              style={{ width: 82, margin: 0 }}
+              value={zoom}
+              onChange={(e) => scale(+e.target.value)}
+            >
+              {[50, 75, 90, 100, 125].map((n) => (
+                <option key={n} value={n}>
+                  {n}%
+                </option>
+              ))}
+            </select>
             <span className="grow">
               {draft ? "Unsaved block" : solo ? "Selected block" : "Full page"}
             </span>
@@ -391,7 +495,19 @@ function Desk({
             </button>
           </div>
           {preview.blocks.some((x) => !x.hidden) ? (
-            <Preview project={preview} files={files} width={width} />
+            <Preview
+              project={preview}
+              files={files}
+              width={width}
+              zoom={zoom}
+              inspect={inspect}
+              onAudit={report}
+              onPick={(v) => {
+                if (!draft) choose(v.uid);
+                pick(v);
+                setCode(false);
+              }}
+            />
           ) : (
             <div className="wc-empty">
               <h2>Your canvas is empty</h2>
@@ -402,7 +518,28 @@ function Desk({
         <aside className="wc-inspector">
           {b ? (
             <>
-              <h3>{library[b.id].name}</h3>
+              <div className="wc-row">
+                <h3 className="grow">{b.label || library[b.id].name}</h3>
+                <button onClick={() => edit({ locked: !b.locked })}>
+                  {b.locked ? "Unlock" : "Lock"}
+                </button>
+              </div>
+              {inspect && !picked && (
+                <p>
+                  Click a heading, button, image or container in the preview.
+                </p>
+              )}
+              {picked && picked.uid === b.uid && !b.locked && (
+                <ElementPanel
+                  b={b}
+                  pick={picked}
+                  edit={edit}
+                  close={() => {
+                    pick(undefined);
+                    setInspect(false);
+                  }}
+                />
+              )}
               {draft && (
                 <button className="solid wide" onClick={() => insert([b])}>
                   Add to {p.name}
@@ -418,7 +555,9 @@ function Desk({
                   Code
                 </button>
               </div>
-              {code ? (
+              {b.locked ? (
+                <p>Unlock this layer to edit it.</p>
+              ) : code ? (
                 <Editor
                   key={b.uid}
                   b={b}
@@ -438,6 +577,27 @@ function Desk({
                     Object.entries(eg.fields).map(([k, v]) => (
                       <label key={k}>
                         {k.replace(/([A-Z])/g, " $1")}
+                        {/href/i.test(k) && (
+                          <select
+                            aria-label="Link to section"
+                            value=""
+                            onChange={(e) => {
+                              if (e.target.value)
+                                edit({
+                                  props: { ...b.props, [k]: e.target.value },
+                                });
+                            }}
+                          >
+                            <option value="">Link to section…</option>
+                            {p.blocks
+                              .filter((x) => x.anchor && !x.hidden)
+                              .map((x) => (
+                                <option key={x.uid} value={"#" + x.anchor}>
+                                  #{x.anchor}
+                                </option>
+                              ))}
+                          </select>
+                        )}
                         {b.id === "button" && choices[k] ? (
                           <select
                             value={b.props[k] ?? v}
@@ -505,6 +665,19 @@ function Desk({
                   </label>
                   <details>
                     <summary>Responsive layout & motion</summary>
+                    {(["duration", "delay"] as const).map((key) => (
+                      <label key={key}>
+                        {key} · {b[key] ?? (key === "duration" ? 600 : 0)} ms
+                        <input
+                          type="range"
+                          min="0"
+                          max="3000"
+                          step="50"
+                          value={b[key] ?? (key === "duration" ? 600 : 0)}
+                          onChange={(e) => edit({ [key]: +e.target.value })}
+                        />
+                      </label>
+                    ))}
                     <label>
                       Mobile space · {b.mobileSpace ?? b.space}px
                       <input
@@ -518,7 +691,19 @@ function Desk({
                       [
                         ["visibility", ["All", "Desktop", "Mobile"]],
                         ["align", ["Default", "Left", "Center", "Right"]],
-                        ["motion", ["None", "Fade", "Rise"]],
+                        [
+                          "motion",
+                          [
+                            "None",
+                            "Fade",
+                            "Rise",
+                            "Zoom",
+                            "Blur",
+                            "Slide",
+                            "Float",
+                            "Tilt",
+                          ],
+                        ],
                       ] as const
                     ).map(([key, options]) => (
                       <label key={key}>
@@ -549,6 +734,9 @@ function Desk({
                           visibility: undefined,
                           align: undefined,
                           mobileSpace: undefined,
+                          delay: undefined,
+                          duration: undefined,
+                          space: 0,
                         })
                       }
                     >
@@ -563,8 +751,10 @@ function Desk({
                 </>
               )}
               <div className="wc-row">
-                <CopyButton label="Copy block" value={b.code ?? eg.code} />
-                {b.code === undefined && (
+                {!priorData(p).length && (
+                  <CopyButton label="Copy block" value={portable(p, b)} />
+                )}
+                {b.code === undefined && !priorData(p).length && (
                   <CopyButton label="Copy JSX" value={eg.jsx} />
                 )}
                 <button onClick={download}>
@@ -582,6 +772,7 @@ function Desk({
                 <button
                   onClick={() => {
                     try {
+                      assertClean({ ...p, blocks: [b] });
                       const resolved = Object.fromEntries(
                         Object.entries(files).map(([k, v]) => [
                           k,
@@ -589,14 +780,16 @@ function Desk({
                         ]),
                       );
                       saveFile(
-                        b.id + ".json",
+                        keyOf(b) + ".json",
                         JSON.stringify(
                           registryItem(
                             b.id,
                             resolved,
                             css,
-                            b.code ?? eg.code,
+                            portable(p, b),
                             theme(p),
+                            keyOf(b),
+                            b.label,
                           ),
                           null,
                           2,
@@ -613,12 +806,12 @@ function Desk({
                   <CopyButton
                     label="Copy dry run"
                     value={
-                      "npx shadcn@latest add ./" + b.id + ".json --dry-run"
+                      "npx shadcn@latest add ./" + keyOf(b) + ".json --dry-run"
                     }
                   />
                   <CopyButton
                     label="Copy install"
-                    value={"npx shadcn@latest add ./" + b.id + ".json"}
+                    value={"npx shadcn@latest add ./" + keyOf(b) + ".json"}
                   />
                 </div>
               </details>
@@ -650,6 +843,43 @@ function Desk({
           <button aria-label="Close" className="wc-close" onClick={close}>
             <X />
           </button>
+          {modal === "review" && <Review p={p} files={files} patch={patch} />}
+          {modal === "connect" && (
+            <>
+              <h2>Connect a local project</h2>
+              <p>
+                Export a component bundle, extract it and choose the inner
+                folder containing its manifest. Run these commands from
+                WebCraft’s root, replacing the paths with your folders.
+              </p>
+              {[" --diff", " --apply --branch feature/webcraft-import"].map(
+                (arg, i) => {
+                  const command =
+                    'node scripts/connect.mjs --target "CLIENT_FOLDER" --bundle "EXTRACTED_FOLDER"' +
+                    arg;
+                  return (
+                    <div key={i}>
+                      <h3>{i ? "Apply on a new branch" : "Preview changes"}</h3>
+                      <pre>{command}</pre>
+                      <CopyButton value={command} />
+                    </div>
+                  );
+                },
+              )}
+              <p>
+                The CLI detects your package manager, TypeScript alias and
+                existing files. Add --rename new-name to keep both versions. It
+                skips identical files and refuses conflicts. Review dependencies
+                and theme tokens before importing the assembled page.
+              </p>
+              <button onClick={() => show("export")}>Open export</button>
+            </>
+          )}
+          {modal === "health" && (
+            <Health p={p} patch={patch} files={files} audit={audit} />
+          )}
+          {modal === "brief" && <Details p={p} patch={patch} />}
+          {modal === "import" && <ImportBlock insert={insert} />}
           {modal === "projects" && <Projects w={w} close={close} />}
           {modal === "brand" && <Brand w={w} />}
           {modal === "connections" && <Connections w={w} />}
@@ -667,6 +897,7 @@ function Desk({
               />
               <div className="wc-row">
                 {[
+                  "Patterns",
                   "All",
                   "sections",
                   "navigation",
@@ -687,7 +918,25 @@ function Desk({
                   </button>
                 ))}
               </div>
-              {filter === "Saved" ? (
+              {filter === "Patterns" ? (
+                <div className="wc-grid">
+                  {Object.keys(patterns)
+                    .filter((s) => s.toLowerCase().includes(q.toLowerCase()))
+                    .map((k) => (
+                      <button
+                        key={k}
+                        onClick={() =>
+                          insert([
+                            pattern(makeBlock("card"), k, kits[p.industry]),
+                          ])
+                        }
+                      >
+                        <Plus />
+                        {k}
+                      </button>
+                    ))}
+                </div>
+              ) : filter === "Saved" ? (
                 w.collections.length ? (
                   w.collections.map((c, i) => (
                     <div className="wc-row panel" key={i}>

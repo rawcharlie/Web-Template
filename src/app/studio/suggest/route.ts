@@ -1,5 +1,10 @@
 import { z } from "zod";
 const input = z.object({
+  image: z
+    .string()
+    .max(2700000)
+    .regex(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/)
+    .optional(),
   instruction: z.string().min(1).max(3000),
   source: z.string().max(60000),
   context: z.string().max(2000),
@@ -30,6 +35,8 @@ export async function POST(request: Request) {
       { error: "Check prompt and source length." },
       { status: 400 },
     );
+  const { image, ...prompt } = data.data;
+  const text = JSON.stringify(prompt);
   try {
     const result = await fetch(endpoint, {
       method: "POST",
@@ -49,7 +56,15 @@ export async function POST(request: Request) {
             content:
               "Return just the modified TSX file. Preserve exports, dependencies and import paths. No Markdown fences.",
           },
-          { role: "user", content: JSON.stringify(data.data) },
+          {
+            role: "user",
+            content: image
+              ? [
+                  { type: "text", text },
+                  { type: "image_url", image_url: { url: image } },
+                ]
+              : text,
+          },
         ],
       }),
     });

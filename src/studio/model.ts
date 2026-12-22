@@ -1,3 +1,4 @@
+import { art, pattern, industryFeatures } from "./patterns";
 import { z } from "zod";
 import { REGISTRY_ITEMS } from "@/registry";
 
@@ -37,12 +38,34 @@ const block = z.object({
   uid: id,
   id: item,
   props: strings,
+  origins: z.array(z.string()).optional(),
+  label: z.string().optional(),
+  locked: z.boolean().optional(),
+  duration: z.number().min(0).max(5000).optional(),
+  delay: z.number().min(0).max(5000).optional(),
+  elements: z
+    .record(
+      z.string().regex(/^[a-z0-9.]+$/),
+      z.object({
+        size: z.number().optional(),
+        weight: z.number().optional(),
+        padding: z.number().optional(),
+        color: color.optional(),
+        width: z.number().optional(),
+        text: z.string().optional(),
+        align: z.enum(["left", "center", "right"]).optional(),
+      }),
+    )
+    .optional(),
+  originalCode: z.string().optional(),
   code: z.string().optional(),
   hidden: z.boolean(),
   mobileSpace: z.number().min(0).max(160).optional(),
   visibility: z.enum(["All", "Desktop", "Mobile"]).optional(),
   align: z.enum(["Default", "Left", "Center", "Right"]).optional(),
-  motion: z.enum(["None", "Fade", "Rise"]).optional(),
+  motion: z
+    .enum(["None", "Fade", "Rise", "Zoom", "Blur", "Slide", "Float", "Tilt"])
+    .optional(),
   background: z
     .string()
     .regex(/^#[a-f0-9]{6}$/i)
@@ -54,9 +77,32 @@ export type Block = z.infer<typeof block>;
 const project = z.object({
   uid: id,
   name: z.string(),
+  style: z
+    .string()
+    .refine((k) => k === "" || Object.hasOwn(art, k))
+    .optional(),
   industry: z.string().refine((v) => Object.hasOwn(kits, v)),
   stage: z.string(),
   notes: z.string(),
+  previous: z.array(z.string()).optional(),
+  details: strings.optional(),
+  review: z
+    .object({
+      key: z.string().uuid(),
+      password: z.string().uuid(),
+      expires: z.number(),
+    })
+    .optional(),
+  feedback: z
+    .array(
+      z.object({
+        uid: z.string(),
+        note: z.string(),
+        date: z.string(),
+        done: z.boolean(),
+      }),
+    )
+    .optional(),
   email: z.string(),
   phone: z.string(),
   address: z.string(),
@@ -126,6 +172,23 @@ export function create(
     uid: crypto.randomUUID(),
     name,
     industry,
+    style:
+      (
+        {
+          Hotel: "Editorial",
+          Restaurant: "Vintage",
+          "Dental clinic": "Clinic",
+          SaaS: "Bento",
+          Photography: "Cinematic",
+          "Law firm": "Classic",
+          Store: "Commerce",
+          Gym: "Bold",
+          Salon: "Organic",
+          "Real estate": "Corporate",
+          Construction: "Swiss",
+          Travel: "Glass",
+        } as Record<string, string>
+      )[industry] || "",
     description: "",
     phone: "",
     email: "",
@@ -149,14 +212,21 @@ export function create(
       : starter === "kit"
         ? [
             "minimal-navbar",
-            "centered-hero",
+            ["SaaS", "Gym", "Travel"].includes(industry)
+              ? "gradient-hero"
+              : "centered-hero",
             "services-grid",
+            ...(industryFeatures[industry] ? ["industry-feature"] : []),
             "faq-section",
             "contact-section",
             "minimal-footer",
           ]
         : [starter]
-    ).map(makeBlock),
+    ).map((id) =>
+      id === "industry-feature"
+        ? pattern(makeBlock("card"), industryFeatures[industry], kits[industry])
+        : makeBlock(id),
+    ),
   };
 }
 export function initial(): Workspace {
@@ -248,10 +318,17 @@ export function theme(p: Project) {
     .map((s) => parseInt(s, 16) / 255)
     .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return `
+${p.style && Object.hasOwn(art, p.style) ? "@scope ([data-layer]) {" + art[p.style as keyof typeof art] + "}" : ""}
 @media(max-width:639px){.wc-desktop{display:none}.wc-block{padding-block:var(--mobile-space)!important}}
 @media(min-width:640px){.wc-mobile{display:none}}
 .wc-block[data-bg] > :first-child{background:var(--block-bg)}
 @media(prefers-reduced-motion:no-preference){
+@keyframes wc-zoom{from{opacity:0;transform:scale(.9)}}
+@keyframes wc-blur{from{filter:blur(12px);opacity:0}}
+@keyframes wc-slide{from{transform:translateX(-40px);opacity:0}}
+@keyframes wc-float{50%{transform:translateY(-8px)}}
+@keyframes wc-tilt{from{transform:perspective(900px) rotateX(12deg);opacity:0}}
+.wc-Zoom{animation-name:wc-zoom}.wc-Blur{animation-name:wc-blur}.wc-Slide{animation-name:wc-slide}.wc-Float{animation:wc-float 3s infinite}.wc-Tilt{animation-name:wc-tilt}
 @keyframes wc-fade{from{opacity:0}}
 @keyframes wc-rise{from{opacity:0;transform:translateY(24px)}}
 .wc-Fade{animation:wc-fade .6s ease-out}.wc-Rise{animation:wc-rise .6s ease-out}}

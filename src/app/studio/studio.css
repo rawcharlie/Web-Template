@@ -392,3 +392,30 @@
     border-bottom: 1px solid var(--line);
   }
 }
+.wc-tool {
+  display: grid;
+  gap: 10px;
+  background: #fafaff;
+}
+.wc-inspector details {
+  overflow-wrap: anywhere;
+}
+.wc-modal a {
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.wc-desk .wc-bar select {
+  padding: 5px;
+}
+.wc-desk .wc-bar button {
+  font-size: 11px;
+}
+.wc-top {
+  gap: 6px;
+}
+.wc-layers {
+  gap: 10px;
+}
+.wc-layers .wc-list button {
+  padding-block: 7px;
+}

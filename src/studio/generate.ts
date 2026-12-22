@@ -8,6 +8,7 @@ import {
   type Block,
   type Project,
 } from "./model";
+import { effectsSource, styles } from "./effects";
 import { buildNextProjectScaffold } from "@/lib/project-scaffold";
 const json = JSON.stringify;
 export type Files = Record<string, string>;
@@ -67,6 +68,9 @@ export function example(b: Block, p?: Project, linked = false) {
           )
           .join(",") +
         "]} />";
+    if (b.id === "gradient-hero")
+      jsx =
+        '<GradientHero eyebrow="Welcome" title="Welcome" description="Explore our services" primaryCta={{label:"Contact us",href:"#contact"}} />';
     if (b.id === "centered-hero")
       jsx =
         '<CenteredHero badge="Featured" title="Welcome" description="Discover our work and get in touch." primaryCta={{label:"Get in touch",href:"#contact"}} />';
@@ -85,10 +89,12 @@ export function example(b: Block, p?: Project, linked = false) {
     companyName: "name",
     productName: "name",
     storeName: "name",
+    copyright: "copyright",
+    whatsappNumber: "whatsappNumber",
     email: "email",
     phone: "phone",
     address: "address",
-    ...(b.id === "centered-hero"
+    ...(["centered-hero", "gradient-hero"].includes(b.id)
       ? {
           title: "name",
           ...(p?.description ? { description: "description" } : {}),
@@ -114,7 +120,7 @@ export function example(b: Block, p?: Project, linked = false) {
         address: p.address,
         whatsappNumber: (p.integration.WhatsApp || p.phone).replace(/\D/g, ""),
         src: p.integration.Cloudinary || p.logo,
-        ...(b.id === "centered-hero"
+        ...(["centered-hero", "gradient-hero"].includes(b.id)
           ? {
               title: p.name,
               badge: p.industry,
@@ -192,44 +198,14 @@ export default function Block(){
   return { fields, jsx, imports: imports.join("\n"), code };
 }
 
-export function references(source: string) {
-  return Array.from(
-    source.matchAll(/(?:from\s*|import\s*(?:\(\s*)?)["']([^"']+)["']/g),
-    (m) => m[1],
-  );
-}
-export function gather(files: Files, roots: string[]) {
-  const index = new Map(Object.keys(files).map((path) => [alias(path), path]));
-  const used: Files = {};
-  const queue = [...roots];
-  while (queue.length) {
-    for (const ref of references(queue.pop()!)) {
-      if (!ref.startsWith("@/")) continue;
-      const path = index.get(ref);
-      if (!path) throw Error("Unknown library import " + ref);
-      if (!(path in used)) {
-        used[path] = files[path];
-        queue.push(files[path]);
-      }
-    }
-  }
-  return used;
-}
-export function compose(p: Project, files: Files) {
-  const visible = p.blocks.filter((b) => !b.hidden);
-  const parts: Files = {};
-  const imports: string[] = [],
-    elements: string[] = [];
-  visible.forEach((b, i) => {
-    parts["src/blocks/block-" + i + ".tsx"] =
-      b.code ?? example(b, p, true).code;
-    imports.push(`import Block${i} from "@/blocks/block-${i}"`);
-    elements.push(
-      `<div id={${json(b.anchor || undefined)}} className="wc-block wc-${(b.visibility || "All").toLowerCase()} wc-${b.motion || "None"}" data-bg={${json(b.background)}} style={{paddingBlock:${b.space},"--mobile-space":"${b.mobileSpace ?? b.space}px","--block-bg":${json(b.background)},textAlign:${json(b.align && b.align !== "Default" ? b.align.toLowerCase() : undefined)}} as React.CSSProperties}><Block${i}/></div>`,
-    );
-  });
-  const config = {
+import { gather, packages, rewrite } from "./modules";
+export { gather, references } from "./modules";
+import { assertClean, keyOf, uniqueAnchors } from "./identity";
+export function site(p: Project) {
+  return {
     name: p.name,
+    copyright: "© " + new Date().getFullYear() + " " + p.name,
+    whatsappNumber: (p.integration.WhatsApp || p.phone).replace(/\D/g, ""),
     email: p.email,
     phone: p.phone,
     address: p.address,
@@ -238,11 +214,41 @@ export function compose(p: Project, files: Files) {
     logo: p.logo,
     links: links(p),
   };
+}
+export function portable(p: Project, b: Block) {
+  return (
+    b.code?.replace(
+      /import\s*\{\s*siteConfig\s*\}\s*from\s*["']@\/config\/site["'];?/,
+      () => "const siteConfig = " + json(site(p)) + ";",
+    ) ?? example(b, p).code
+  );
+}
+export function compose(p: Project, files: Files) {
+  const visible = uniqueAnchors(p.blocks.filter((b) => !b.hidden));
+  const parts: Files = {};
+  const imports: string[] = [],
+    elements: string[] = [];
+  visible.forEach((b, i) => {
+    parts["src/blocks/" + keyOf(b) + ".tsx"] =
+      b.code ?? example(b, p, true).code;
+    imports.push(`import Block${i} from "@/blocks/${keyOf(b)}"`);
+    elements.push(
+      `<div data-layer={${json(b.uid)}} id={${json(b.anchor || undefined)}} className="wc-block wc-${(b.visibility || "All").toLowerCase()} wc-${b.motion || "None"}" data-bg={${json(b.background)}} style={{animationDuration:"${b.duration ?? 600}ms",animationDelay:"${b.delay ?? 0}ms",animationFillMode:"both",paddingBlock:${b.space},"--mobile-space":"${b.mobileSpace ?? b.space}px","--block-bg":${json(b.background)},textAlign:${json(b.align && b.align !== "Default" ? b.align.toLowerCase() : undefined)}} as React.CSSProperties}><Block${i}/></div>`,
+    );
+  });
+  const config = site(p);
+  const layers = styles(p),
+    styled = Object.keys(layers).length > 0;
+  if (styled) {
+    parts["src/blocks/effects.tsx"] = effectsSource;
+    imports.push('import Effects from "@/blocks/effects"');
+  }
   parts["src/config/site.ts"] =
     "export const siteConfig = " + json(config, null, 2);
   parts["src/app/page.tsx"] = `import {siteConfig} from "@/config/site"
 ${imports.join("\n")}
 export default function Page(){return <main>
+${styled ? "<Effects layers={" + json(layers) + "} />" : ""}
 {siteConfig.logo && <img src={siteConfig.logo} alt={siteConfig.name} style={{maxWidth:160,maxHeight:68,margin:"16px auto"}}/>}
 ${elements.join("\n")}
 {siteConfig.links.length>0 && <nav style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:20,padding:20}}>{(siteConfig.links as string[][]).map(([label,url])=><a key={label} href={url}>{label}</a>)}</nav>}
@@ -267,7 +273,15 @@ export function archive(
   css: string,
   partial = false,
 ) {
+  assertClean(p);
   const sources: Files = compose(p, files);
+  const deps = packages(
+    Object.entries(sources)
+      .filter(([k]) => /\.[jt]sx?$/.test(k))
+      .map(([, v]) => v),
+  );
+  const scope =
+    p.uid + "-" + (p.blocks.length === 1 ? keyOf(p.blocks[0]) : "page");
   const root = "webcraft-" + p.uid.slice(0, 8);
   const analytics = p.integration.Analytics;
   const ga = /^G-[A-Z0-9]+$/.test(analytics)
@@ -276,7 +290,7 @@ export function archive(
   const provider = ["supabase", "resend"].includes(p.integration.provider)
     ? p.integration.provider
     : "webhook";
-  const scaffold = buildNextProjectScaffold(root, p.name).map((f) =>
+  const scaffold = buildNextProjectScaffold(root, p.name, deps).map((f) =>
     f.path.endsWith(".env.example")
       ? {
           ...f,
@@ -299,7 +313,14 @@ export default function Layout({children}:{children:React.ReactNode}){return <ht
   } else {
     sources["src/blocks/assembled-page.tsx"] = sources["src/app/page.tsx"];
     delete sources["src/app/page.tsx"];
-    sources["webcraft-theme.css"] = css + "\n" + theme(p);
+    for (const [path, src] of Object.entries(sources)) {
+      const target = path.replace(/^src\//, "src/webcraft/" + scope + "/");
+      sources[target] = /\.[jt]sx?$/.test(path)
+        ? rewrite(src, (s) => s.replace(/^@\//, "@/webcraft/" + scope + "/"))
+        : src;
+      delete sources[path];
+    }
+    sources["webcraft-" + scope + ".css"] = css + "\n" + theme(p);
   }
   const issues = [
     ...warnings(p),
@@ -307,7 +328,9 @@ export default function Layout({children}:{children:React.ReactNode}){return <ht
   ];
   sources["webcraft.manifest.json"] = json(
     {
-      version: 1,
+      version: 2,
+      dependencies: deps,
+      scope,
       project: p.name,
       blocks: p.blocks
         .filter((b) => !b.hidden)
@@ -329,6 +352,21 @@ export default function Layout({children}:{children:React.ReactNode}){return <ht
     issues.map((s) => "- " + s).join("\n") +
     "\n" +
     p.blocks.flatMap((b) => library[b.id].setupSteps || []).join("\n");
+  if (partial) {
+    for (const file of ["README.md", "webcraft.manifest.json"]) {
+      sources[scope + "-" + file] = sources[file]
+        .replace("webcraft-theme.css", "webcraft-" + scope + ".css")
+        .replace(
+          "@/blocks/assembled-page",
+          "@/webcraft/" + scope + "/blocks/assembled-page",
+        )
+        .replace(
+          "lucide-react clsx tailwind-merge motion tw-animate-css",
+          [...deps, "tw-animate-css"].join(" "),
+        );
+      delete sources[file];
+    }
+  }
   return [
     ...(partial
       ? []
@@ -356,16 +394,23 @@ export function registryItem(
   css: string,
   code: string,
   brand = "",
+  scope?: string,
+  title?: string,
 ) {
-  const sources = gather(files, [code]);
-  const deps = [
-    ...new Set(
-      [...Object.values(sources), code]
-        .flatMap(references)
-        .map((s) => s.split("/")[0])
-        .filter((s) => s && !["@", "react", "next"].includes(s)),
-    ),
-  ];
+  let sources = gather(files, [code]);
+  if (scope) {
+    const base = "components/webcraft/" + scope + "/";
+    const scoped = (src: string) =>
+      rewrite(src, (s) => s.replace(/^@\//, "@/" + base));
+    sources = Object.fromEntries(
+      Object.entries(sources).map(([path, content]) => [
+        path.replace(/^src\//, "src/" + base),
+        /\.[jt]sx?$/.test(path) ? scoped(content) : content,
+      ]),
+    );
+    code = scoped(code);
+  }
+  const deps = packages([...Object.values(sources), code]);
   const vars = (pattern: RegExp) =>
     Object.fromEntries(
       Array.from(
@@ -381,11 +426,11 @@ export function registryItem(
   );
   return {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
-    name: id,
+    name: scope ?? id,
     type: "registry:block",
-    title: library[id].name,
+    title: title ?? library[id].name,
     description: library[id].description,
-    dependencies: [...deps, "tw-animate-css"],
+    dependencies: [...new Set([...deps, "tw-animate-css"])],
     cssVars: {
       light: { ...vars(/\.light\s*\{([^}]+)\}/), ...overrides },
       dark: { ...vars(/\.dark\s*\{([^}]+)\}/), ...overrides },
@@ -393,7 +438,9 @@ export function registryItem(
     },
     files: Object.entries({
       ...sources,
-      ["src/components/webcraft/" + id + "-example.tsx"]: code,
+      ["src/components/webcraft/" +
+      (scope ? scope + "/blocks/example" : id + "-example") +
+      ".tsx"]: code,
     }).map(([path, content]) => ({
       path,
       type: "registry:file",

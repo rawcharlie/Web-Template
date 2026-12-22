@@ -1,4 +1,6 @@
 "use client";
+import { snapshot, priorData, track } from "./identity";
+import { art } from "./patterns";
 import { useState } from "react";
 import { Download, Plus, Copy, FolderOpen, RotateCcw } from "lucide-react";
 import { createZipBlob } from "@/lib/zip";
@@ -17,7 +19,7 @@ import {
   type Project,
   type Workspace,
 } from "./model";
-import { update, current, change } from "./store";
+import { update, current, change, restoreWorkspace } from "./store";
 type Props = { w: Workspace; close: () => void };
 export function saveFile(name: string, data: Blob | string) {
   const url = URL.createObjectURL(
@@ -113,9 +115,13 @@ export function Projects({ w, close }: Props) {
           <button
             onClick={() =>
               add({
-                ...p,
+                ...track(p, { name: p.name + " copy" }),
                 uid: crypto.randomUUID(),
                 name: p.name + " copy",
+                review: undefined,
+                feedback: [],
+                details: {},
+                notes: "",
                 stage: "Draft",
                 checks: [],
                 exports: [],
@@ -146,8 +152,36 @@ export function Projects({ w, close }: Props) {
         </div>
       ))}
       <div className="wc-row">
+        <p>
+          Backups contain all clients, code and history. Keep them private. Save
+          to a synced folder for a cloud copy. Review links and passcodes are
+          excluded.
+        </p>
         <button
-          onClick={() => saveFile("webcraft-backup.json", JSON.stringify(w))}
+          onClick={async () => {
+            const content = JSON.stringify(w, (key, value) =>
+              key === "review" && value?.password ? undefined : value,
+            );
+            const picker = (
+              window as Window & {
+                showSaveFilePicker?: (options: {
+                  suggestedName: string;
+                }) => Promise<FileSystemFileHandle>;
+              }
+            ).showSaveFilePicker;
+            const name =
+              "webcraft-" + new Date().toISOString().slice(0, 10) + ".json";
+            if (!picker) return saveFile(name, content);
+            try {
+              const handle = await picker.call(window, { suggestedName: name });
+              const dest = await handle.createWritable();
+              await dest.write(content);
+              await dest.close();
+            } catch (e) {
+              if (!(e instanceof DOMException && e.name === "AbortError"))
+                saveFile(name, content);
+            }
+          }}
         >
           <Download />
           Back up workspace
@@ -167,7 +201,7 @@ export function Projects({ w, close }: Props) {
                     "Replace this workspace with the backup? Only restore trusted code.",
                   )
                 ) {
-                  update(data);
+                  restoreWorkspace(data);
                   close();
                 }
               } catch {
@@ -186,6 +220,7 @@ export function Projects({ w, close }: Props) {
             onClick={() =>
               add({
                 ...h,
+                review: undefined,
                 uid: crypto.randomUUID(),
                 name: h.name + " restored",
                 updated: Date.now(),
@@ -196,10 +231,7 @@ export function Projects({ w, close }: Props) {
             Restore copy · {new Date(h.updated).toLocaleString()}
           </button>
         ))}
-      <p>
-        Exports and manual snapshots keep the last 20 versions across your
-        workspace.
-      </p>
+      <p>Exports and manual snapshots keep the last 50 versions per project.</p>
     </>
   );
 }
@@ -271,6 +303,18 @@ export function Brand({ w }: { w: Workspace }) {
       {p.logo && (
         <button onClick={() => patch({ logo: "" })}>Remove logo</button>
       )}
+      <label>
+        Art direction
+        <select
+          value={p.style || ""}
+          onChange={(e) => patch({ style: e.target.value || undefined })}
+        >
+          <option value="">Original</option>
+          {Object.keys(art).map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+      </label>
       <h3>Style presets</h3>
       <div className="wc-row">
         {Object.entries(palettes).map(([key, [primary, secondary, font]]) => (
@@ -392,6 +436,9 @@ export function Delivery({
     error = "";
   try {
     paths = Object.keys(compose(p, files));
+    if (priorData(p).length)
+      error =
+        "Review previous client details under Project health before export.";
   } catch (e) {
     error = String(e);
   }
@@ -410,7 +457,7 @@ export function Delivery({
     change(
       w,
       { exports: [stamp, ...p.exports] },
-      { history: [p, ...w.history].slice(0, 20) },
+      { history: snapshot(p, w.history) },
     );
     close();
   }
