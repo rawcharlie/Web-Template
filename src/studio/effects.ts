@@ -1,5 +1,11 @@
 import type { Project } from "./model";
-export type Picked = { uid: string; path: string; tag: string; text: string };
+export type Picked = {
+  uid: string;
+  path: string;
+  tag: string;
+  text: string;
+  link?: { href: string; label: string; first: boolean };
+};
 export type Audit = {
   overflow: boolean;
   missingAlt: number;
@@ -10,9 +16,10 @@ export type Audit = {
 };
 export const effectsSource = `"use client"
 import {useEffect} from "react"
-type Settings={size?:number,weight?:number,width?:number,align?:string,padding?:number,color?:string,text?:string}
+type Settings={href?:string,size?:number,weight?:number,width?:number,height?:number,align?:string,padding?:number,color?:string,text?:string}
 export default function Effects({layers}:{layers:Record<string,Record<string,Settings>>}){
 useEffect(()=>{
+const events=new AbortController()
 for(const root of document.querySelectorAll<HTMLElement>("[data-layer]")){
  const config=layers[root.dataset.layer||""]
  if(!config)continue
@@ -20,23 +27,41 @@ for(const root of document.querySelectorAll<HTMLElement>("[data-layer]")){
  let el:Element|undefined=root
  for(const n of path.split("."))el=el?.children[Number(n)]
  if(!(el instanceof HTMLElement))continue
+ if(style.href && el instanceof HTMLAnchorElement){
+   el.setAttribute("href",style.href)
+   el.addEventListener("click",event=>event.stopPropagation(),{signal:events.signal})
+ }
  if(style.text!==undefined&&el.childElementCount===0&&!["INPUT","TEXTAREA","SCRIPT","STYLE"].includes(el.tagName))el.textContent=style.text
  if(style.size)el.style.fontSize=style.size+"px"
  if(style.color)el.style.color=style.color
- if(style.width)el.style.width=style.width+"%"
+ if((style.width||style.height)&&getComputedStyle(el).display==="inline")el.style.display="inline-block"
+ if(style.width){el.style.width=style.width+"%";el.style.maxWidth="none"}
+ if(style.height)el.style.height=style.height+"px"
  if(style.padding!==undefined)el.style.padding=style.padding+"px"
  if(style.weight)el.style.fontWeight=String(style.weight)
  if(style.align)el.style.textAlign=style.align
  }
 }
+return ()=>events.abort()
 },[layers])
 return null
 }`;
+import { safeLink } from "./pages";
 export function styles(p: Project) {
   return Object.fromEntries(
     p.blocks
       .filter((b) => !b.hidden && b.elements)
-      .map((b) => [b.uid, b.elements]),
+      .map((b) => [
+        b.uid,
+        Object.fromEntries(
+          Object.entries(b.elements!).map(([path, style]) => [
+            path,
+            style.href && !safeLink(style.href)
+              ? { ...style, href: undefined }
+              : style,
+          ]),
+        ),
+      ]),
   );
 }
 export const inspectorScript = `
@@ -47,11 +72,13 @@ document.addEventListener("click",e=>{
  const root=e.target.closest("[data-layer]")
  if(!root)return
  e.preventDefault();e.stopImmediatePropagation()
- let node=e.target.closest("a,button,h1,h2,h3,h4,p,span,img,label,li,div,section,article")||e.target
+ const a=e.target.closest("a[href]")
+ let node=a||e.target.closest("a,button,h1,h2,h3,h4,p,span,img,label,li,div,section,article")||e.target
  if(!root.contains(node)||root===node)return
  const picked=node,path=[]
  while(node!==root){path.unshift(Array.prototype.indexOf.call(node.parentElement.children,node));node=node.parentElement}
- parent.postMessage({kind:"picked",uid:root.dataset.layer,path:path.join("."),tag:picked.tagName,text:picked.childElementCount?"":picked.textContent.slice(0,2000)},"*")
+ const link=a?{href:a.getAttribute("href"),label:a.textContent.trim(),first:a===root.querySelector("a[href]")}:undefined
+ parent.postMessage({kind:"picked",uid:root.dataset.layer,path:path.join("."),tag:picked.tagName,text:picked.childElementCount?"":picked.textContent.slice(0,2000),link},"*")
 },true)
 function audit(){
 const all=s=>Array.from(document.querySelectorAll(s))

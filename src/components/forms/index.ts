@@ -13,3 +13,9 @@ export {
   type ComboboxOption,
   type ComboboxProps,
 } from "./combobox";
+export { FloatingField, type FloatingFieldProps } from "./floating-field";
+export { PasswordField, type PasswordFieldProps } from "./password-field";
+export { CodeField, type CodeFieldProps } from "./code-field";
+export { StarRating, type StarRatingProps } from "./star-rating";
+export { BudgetSlider, type BudgetSliderProps } from "./budget-slider";
+export { ChoiceChips, type ChoiceChipsProps } from "./choice-chips";

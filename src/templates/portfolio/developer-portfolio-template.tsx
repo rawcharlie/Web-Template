@@ -1,10 +1,11 @@
-import { Briefcase, Code2, GraduationCap } from "lucide-react";
+import { Briefcase, GraduationCap } from "lucide-react";
 import { MinimalFooter } from "@/components/navigation/minimal-footer";
 import { MinimalNavbar } from "@/components/navigation/minimal-navbar";
 import { Badge } from "@/components/ui/badge";
 import { StatsSection } from "@/sections/about/stats-section";
 import { ContactSection } from "@/sections/contact/contact-section";
-import { SplitHero } from "@/sections/hero/split-hero";
+import { CenteredHero } from "@/sections/hero/centered-hero";
+import { WorkShowcase } from "@/sections/portfolio/work-showcase";
 
 export interface DeveloperPortfolioTemplateProps {
   ownerName?: string;
@@ -24,17 +25,20 @@ const SKILLS = [
 const PROJECTS = [
   {
     name: "Clinic Booking Interface",
-    summary: "Responsive multi-section healthcare site with accessible appointment request flow.",
+    summary:
+      "Responsive multi-section healthcare site with accessible appointment request flow.",
     stack: ["Next.js", "Tailwind CSS", "TypeScript"],
   },
   {
     name: "Component Design Library",
-    summary: "Reusable UI kit with semantic theme tokens, keyboard interactions, and code previews.",
+    summary:
+      "Reusable UI kit with semantic theme tokens, keyboard interactions, and code previews.",
     stack: ["React", "Tailwind v4", "Lucide"],
   },
   {
     name: "Hospitality Showcase",
-    summary: "Room catalog, amenities overview, and mobile-friendly inquiry experience.",
+    summary:
+      "Room catalog, amenities overview, and mobile-friendly inquiry experience.",
     stack: ["App Router", "TypeScript"],
   },
 ];
@@ -42,15 +46,17 @@ const PROJECTS = [
 const EXPERIENCE = [
   {
     role: "Senior Frontend Developer",
-    company: "Northstar Digital (Sample)",
+    company: "Northstar Digital",
     period: "2023 – Present",
-    summary: "Led reusable component architecture and improved Core Web Vitals across client launches.",
+    summary:
+      "Led reusable component architecture and improved Core Web Vitals across client launches.",
   },
   {
     role: "Full-Stack Web Developer",
-    company: "Harbor Labs (Sample)",
+    company: "Harbor Labs",
     period: "2020 – 2023",
-    summary: "Built marketing sites, SaaS dashboards, and accessible form workflows.",
+    summary:
+      "Built marketing sites, SaaS dashboards, and accessible form workflows.",
   },
 ];
 
@@ -58,7 +64,7 @@ export function DeveloperPortfolioTemplate({
   ownerName = "Alex Rivera",
 }: DeveloperPortfolioTemplateProps) {
   return (
-    <div className="min-h-screen w-full bg-background text-foreground">
+    <div className="min-h-screen w-full bg-background text-foreground [--primary:#643abc] [--primary-hover:#153837] [--primary-muted:color-mix(in_srgb,var(--primary)_9%,var(--background))] [--primary-foreground:#fff] [--ring:var(--primary)] dark:[--primary:#c4dfff] dark:[--primary-foreground:#131c2b] dark:[--primary-hover:#a2caff]">
       <MinimalNavbar
         brand={ownerName}
         brandHref="#top"
@@ -73,31 +79,25 @@ export function DeveloperPortfolioTemplate({
       />
 
       <div id="top">
-        <SplitHero
-          badge="Demo Template · Developer Portfolio"
-          title={`Hi, I'm ${ownerName} — crafting fast, accessible web apps.`}
-          description="Independent frontend engineer specializing in Next.js, TypeScript, and scalable Tailwind design systems for startups and client studios."
-          primaryCta={{ label: "View Projects", href: "#projects" }}
-          secondaryCta={{ label: "Get in Touch", href: "#contact" }}
-          highlights={["Available for freelance", "Remote worldwide"]}
-          media={
-            <div className="flex aspect-square max-h-80 w-full items-center justify-center rounded-2xl border border-border bg-gradient-to-br from-primary-muted via-surface to-muted p-8">
-              <div className="flex flex-col items-center gap-3 text-center">
-                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md">
-                  <Code2 className="h-8 w-8" aria-hidden="true" />
-                </span>
-                <p className="font-mono text-sm text-foreground">
-                  &lt;Developer /&gt;
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Replace with portrait photo
-                </p>
-              </div>
-            </div>
-          }
+        <CenteredHero
+          badge="Available for freelance projects"
+          title={`Hi, I am ${ownerName}.`}
+          description="I build accessible web apps for small product teams, from the first prototype to the last keyboard shortcut."
+          primaryCta={{ label: "View work", href: "#projects" }}
+          secondaryCta={{ label: "Get in touch", href: "#contact" }}
         />
       </div>
 
+      <section id="projects" className="scroll-mt-16">
+        <WorkShowcase
+          title="Selected projects"
+          projects={PROJECTS.map((project) => ({
+            title: project.name,
+            category: project.stack.join(" / "),
+            description: project.summary,
+          }))}
+        />
+      </section>
       <StatsSection
         stats={[
           { value: "5+", label: "Years experience" },
@@ -113,50 +113,27 @@ export function DeveloperPortfolioTemplate({
         </h2>
         <div className="mt-6 flex flex-wrap gap-2.5">
           {SKILLS.map((skill) => (
-            <Badge key={skill} variant="secondary" className="px-3.5 py-1.5 text-sm">
+            <Badge
+              key={skill}
+              variant="secondary"
+              className="px-3.5 py-1.5 text-sm"
+            >
               {skill}
             </Badge>
           ))}
         </div>
       </section>
 
-      <section id="projects" className="bg-surface px-6 py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl space-y-8">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Selected projects
-          </h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            {PROJECTS.map((project) => (
-              <article
-                key={project.name}
-                className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface-elevated p-6 shadow-sm"
-              >
-                <div className="space-y-2">
-                  <h3 className="text-base font-semibold text-foreground">
-                    {project.name}
-                  </h3>
-                  <p className="text-sm leading-6 text-muted-foreground">
-                    {project.summary}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {project.stack.map((tech) => (
-                    <Badge key={tech} variant="outline">
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="experience" className="mx-auto grid max-w-6xl gap-10 px-6 py-16 sm:py-20 lg:grid-cols-2">
+      <section
+        id="experience"
+        className="mx-auto grid max-w-6xl gap-10 px-6 py-16 sm:py-20 lg:grid-cols-2"
+      >
         <div className="space-y-6">
           <div className="flex items-center gap-2.5">
             <Briefcase className="h-5 w-5 text-primary" aria-hidden="true" />
-            <h2 className="text-2xl font-semibold tracking-tight">Experience</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Experience
+            </h2>
           </div>
           <div className="space-y-4">
             {EXPERIENCE.map((item) => (
@@ -183,13 +160,16 @@ export function DeveloperPortfolioTemplate({
 
         <div className="space-y-6">
           <div className="flex items-center gap-2.5">
-            <GraduationCap className="h-5 w-5 text-primary" aria-hidden="true" />
+            <GraduationCap
+              className="h-5 w-5 text-primary"
+              aria-hidden="true"
+            />
             <h2 className="text-2xl font-semibold tracking-tight">Education</h2>
           </div>
           <div className="rounded-xl border border-border bg-surface-elevated p-5 shadow-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-base font-semibold text-foreground">
-                B.S. in Computer Science (Sample)
+                B.S. in Computer Science
               </h3>
               <span className="font-mono text-xs text-muted-foreground">
                 2016 – 2020
@@ -208,7 +188,7 @@ export function DeveloperPortfolioTemplate({
         {/* TODO (Step 1 - Contact Backend): Pass an `onSubmit` prop to <ContactSection /> that POSTs messages to `/api/contact` or your Spring Boot API to store leads in your database and email you. */}
         <ContactSection
           title="Let's build something together"
-          description="Demo contact form with client-side validation only."
+          description="Tell me about your project and ideal launch date."
           email="hello@example-dev.test"
           address="Available remotely"
           submitLabel="Send Message"
@@ -217,7 +197,7 @@ export function DeveloperPortfolioTemplate({
 
       <MinimalFooter
         brand={ownerName}
-        copyright={`© 2026 ${ownerName}. Demo portfolio template.`}
+        copyright={`© 2026 ${ownerName}.`}
         links={[
           { label: "Projects", href: "#projects" },
           { label: "Experience", href: "#experience" },

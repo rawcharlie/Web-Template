@@ -41,9 +41,9 @@ export function ContactSection({
   const [senderEmail, setSenderEmail] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Partial<ContactFormPayload>>({});
-  const [status, setStatus] = useState<"idle" | "validated" | "submitted" | "failed" | "sending">(
-    "idle"
-  );
+  const [status, setStatus] = useState<
+    "idle" | "validated" | "submitted" | "failed" | "sending"
+  >("idle");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -88,9 +88,14 @@ export function ContactSection({
     //   });
     // TODO (Step 2 - Error Handling): Check `if (!res.ok)` and display a server error before resetting fields.
     if (onSubmit) {
-      if(status==="sending") return;
+      if (status === "sending") return;
       setStatus("sending");
-      try { await onSubmit(payload); } catch { setStatus("failed"); return; }
+      try {
+        await onSubmit(payload);
+      } catch {
+        setStatus("failed");
+        return;
+      }
       setStatus("submitted");
     } else {
       setStatus("validated");
@@ -103,9 +108,12 @@ export function ContactSection({
 
   return (
     <section
-      className={cn("@container w-full bg-surface-elevated px-5 py-12 @sm:px-6 @2xl:py-16", className)}
+      className={cn(
+        "@container w-full bg-surface-elevated px-5 py-12 @sm:px-6 @2xl:py-16",
+        className,
+      )}
     >
-      <div className="mx-auto grid max-w-6xl gap-8 @4xl:grid-cols-12 @4xl:gap-10">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 @4xl:grid-cols-12 @4xl:gap-10">
         <div className="space-y-6 @4xl:col-span-5">
           <div className="space-y-2">
             <h2 className="text-2xl font-semibold tracking-tight text-foreground @lg:text-3xl">
@@ -118,28 +126,40 @@ export function ContactSection({
             )}
           </div>
 
-          <ul className="space-y-4 text-sm">
+          <ul className="space-y-4 text-sm [overflow-wrap:anywhere]">
             {email && (
               <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <Mail
+                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
                 <span className="text-foreground">{email}</span>
               </li>
             )}
             {phone && (
               <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <Phone
+                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
                 <span className="text-foreground">{phone}</span>
               </li>
             )}
             {address && (
               <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
                 <span className="text-foreground">{address}</span>
               </li>
             )}
             {hours.length > 0 && (
               <li className="flex items-start gap-3">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <Clock
+                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
                 <ul className="space-y-1 text-muted-foreground">
                   {hours.map((entry) => (
                     <li key={entry}>{entry}</li>
@@ -155,8 +175,12 @@ export function ContactSection({
           noValidate
           className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm @lg:p-6 @4xl:col-span-7"
         >
-          {status==="failed" && <p role="alert">Delivery failed. Please try again or contact us directly.</p>}
-          {status==="sending" && <p role="status">Sending…</p>}
+          {status === "failed" && (
+            <p role="alert">
+              Delivery failed. Please try again or contact us directly.
+            </p>
+          )}
+          {status === "sending" && <p role="status">Sending…</p>}
           {status === "submitted" && (
             <Alert variant="success" title="Submission handled">
               Your message was passed to the configured submission handler.
@@ -199,11 +223,19 @@ export function ContactSection({
             required
           />
 
-          <div className="flex items-center justify-between gap-4 pt-1">
-            <p className="text-xs text-muted-foreground">
-              Client-side validation included.
-            </p>
-            <Button type="submit">{submitLabel}</Button>
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+            {!onSubmit && (
+              <p className="text-xs text-muted-foreground">
+                Preview only. Your message will not be sent.
+              </p>
+            )}
+            <Button
+              type="submit"
+              loading={status === "sending"}
+              className="h-auto min-h-11 max-w-full whitespace-normal py-2"
+            >
+              {submitLabel}
+            </Button>
           </div>
         </form>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { Utensils } from "lucide-react";
+import { DiningIllustration } from "@/sections/hospitality/restaurant-menu";
+
 import { MultiColumnFooter } from "@/components/navigation/multi-column-footer";
 import { ResponsiveMobileNavbar } from "@/components/navigation/responsive-mobile-navbar";
 import { Badge } from "@/components/ui/badge";
@@ -19,27 +20,63 @@ const MENU_CATEGORIES = [
     value: "starters",
     label: "Starters",
     items: [
-      { name: "Wood-Fired Garlic Flatbread", price: "$9", desc: "Herb butter, sea salt, roasted garlic dip." },
-      { name: "Heirloom Tomato Bruschetta", price: "$11", desc: "Basil oil, aged balsamic, toasted sourdough." },
-      { name: "Crispy Herb Potatoes", price: "$8", desc: "Smoked paprika aioli and chives." },
+      {
+        name: "Wood-Fired Garlic Flatbread",
+        price: "$9",
+        desc: "Herb butter, sea salt, roasted garlic dip.",
+      },
+      {
+        name: "Heirloom Tomato Bruschetta",
+        price: "$11",
+        desc: "Basil oil, aged balsamic, toasted sourdough.",
+      },
+      {
+        name: "Crispy Herb Potatoes",
+        price: "$8",
+        desc: "Smoked paprika aioli and chives.",
+      },
     ],
   },
   {
     value: "mains",
     label: "Mains",
     items: [
-      { name: "Chargrilled Lemon Chicken", price: "$19", desc: "Seasonal greens, garlic mash, citrus jus." },
-      { name: "Wild Mushroom Risotto", price: "$18", desc: "Arborio rice, thyme, aged parmesan." },
-      { name: "Smoked Cheddar Burger", price: "$16", desc: "Brioche bun, caramelized onions, house pickles." },
+      {
+        name: "Chargrilled Lemon Chicken",
+        price: "$19",
+        desc: "Seasonal greens, garlic mash, citrus jus.",
+      },
+      {
+        name: "Wild Mushroom Risotto",
+        price: "$18",
+        desc: "Arborio rice, thyme, aged parmesan.",
+      },
+      {
+        name: "Smoked Cheddar Burger",
+        price: "$16",
+        desc: "Brioche bun, caramelized onions, house pickles.",
+      },
     ],
   },
   {
     value: "drinks",
     label: "Drinks & Desserts",
     items: [
-      { name: "Cold Brew Tonic", price: "$6", desc: "Single-origin espresso, botanical tonic, orange peel." },
-      { name: "Warm Berry Crumble", price: "$9", desc: "Oat streusel served with vanilla bean gelato." },
-      { name: "Spiced Iced Chai", price: "$5", desc: "House-steeped cardamom, ginger, oat milk." },
+      {
+        name: "Cold Brew Tonic",
+        price: "$6",
+        desc: "Single-origin espresso, botanical tonic, orange peel.",
+      },
+      {
+        name: "Warm Berry Crumble",
+        price: "$9",
+        desc: "Oat streusel served with vanilla bean gelato.",
+      },
+      {
+        name: "Spiced Iced Chai",
+        price: "$5",
+        desc: "House-steeped cardamom, ginger, oat milk.",
+      },
     ],
   },
 ];
@@ -48,7 +85,7 @@ export function RestaurantCafeTemplate({
   restaurantName = "Hearth & Table",
 }: RestaurantCafeTemplateProps) {
   return (
-    <div className="min-h-screen w-full bg-background text-foreground">
+    <div className="min-h-screen w-full bg-background text-foreground [--primary:#943c1c] [--primary-hover:#153837] [--primary-muted:color-mix(in_srgb,var(--primary)_9%,var(--background))] [--primary-foreground:#fff] [--ring:var(--primary)] dark:[--primary:#c4dfff] dark:[--primary-foreground:#131c2b] dark:[--primary-hover:#a2caff]">
       <ResponsiveMobileNavbar
         brand={restaurantName}
         brandHref="#top"
@@ -56,7 +93,6 @@ export function RestaurantCafeTemplate({
           { label: "Menu", href: "#menu" },
           { label: "Story", href: "#story" },
           { label: "Reviews", href: "#reviews" },
-          { label: "Reserve", href: "#reserve" },
         ]}
         ctaLabel="Book Table"
         ctaHref="#reserve"
@@ -64,33 +100,23 @@ export function RestaurantCafeTemplate({
 
       <div id="top">
         <SplitHero
-          badge="Demo Template · Restaurant & Café"
-          title="Seasonal comfort food crafted fresh every morning"
+          badge="All-day dining"
+          className="bg-primary-muted/40 [&_h1]:font-serif [&_h1]:font-medium [&_h1]:leading-[1.06] [&_h1]:@4xl:text-6xl"
+          title="A seat at our table."
           description="Wood-fired small plates, locally roasted coffee, and a warm neighborhood dining room built for unhurried meals."
           primaryCta={{ label: "Explore Menu", href: "#menu" }}
           secondaryCta={{ label: "Reserve a Table", href: "#reserve" }}
           highlights={["Fresh daily menu", "Vegan options", "Walk-ins welcome"]}
-          media={
-            <div className="flex aspect-4/3 w-full items-center justify-center rounded-2xl border border-border bg-gradient-to-br from-amber-50 via-surface to-muted p-8 dark:from-amber-950/40 dark:via-surface dark:to-muted">
-              <div className="flex flex-col items-center gap-3 text-center">
-                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md">
-                  <Utensils className="h-8 w-8" aria-hidden="true" />
-                </span>
-                <p className="text-sm font-semibold text-foreground">
-                  Signature Dish Showcase
-                </p>
-                <p className="max-w-xs text-xs text-muted-foreground">
-                  Replace with licensed food &amp; interior photography.
-                </p>
-              </div>
-            </div>
-          }
+          media={<DiningIllustration />}
         />
       </div>
 
-      <section id="menu" className="mx-auto max-w-5xl space-y-8 px-6 py-16 sm:py-20">
+      <section
+        id="menu"
+        className="mx-auto max-w-5xl space-y-8 px-6 py-16 sm:py-20"
+      >
         <div className="space-y-2 text-center">
-          <Badge variant="primary">Sample Menu</Badge>
+          <Badge variant="primary">Seasonal menu</Badge>
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             From our kitchen
           </h2>
@@ -131,12 +157,24 @@ export function RestaurantCafeTemplate({
 
       <div id="story">
         <StatsSection
-          title="Our story in numbers (sample)"
+          title="Our story in numbers"
           stats={[
-            { value: "100%", label: "Local produce", description: "Regional farm partners." },
-            { value: "8 AM", label: "Freshly baked", description: "Daily sourdough & pastries." },
-            { value: "4.8/5", label: "Guest rating", description: "Sample review score." },
-            { value: "Tue–Sun", label: "Open weekly", description: "Brunch & dinner service." },
+            {
+              value: "100%",
+              label: "Local produce",
+              description: "Regional farm partners.",
+            },
+            {
+              value: "8 AM",
+              label: "Freshly baked",
+              description: "Daily sourdough & pastries.",
+            },
+            { value: "4.8/5", label: "Guest rating" },
+            {
+              value: "Tue–Sun",
+              label: "Open weekly",
+              description: "Brunch & dinner service.",
+            },
           ]}
         />
       </div>
@@ -146,19 +184,22 @@ export function RestaurantCafeTemplate({
           title="What guests say"
           items={[
             {
-              quote: "The mushroom risotto and cold brew tonic are reason enough to visit every week.",
+              quote:
+                "The mushroom risotto and cold brew tonic are reason enough to visit every week.",
               author: "Maya P.",
               role: "Local Regular",
               rating: 5,
             },
             {
-              quote: "Warm staff, quick service, and genuinely thoughtful vegetarian plates.",
+              quote:
+                "Warm staff, quick service, and genuinely thoughtful vegetarian plates.",
               author: "Ethan R.",
               role: "Weekend Brunch Guest",
               rating: 5,
             },
             {
-              quote: "Cozy lighting and delicious flatbread — our favorite dinner spot.",
+              quote:
+                "Cozy lighting and delicious flatbread — our favorite dinner spot.",
               author: "Nisha K.",
               role: "Guest",
               rating: 5,
@@ -171,7 +212,7 @@ export function RestaurantCafeTemplate({
         {/* TODO (Step 1 - Reservation Backend): Pass an `onSubmit` prop to <ContactSection /> that sends the table request to `/api/contact` or your Spring Boot API to save the reservation and check table availability. */}
         <ContactSection
           title="Table reservation inquiry"
-          description="Demo inquiry form with client-side validation only. Connect a backend to confirm bookings."
+          description="Tell us about the decision you are facing and your preferred timeline. Connect a backend to confirm bookings."
           email="hello@example-cafe.test"
           phone="+1 (555) 419-2210"
           address="84 Market Lane, Downtown"
@@ -186,7 +227,7 @@ export function RestaurantCafeTemplate({
 
       <MultiColumnFooter
         brand={restaurantName}
-        description="Demo restaurant & café website template built with WebCraft UI."
+        description="Seasonal cooking and locally roasted coffee for the neighborhood."
         columns={[
           {
             title: "Explore",
@@ -201,7 +242,7 @@ export function RestaurantCafeTemplate({
             links: [{ label: "Reserve", href: "#reserve" }],
           },
         ]}
-        copyright={`© 2026 ${restaurantName}. Demo template content.`}
+        copyright={`© 2026 ${restaurantName}.`}
       />
     </div>
   );

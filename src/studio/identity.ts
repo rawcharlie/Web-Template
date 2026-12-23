@@ -26,7 +26,10 @@ export const personal = (p: Project) =>
 export function track(p: Project, patch: Partial<Project>) {
   const next = { ...p, ...patch };
   const content = JSON.stringify([
-    next.blocks.map((b) => [b.props, b.code, b.elements]),
+    [
+      ...next.blocks,
+      ...(next.otherPages ?? []).flatMap((page) => page.blocks),
+    ].map((b) => [b.props, b.code, b.elements]),
     next.overrides,
   ]);
   next.previous = [...new Set([...(p.previous || []), ...personal(p)])].filter(

@@ -1,4 +1,11 @@
-import { makeBlock } from "./model";
+import { makeBlock, type Block, type Project, type SitePage } from "./model";
+
+export function safeLink(href: string) {
+  return (
+    !Array.from(href).some((c) => c.charCodeAt(0) < 32) &&
+    /^(?:#|\/(?![\\/])|https?:\/\/|mailto:|tel:)/i.test(href)
+  );
+}
 
 // category | name | headline | lead | section | entries | action
 const catalog = [
@@ -123,7 +130,10 @@ function print(d: Design, variant = 0) {
   };
   return `<svg aria-hidden="true" viewBox="0 0 420 300"><g transform="rotate(${variant * 12} 210 150)">${drawing[d.art]()}</g></svg>`;
 }
-export function renderDesign(d: Design) {
+export function renderDesign(
+  d: Design,
+  part?: NonNullable<Block["design"]>["part"],
+) {
   const id = "folio" + d.index;
   const serif = ["landscape", "flower", "vase", "weave"].includes(d.art);
   const css = `.${id}{background:#${d.paper};color:#${d.ink};container-type:inline-size;overflow-wrap:anywhere;font:16px/1.5 Arial,sans-serif;text-align:left}
@@ -184,19 +194,20 @@ export function renderDesign(d: Design) {
         : `<article>${d.body === "gallery" ? print({ ...d, art: [d.art, "flower", "weave"][i] }, i) : ""}<h3 data-number="0${i + 1}">${title}</h3><p>${copy}</p></article>`,
     )
     .join("\n");
-  const body = `<section class="${id}">
-<header><b>✳ BRAND_NAME</b><small>${d.kind}</small></header>
-<div class="heroBox ${d.hero}"><div><h1>${d.title}</h1><p>${d.lead}</p></div>${print(d)}</div>
-<div class="folioBody"><h2>${d.section}</h2><div class="items ${d.body}">${rows}</div></div>
-<footer><span>BRAND_EMAIL</span><a href="mailto:BRAND_EMAIL">${d.action} ↗</a></footer>
-</section>`;
+  const sections = {
+    intro: `<header><b>✳ BRAND_NAME</b><small>${d.kind}</small></header>
+<div class="heroBox ${d.hero}"><div><h1>${d.title}</h1><p>${d.lead}</p></div>${print(d)}</div>`,
+    body: `<div class="folioBody"><h2>${d.section}</h2><div class="items ${d.body}">${rows}</div></div>`,
+    action: `<footer><span>BRAND_EMAIL</span><a href="mailto:BRAND_EMAIL">${d.action} ↗</a></footer>`,
+  };
+  const body = `<section class="${id}">${part ? sections[part] : Object.values(sections).join("\n")}</section>`;
   const html = `<!doctype html><style>body{margin:0}${css}</style>${body.replace("BRAND_NAME", d.name).replaceAll("BRAND_EMAIL", "hello@example.com").replaceAll("strokeWidth", "stroke-width")}`;
   const code = `"use client"
 import { siteConfig } from "@/config/site"
 export default function PageDesign(){
 return <>
 <style>{${JSON.stringify(css)}}</style>
-${body.replaceAll('class="', 'className="').replace("BRAND_NAME", "{siteConfig.name}").replace('"mailto:BRAND_EMAIL"', '{"mailto:"+siteConfig.email}').replace("BRAND_EMAIL", "{siteConfig.email}")}
+${body.replaceAll('class="', 'className="').replace("BRAND_NAME", "{siteConfig.name}").replace('"mailto:BRAND_EMAIL"', '{"mailto:"+(siteConfig.email||"hello@example.com")}').replace("BRAND_EMAIL", '{siteConfig.email||"hello@example.com"}')}
 </>
 }`;
   return { html, code };
@@ -206,5 +217,257 @@ export function designBlock(d: Design) {
     ...makeBlock("card"),
     label: d.kind + " · " + d.name,
     code: renderDesign(d).code,
+  };
+}
+
+function variation(
+  index: number,
+  kind: string,
+  name: string,
+  title: string,
+  lead: string,
+  section: string,
+  entries: string[],
+  action: string,
+): Design {
+  return {
+    ...pages[index],
+    kind,
+    name,
+    title,
+    lead,
+    section,
+    entries: entries.map((x) => x.split("|")),
+    action,
+  };
+}
+export const templates: Design[] = [
+  pages[0],
+  pages[1],
+  pages[2],
+  pages[5],
+  pages[6],
+  pages[7],
+  variation(
+    12,
+    "Skills",
+    "Toolbox",
+    "From sketch to software.",
+    "I design interfaces and build the systems that keep them consistent.",
+    "Technical toolkit",
+    [
+      "TypeScript|Typed APIs and accessible React applications.",
+      "Figma|Prototypes, tokens and component libraries.",
+      "Playwright|Browser tests for the journeys customers use most.",
+    ],
+    "Discuss a build",
+  ),
+  variation(
+    4,
+    "Skills",
+    "Working Methods",
+    "How I solve problems.",
+    "I turn customer conversations into prototypes that teams can put to the test.",
+    "Research practice",
+    [
+      "Interviews|Planning, recruiting and facilitating user interviews.",
+      "Mapping|Tracing the gaps between digital and in-person services.",
+      "Testing|Moderated usability sessions with real customers.",
+    ],
+    "Plan a study",
+  ),
+  variation(
+    9,
+    "Skills",
+    "Print Room",
+    "Made by hand.",
+    "My practice moves between the composing table and the printing press.",
+    "Craft disciplines",
+    [
+      "Lettering|Custom alphabets for shop windows and book covers.",
+      "Screen printing|Hand-pulled editions in up to four colours.",
+      "Binding|Stitched books and small-run exhibition catalogues.",
+    ],
+    "Request samples",
+  ),
+  { ...pages[13], kind: "Projects" },
+  variation(
+    8,
+    "Projects",
+    "Product Lab",
+    "Things I’ve shipped.",
+    "Three small tools that grew out of everyday frustrations.",
+    "Live products",
+    [
+      "Ledger|An invoice tracker for freelancers with irregular income.",
+      "Local Loop|A shared calendar for neighbourhood workshops.",
+      "Margin|An offline reading list with searchable notes.",
+    ],
+    "Talk about a project",
+  ),
+  variation(
+    11,
+    "Projects",
+    "Site Archive",
+    "Built for the landscape.",
+    "A selection of low-impact homes designed around existing trees and water.",
+    "Recent buildings",
+    [
+      "Courtyard house|Pune · A shaded home around a mature mango tree.",
+      "River studio|Goa · A ceramics workshop above the flood line.",
+      "Hill retreat|Coorg · Two rooms connected by a covered path.",
+    ],
+    "Request a portfolio",
+  ),
+  variation(
+    23,
+    "Experience",
+    "Progression",
+    "A decade in design.",
+    "My path from independent illustrator to product design lead.",
+    "Career timeline",
+    [
+      "2022 — Now|Lead designer at Orbit, building a design team across three cities.",
+      "2018 — 2022|Product designer at Plain, focused on tools for teachers.",
+      "2015 — 2018|Illustrator for independent magazines and publishers.",
+    ],
+    "Request my CV",
+  ),
+  variation(
+    18,
+    "Experience",
+    "Residencies",
+    "Learning in the field.",
+    "Research fellowships and residencies exploring the changing city.",
+    "Selected appointments",
+    [
+      "Lisbon · 2025|Mapped the informal economy of the riverside markets.",
+      "Kochi · 2023|Recorded oral histories with local boat builders.",
+      "Kyoto · 2021|Studied repair practices in family workshops.",
+    ],
+    "Invite me to speak",
+  ),
+  variation(
+    3,
+    "Experience",
+    "In Numbers",
+    "Building engineering teams.",
+    "I help growing companies develop reliable software and support new engineers.",
+    "Leadership record",
+    [
+      "8 years|Leading engineering teams in healthcare and finance.",
+      "24|Developers mentored through their first production release.",
+      "3 teams|Built from the first hire through independent delivery.",
+    ],
+    "Request references",
+  ),
+  pages[16],
+  variation(
+    17,
+    "Contact",
+    "Studio Visits",
+    "Come by the studio.",
+    "Our print room is open for workshops, commissions and visits by appointment.",
+    "Plan your visit",
+    [
+      "Location|12 Market Lane, Pune. Enter through the blue courtyard door.",
+      "Hours|Tuesday to Saturday, 10 am to 5 pm.",
+      "Access|Step-free entrance and bicycle parking in the courtyard.",
+    ],
+    "Arrange a visit",
+  ),
+  variation(
+    20,
+    "Contact",
+    "Bookings",
+    "Let’s set a date.",
+    "Booking live performances, talks and creative workshops for the coming season.",
+    "Booking guide",
+    [
+      "Performances|Send the venue, audience size and proposed date.",
+      "Workshops|Include the age group, space and available materials.",
+      "Press|Tell us your deadline and preferred interview format.",
+    ],
+    "Send an enquiry",
+  ),
+].map((d, index) => ({ ...d, index: index + 100 }));
+
+export function templateBlocks(d: Design): Block[] {
+  return (["intro", "body", "action"] as const).map((part, i) => ({
+    ...makeBlock("card"),
+    label: [d.name + " intro", d.section, "Get in touch"][i],
+    design: { index: d.index, part },
+  }));
+}
+export function designExample(b: Block) {
+  const { index, part } = b.design!;
+  const d = templates.find((x) => x.index === index);
+  if (!d) throw Error("Unknown page template");
+  const fields: Record<string, string> = {};
+  function field(name: string, value: string) {
+    fields[name] = value;
+    return "FIELD_" + Object.keys(fields).length + "_END";
+  }
+  const data = { ...d };
+  if (part === "intro") {
+    data.title = field("Headline", d.title);
+    data.lead = field("Introduction", d.lead);
+  }
+  if (part === "body") {
+    data.section = field("Heading", d.section);
+    data.entries = d.entries.map(([title, text], i) => [
+      field("Title " + (i + 1), title),
+      field("Description " + (i + 1), text),
+    ]);
+  }
+  if (part === "action") data.action = field("Button", d.action);
+  let source = renderDesign(data, part).code;
+  if (part === "action" && b.props.actionHref && safeLink(b.props.actionHref)) {
+    source = source.replace(
+      'href={"mailto:"+(siteConfig.email||"hello@example.com")}',
+      () => "href={" + JSON.stringify(b.props.actionHref) + "}",
+    );
+  }
+  const code = source.replace(/FIELD_(\d+)_END/g, (_, i) => {
+    const key = Object.keys(fields)[Number(i) - 1];
+    return "{" + JSON.stringify(b.props[key] ?? fields[key]) + "}";
+  });
+  return {
+    code,
+    fields,
+    jsx: code,
+    imports: 'import {siteConfig} from "@/config/site"',
+  };
+}
+
+export function sitePages(p: Project): SitePage[] {
+  const list = [
+    { ...(p.activePage ?? { slug: "", title: "Home" }), blocks: p.blocks },
+    ...(p.otherPages ?? []),
+  ].sort((a, b) => a.slug.localeCompare(b.slug));
+  if (
+    list[0].slug !== "" ||
+    new Set(list.map((x) => x.slug)).size !== list.length
+  )
+    throw Error("Pages need a home page and unique routes.");
+  return list;
+}
+export function openPage(list: SitePage[], slug: string): Partial<Project> {
+  const page = list.find((x) => x.slug === slug);
+  if (!page) throw Error("Page not found");
+  return {
+    activePage: { slug, title: page.title },
+    blocks: page.blocks,
+    otherPages: list.filter((x) => x !== page),
+  };
+}
+export function selectedSite(p: Project, slugs: string[]): Project {
+  const list = sitePages(p).filter((x) => slugs.includes(x.slug));
+  if (!list.length) throw Error("Choose at least one page.");
+  return {
+    ...p,
+    ...openPage(list, list[0].slug),
+    otherPages: list.slice(1),
+    activePage: { title: list[0].title, slug: "" },
   };
 }

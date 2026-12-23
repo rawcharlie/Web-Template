@@ -60,6 +60,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { SearchBar } from "@/components/showcase/search-bar";
 import { cn } from "@/lib/utils";
 
 type IconCategory =
@@ -143,7 +144,7 @@ const ICON_CATALOG: IconEntry[] = [
 const CATEGORIES: Array<{ id: IconCategory; label: string }> = [
   { id: "all", label: "All" },
   { id: "actions", label: "Actions" },
-  { id: "communication", label: "Contact & WhatsApp" },
+  { id: "communication", label: "Contact" },
   { id: "navigation", label: "Navigation" },
   { id: "commerce", label: "Shop & Food" },
   { id: "status", label: "Auth & Status" },
@@ -153,6 +154,7 @@ export function IconGallery() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<IconCategory>("all");
   const [copiedName, setCopiedName] = useState<string | null>(null);
+  const [manualCopy, setManualCopy] = useState("");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -174,43 +176,26 @@ export function IconGallery() {
     const snippet = `<${name} className="h-4 w-4" aria-hidden="true" />`;
     try {
       await navigator.clipboard.writeText(snippet);
+      setManualCopy("");
       setCopiedName(name);
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => setCopiedName(null), 1800);
     } catch {
-      // Ignore clipboard failures in restricted environments.
+      setCopiedName(null);
+      setManualCopy(snippet);
     }
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-elevated p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search icons (e.g. whatsapp, cart, user)..."
-            aria-label="Search icons"
-            className="h-9 w-full appearance-none rounded-lg border border-border bg-surface pr-8 pl-9 text-xs text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear icon search"
-              className="absolute top-1/2 right-2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter icons">
+      <div className="space-y-3">
+        <SearchBar
+          value={query}
+          onChange={setQuery}
+          placeholder="Search icons"
+          ariaLabel="Search icons"
+        />
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter icons">
           {CATEGORIES.map((item) => (
             <button
               key={item.id}
@@ -218,7 +203,7 @@ export function IconGallery() {
               aria-pressed={category === item.id}
               onClick={() => setCategory(item.id)}
               className={cn(
-                "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "rounded-full border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 category === item.id
                   ? "border-primary bg-primary-muted text-primary"
                   : "border-border bg-surface text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -230,12 +215,19 @@ export function IconGallery() {
         </div>
       </div>
 
+      <div role="status" className={manualCopy ? "text-sm text-muted-foreground" : "sr-only"}>
+        {manualCopy ? (
+          <>Copy manually <code className="select-all break-all">{manualCopy}</code></>
+        ) : copiedName ? (
+          <span className="sr-only">Copied {copiedName}</span>
+        ) : null}
+      </div>
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border bg-surface p-6 text-center text-xs text-muted-foreground">
-          No icons matched &ldquo;{query.trim()}&rdquo;. Try keywords like <code className="font-mono">whatsapp</code>, <code className="font-mono">cart</code>, or <code className="font-mono">lock</code>.
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          No matching icons. Try another keyword or category.
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,7rem),1fr))] gap-1">
           {filtered.map(({ name, Icon }) => {
             const isCopied = copiedName === name;
             return (
@@ -244,7 +236,7 @@ export function IconGallery() {
                 type="button"
                 onClick={() => handleCopyIcon(name)}
                 title={`Click to copy <${name} />`}
-                className="group flex flex-col items-center gap-2 rounded-xl border border-border bg-surface-elevated p-3 text-center shadow-sm transition-colors hover:border-primary/50 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group flex flex-col items-center gap-2 rounded-lg px-2 py-4 text-center transition-colors hover:bg-primary-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {isCopied ? (
                   <Check className="h-5 w-5 text-success" aria-hidden="true" />
@@ -254,19 +246,14 @@ export function IconGallery() {
                     aria-hidden="true"
                   />
                 )}
-                <span className="w-full truncate font-mono text-[11px] text-muted-foreground">
-                  {isCopied ? "Copied JSX!" : name}
+                <span className="w-full break-words text-xs text-muted-foreground">
+                  {isCopied ? "Copied" : name}
                 </span>
               </button>
             );
           })}
         </div>
       )}
-
-      <p className="text-xs text-muted-foreground">
-        Showing {filtered.length} of {ICON_CATALOG.length} curated Lucide icons. Click any tile to copy its JSX, then import by name from{" "}
-        <code className="font-mono text-foreground">lucide-react</code>.
-      </p>
     </div>
   );
 }

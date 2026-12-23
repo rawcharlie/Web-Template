@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { createRequire } from "node:module";
+import { buildSync } from "esbuild";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -115,12 +117,54 @@ test("every template registry entry has a standalone preview slug", () => {
     "utf8"
   );
 
-  assert.ok(templates.length === 11, `Expected 11 templates, found ${templates.length}`);
+  assert.ok(templates.length === 15, `Expected 15 templates, found ${templates.length}`);
   for (const template of templates) {
     assert.ok(
       previewRouteSource.includes(`"${template.id}"`),
       `Missing standalone preview slug for template "${template.id}"`
     );
+  }
+});
+
+test("each downloadable template includes its home page, layout and local imports", async () => {
+  const bundle = buildSync({
+    stdin: {
+      contents: 'export * from "./src/registry/source-loader"; export { getItemsByCategory } from "./src/registry";',
+      resolveDir: ROOT,
+    },
+    platform: "node",
+    format: "cjs",
+    bundle: true,
+    write: false,
+    external: ["server-only"],
+  });
+  const mod = { exports: {} };
+  const require = createRequire(import.meta.url);
+  new Function("module", "require", bundle.outputFiles[0].text)(
+    mod, (name) => name === "server-only" ? {} : require(name)
+  );
+  const { getItemsByCategory, getCopyManifestMap, getTemplateBundleMap } = mod.exports;
+  const items = getItemsByCategory("templates");
+  const kits = await getTemplateBundleMap(items, await getCopyManifestMap(items));
+  for (const item of items) {
+    const paths = new Map(kits[item.id].map(({ path, content }) => [
+      path.slice(path.indexOf("/") + 1), content,
+    ]));
+    assert.equal(paths.size, kits[item.id].length);
+    assert.match(paths.get("src/app/layout.tsx"), /import "\.\/globals\.css"/);
+    assert.ok(paths.get("src/app/globals.css"));
+    const page = paths.get("src/app/page.tsx");
+    const name = item.usageExample.match(/^<(\w+)/)[1];
+    assert.ok(page.includes(`<${name} />`), item.id);
+    assert.ok(page.includes(item.sourcePath.replace(/^src/, "@").replace(/\.tsx$/, "")), item.id);
+    for (const [file, content] of paths) {
+      if (!/\.tsx?$/.test(file)) continue;
+      for (const [, alias] of content.matchAll(/from\s+["']@\/([^"']+)["']/g)) {
+        assert.ok([".tsx", ".ts", "/index.ts", "/index.tsx"].some(
+          suffix => paths.has("src/" + alias + suffix)
+        ), `${item.id}: ${file} missing ${alias}`);
+      }
+    }
   }
 });
 

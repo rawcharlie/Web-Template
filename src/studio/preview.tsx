@@ -4,8 +4,10 @@ import { rewrite, resolveAlias } from "./modules";
 import { useEffect, useState, useRef } from "react";
 import { alias, compose, type Files } from "./generate";
 import { theme, type Project } from "./model";
+import { canvasScript } from "./canvas-script";
+import { CanvasTools, type CanvasActions } from "./canvas-tools";
 let runtime: Promise<string> | undefined;
-export async function frame(p: Project, files: Files) {
+export async function frame(p: Project, files: Files, editor = false) {
   runtime ??= fetch("/studio/runtime")
     .then((r) => {
       if (!r.ok) throw Error("Could not load preview runtime");
@@ -46,7 +48,18 @@ export async function frame(p: Project, files: Files) {
     .join("\n");
   const script = `
 window.onerror=(message)=>{document.body.textContent=String(message)}
-document.addEventListener("click",event=>{const a=event.target.closest("a");if(a&&!a.getAttribute("href")?.startsWith("#"))event.preventDefault()})
+document.addEventListener("click",event=>{
+ const a=event.target.closest("a[href]")
+ if(!a)return
+ const href=a.getAttribute("href")
+ event.preventDefault()
+ if(inspectMode || !event.isTrusted)return
+ if(href.startsWith("#")){
+   const section=document.getElementById(href.slice(1))
+   if(section){section.scrollIntoView();return}
+ }
+ if(href.startsWith("/")||href.startsWith("#"))parent.postMessage({kind:"navigate",href},"*")
+},true)
 window.fetch=async()=>({ok:false});
 ${bundle}
 const factory=Object.create(null)
@@ -61,6 +74,7 @@ return window.modules[id]=m.exports
 }
 window.mount(load("@/app/page").default)
 ${inspectorScript}
+${editor ? canvasScript : ""}
 `;
   return `<!doctype html><html class="${p.dark ? "dark" : "light"}"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https:; font-src data:; form-action 'none'; base-uri 'none'"><style>.inspecting [data-layer] *:hover:not(:has(*:hover)){outline:2px solid #6044ed!important;cursor:crosshair!important}${css.replace(/<\/style/gi, "")} ${theme(p)}</style></head><body><div id="page"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
 }
@@ -71,26 +85,52 @@ export function Preview({
   inspect,
   onPick,
   onAudit,
+  onNavigate,
   zoom,
+  tools,
+  pan,
 }: {
+  pan: boolean;
+  tools?: CanvasActions;
   inspect: boolean;
   onPick: (x: Picked) => void;
   onAudit: (a: Audit) => void;
+  onNavigate: (href: string) => void;
   zoom: number;
   project: Project;
   files: Files;
   width: number;
 }) {
   const ref = useRef<HTMLIFrameElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const [available, setAvailable] = useState(0);
+  const origin = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) =>
+      setAvailable(Math.floor(entry.contentRect.width)),
+    );
+    observer.observe(viewport.current!);
+    return () => observer.disconnect();
+  }, []);
+  const ratio = zoom
+    ? zoom / 100
+    : width && available
+      ? Math.min(1, available / width)
+      : 1;
+  const scroll = useRef(0);
   function sync() {
     ref.current?.contentWindow?.postMessage(
-      { kind: "inspect", active: inspect },
+      { kind: "resume", y: scroll.current },
+      "*",
+    );
+    ref.current?.contentWindow?.postMessage(
+      { kind: "inspect", active: inspect, selection: tools?.selection },
       "*",
     );
   }
   useEffect(() => {
     ref.current?.contentWindow?.postMessage(
-      { kind: "inspect", active: inspect },
+      { kind: "inspect", active: inspect, selection: tools?.selection },
       "*",
     );
     function receive(e: MessageEvent) {
@@ -98,10 +138,24 @@ export function Preview({
         return;
       const v = e.data;
       if (
+        v.kind === "navigate" &&
+        !inspect &&
+        !pan &&
+        typeof v.href === "string" &&
+        /^[#\/][a-z0-9-]*\/?$/i.test(v.href)
+      ) {
+        onNavigate(v.href);
+      }
+      if (v.kind === "position" && Number.isFinite(v.y)) scroll.current = v.y;
+      if (
         v.kind === "picked" &&
         inspect &&
         typeof v.text === "string" &&
         typeof v.tag === "string" &&
+        (!v.link ||
+          (typeof v.link.href === "string" &&
+            typeof v.link.label === "string" &&
+            typeof v.link.first === "boolean")) &&
         typeof v.path === "string" &&
         /^\d+(\.\d+)*$/.test(v.path) &&
         project.blocks.some((b) => b.uid === v.uid)
@@ -117,14 +171,14 @@ export function Preview({
     }
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [inspect, onPick, onAudit, project]);
+  }, [inspect, onPick, onAudit, onNavigate, pan, project, tools?.selection]);
   const [html, setHtml] = useState(""),
     [error, setError] = useState("");
   useEffect(() => {
     let live = true;
     const timer = setTimeout(
       () =>
-        frame(project, files).then(
+        frame(project, files, true).then(
           (out) => {
             if (live) {
               setHtml(out);
@@ -143,18 +197,58 @@ export function Preview({
     };
   }, [project, files]);
   return (
-    <div className="wc-frame">
+    <div className="wc-frame" ref={viewport}>
       {error && <p role="alert">{error}</p>}
       {html ? (
-        <iframe
-          title="Project preview"
-          ref={ref}
-          onLoad={sync}
-          sandbox="allow-scripts"
-          referrerPolicy="no-referrer"
-          srcDoc={html}
-          style={{ width: width || "100%", zoom: zoom / 100 }}
-        />
+        <div
+          className="wc-stage"
+          style={{ width: width || available || "100%", zoom: ratio }}
+        >
+          <iframe
+            title="Project preview"
+            ref={ref}
+            onLoad={sync}
+            sandbox="allow-scripts"
+            referrerPolicy="no-referrer"
+            srcDoc={html}
+            style={{ width: "100%" }}
+          />
+          {pan ? (
+            <div
+              className="wc-pan"
+              aria-label="Drag to pan"
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                origin.current = { x: e.clientX, y: e.clientY };
+              }}
+              onPointerMove={(e) => {
+                if (
+                  !e.currentTarget.hasPointerCapture(e.pointerId) ||
+                  !viewport.current
+                )
+                  return;
+                const dx = origin.current.x - e.clientX,
+                  dy = origin.current.y - e.clientY;
+                origin.current = { x: e.clientX, y: e.clientY };
+                const before = viewport.current.scrollLeft;
+                viewport.current.scrollLeft += dx;
+                ref.current?.contentWindow?.postMessage(
+                  {
+                    kind: "pan",
+                    delta: dy / ratio,
+                    dx: (dx - viewport.current.scrollLeft + before) / ratio,
+                  },
+                  "*",
+                );
+              }}
+            />
+          ) : (
+            inspect &&
+            tools && (
+              <CanvasTools frame={ref} blocks={project.blocks} tools={tools} />
+            )
+          )}
+        </div>
       ) : (
         <p>Building preview…</p>
       )}

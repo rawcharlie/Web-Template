@@ -35,6 +35,7 @@ export default function Editor({
   const [path, setPath] = useState(""),
     [error, setError] = useState(""),
     [request, setRequest] = useState(""),
+    [access, setAccess] = useState(""),
     [suggestion, setSuggestion] = useState(""),
     [image, setImage] = useState(""),
     [busy, setBusy] = useState(false);
@@ -93,7 +94,10 @@ export default function Editor({
     try {
       const res = await fetch("/studio/suggest", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(access ? { Authorization: "Bearer " + access } : {}),
+        },
         body: JSON.stringify({
           image: image || undefined,
           source: value,
@@ -164,14 +168,16 @@ export default function Editor({
         </button>
       </div>
       {issue && <p role="alert">{issue}</p>}
-      <CodeMirror
-        key={path}
-        value={value}
-        height="370px"
-        theme="dark"
-        extensions={extensions}
-        onChange={(v) => set(v)}
-      />
+      <div className="wc-source">
+        <CodeMirror
+          key={path}
+          value={value}
+          height="370px"
+          theme="dark"
+          extensions={extensions}
+          onChange={(v) => set(v)}
+        />
+      </div>
       <details>
         <summary>Compare with original</summary>
         <pre>{original}</pre>
@@ -188,6 +194,20 @@ export default function Editor({
       )}
       <details>
         <summary>AI suggestion</summary>
+        <label>
+          Studio chat access key
+          <input
+            type="password"
+            autoComplete="off"
+            placeholder="Required for hosted suggestions"
+            value={access}
+            onChange={(e) => setAccess(e.target.value)}
+          />
+        </label>
+        <p>
+          Use your Studio access key here. Keep the provider API key on the
+          server.
+        </p>
         <p>
           Sending shares this file, your instruction, industry, style settings,
           visible layer names and any attached reference image with your

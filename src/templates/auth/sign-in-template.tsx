@@ -2,11 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
+import { Mail, ShieldCheck } from "lucide-react";
 import { Alert } from "@/components/feedback/alert";
 import { Checkbox } from "@/components/forms/checkbox";
 import { Input } from "@/components/forms/input";
-import { Badge } from "@/components/ui/badge";
+import { PasswordField } from "@/components/forms/password-field";
 import { Button } from "@/components/ui/button";
 
 export interface SignInPayload {
@@ -24,16 +24,19 @@ export interface SignInTemplateProps {
 
 export function SignInTemplate({
   brandName = "Workspace",
-  signUpHref = "/templates/preview/sign-up",
-  forgotPasswordHref = "#forgot-password",
+  signUpHref,
+  forgotPasswordHref,
   onSubmit,
 }: SignInTemplateProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
-  const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const [status, setStatus] = useState<"idle" | "validated" | "submitted">("idle");
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
+    {},
+  );
+  const [status, setStatus] = useState<"idle" | "validated" | "submitted">(
+    "idle",
+  );
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -79,18 +82,36 @@ export function SignInTemplate({
   return (
     <div className="@container min-h-screen w-full bg-background text-foreground">
       <div className="grid min-h-screen @4xl:grid-cols-2">
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-10 text-white @4xl:flex lg:p-14">
+        <div className="relative isolate hidden flex-col justify-between overflow-hidden bg-[#151d41] p-10 text-white @4xl:flex lg:p-14">
+          <svg
+            className="absolute -right-20 -top-32 -z-10 w-[115%] opacity-70"
+            viewBox="0 0 600 540"
+            aria-hidden="true"
+          >
+            {Array.from({ length: 26 }, (_, i) => (
+              <ellipse
+                key={i}
+                cx="347"
+                cy="173"
+                rx={138 + i * 4}
+                ry="117"
+                transform={`rotate(${i * 6} 347 173)`}
+                stroke="#888efa"
+                strokeWidth="1.4"
+                fill="none"
+              />
+            ))}
+          </svg>
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 backdrop-blur-xs">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="text-lg font-semibold tracking-tight">{brandName}</span>
+            <span className="text-lg font-semibold tracking-tight">
+              {brandName}
+            </span>
           </div>
 
-          <div className="max-w-md space-y-4">
-            <Badge className="border-white/20 bg-white/10 text-blue-100">
-              Demo Auth Template · Sign In
-            </Badge>
+          <div className="mt-auto max-w-md space-y-4 py-14">
             <h2 className="text-3xl font-semibold tracking-tight">
               Welcome back to your workspace
             </h2>
@@ -100,9 +121,7 @@ export function SignInTemplate({
             </p>
           </div>
 
-          <p className="text-xs text-slate-400">
-            © 2026 {brandName}. Connect your real auth backend before launch.
-          </p>
+          <p className="text-xs text-slate-400">© 2026 {brandName}.</p>
         </div>
 
         <div className="flex items-center justify-center px-5 py-12 @sm:px-8">
@@ -126,13 +145,14 @@ export function SignInTemplate({
 
             {status === "submitted" && (
               <Alert variant="success" title="Credentials sent to handler">
-                Your form data was passed to the configured <code className="font-mono">onSubmit</code> handler.
+                Your form data was passed to the configured{" "}
+                <code className="font-mono">onSubmit</code> handler.
               </Alert>
             )}
             {status === "validated" && (
               <Alert variant="info" title="Validated (demo mode)">
-                Fields passed client-side checks. No real login occurred because no
-                authentication backend is attached.
+                Fields passed client-side checks. No real login occurred because
+                no authentication backend is attached.
               </Alert>
             )}
 
@@ -150,65 +170,39 @@ export function SignInTemplate({
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value);
-                  if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                  if (errors.email)
+                    setErrors((prev) => ({ ...prev, email: undefined }));
                 }}
                 error={errors.email}
                 required
               />
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="signin-password"
-                    className="text-sm font-medium text-foreground"
-                  >
-                    Password <span className="text-destructive">*</span>
-                  </label>
+              <div className="space-y-2">
+                {" "}
+                <PasswordField
+                  wrapperClassName="max-w-none"
+                  required
+                  error={errors.password}
+                  id="signin-password"
+
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    if (errors.password) {
+                      setErrors((prev) => ({ ...prev, password: undefined }));
+                    }
+                  }}
+                />
+                {forgotPasswordHref && (
                   <Link
                     href={forgotPasswordHref}
-                    className="text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                    className="block text-right text-xs font-medium text-primary hover:underline"
                   >
                     Forgot password?
                   </Link>
-                </div>
-                <div className="relative flex items-center">
-                  <Lock
-                    className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="signin-password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(event) => {
-                      setPassword(event.target.value);
-                      if (errors.password) {
-                        setErrors((prev) => ({ ...prev, password: undefined }));
-                      }
-                    }}
-                    aria-invalid={errors.password ? true : undefined}
-                    className="flex h-10 w-full rounded-lg border border-border bg-surface-elevated pl-9 pr-10 text-sm text-foreground placeholder:text-muted-foreground shadow-sm transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-                {errors.password && (
-                  <p role="alert" className="text-xs text-destructive">
-                    {errors.password}
-                  </p>
-                )}
+                )}{" "}
               </div>
 
               <Checkbox
@@ -217,19 +211,26 @@ export function SignInTemplate({
                 onChange={(event) => setRememberMe(event.target.checked)}
               />
 
+              {!onSubmit && (
+                <p className="text-xs text-muted-foreground">
+                  Preview only. Use sample credentials.
+                </p>
+              )}
               <Button type="submit" className="w-full" loading={submitting}>
                 Sign in
               </Button>
 
-              <p className="text-center text-xs text-muted-foreground">
-                Don&apos;t have an account?{" "}
-                <Link
-                  href={signUpHref}
-                  className="font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-                >
-                  Create one
-                </Link>
-              </p>
+              {signUpHref && (
+                <p className="text-center text-xs text-muted-foreground">
+                  Don&apos;t have an account?{" "}
+                  <Link
+                    href={signUpHref}
+                    className="font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                  >
+                    Create one
+                  </Link>
+                </p>
+              )}
             </form>
           </div>
         </div>

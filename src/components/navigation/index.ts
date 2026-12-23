@@ -52,3 +52,8 @@ export {
   type NewsletterFooterColumn,
   type NewsletterFooterProps,
 } from "./newsletter-footer";
+export { PillNavbar, type PillNavbarProps } from "./pill-navbar";
+export { FloatingDock, type FloatingDockProps } from "./floating-dock";
+export { MegaNavbar, type MegaNavbarProps } from "./mega-navbar";
+export { PortfolioIndex, type PortfolioIndexProps } from "./portfolio-index";
+export { StepNavigation, type StepNavigationProps } from "./step-navigation";

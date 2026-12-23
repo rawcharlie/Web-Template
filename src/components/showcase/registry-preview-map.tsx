@@ -5,6 +5,12 @@ import Link from "next/link";
 import { ArrowRight, Code2, Copy, Download, Edit, ExternalLink, Home, Layers, LayoutTemplate, Mail, MessageCircle, Palette, Plus, Search, Settings, ShieldCheck, Sparkles, Trash2, Zap } from "lucide-react";
 import { Alert } from "@/components/feedback/alert";
 import { useToast } from "@/components/feedback/toast";
+import { FloatingField } from "@/components/forms/floating-field";
+import { PasswordField } from "@/components/forms/password-field";
+import { CodeField } from "@/components/forms/code-field";
+import { StarRating } from "@/components/forms/star-rating";
+import { BudgetSlider } from "@/components/forms/budget-slider";
+import { ChoiceChips } from "@/components/forms/choice-chips";
 import { Checkbox } from "@/components/forms/checkbox";
 import { Combobox } from "@/components/forms/combobox";
 import { Input } from "@/components/forms/input";
@@ -12,6 +18,11 @@ import { RadioGroup } from "@/components/forms/radio-group";
 import { Select } from "@/components/forms/select";
 import { Switch } from "@/components/forms/switch";
 import { Textarea } from "@/components/forms/textarea";
+import { PillNavbar } from "@/components/navigation/pill-navbar";
+import { FloatingDock } from "@/components/navigation/floating-dock";
+import { MegaNavbar } from "@/components/navigation/mega-navbar";
+import { PortfolioIndex } from "@/components/navigation/portfolio-index";
+import { StepNavigation } from "@/components/navigation/step-navigation";
 import { BreadcrumbNav } from "@/components/navigation/breadcrumb-nav";
 import { CenteredLogoNavbar } from "@/components/navigation/centered-logo-navbar";
 import { DropdownNavbar } from "@/components/navigation/dropdown-navbar";
@@ -23,6 +34,10 @@ import { Pagination } from "@/components/navigation/pagination";
 import { ResponsiveMobileNavbar } from "@/components/navigation/responsive-mobile-navbar";
 import { SidebarNav } from "@/components/navigation/sidebar-nav";
 import { TransparentHeroNavbar } from "@/components/navigation/transparent-hero-navbar";
+import { ProjectDeck } from "@/components/ui/project-deck";
+import { ComparisonSlider } from "@/components/ui/comparison-slider";
+import { PricingSwitch } from "@/components/ui/pricing-switch";
+import { FavoriteBurst } from "@/components/ui/favorite-burst";
 import { Accordion } from "@/components/ui/accordion";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +69,11 @@ import { TeamSection } from "@/sections/about/team-section";
 import { ContactSection } from "@/sections/contact/contact-section";
 import { FaqSection } from "@/sections/faq/faq-section";
 import { FeaturesBento } from "@/sections/features/features-bento";
+import { WorkShowcase } from "@/sections/portfolio/work-showcase";
+import { ProcessTimeline } from "@/sections/process/process-timeline";
+import { RestaurantMenu } from "@/sections/hospitality/restaurant-menu";
+import { EventSchedule } from "@/sections/events/event-schedule";
+import { ContactBanner } from "@/sections/cta/contact-banner";
 import { CenteredHero } from "@/sections/hero/centered-hero";
 import { GradientHero } from "@/sections/hero/gradient-hero";
 import { SplitHero } from "@/sections/hero/split-hero";
@@ -582,6 +602,10 @@ function DataTablePreview() {
 }
 
 const TEMPLATE_PREVIEW_SLUGS = new Set([
+  "real-estate",
+  "fitness-studio",
+  "florist",
+  "conference",
   "dental-clinic",
   "homestay-hotel",
   "developer-portfolio",
@@ -635,6 +659,18 @@ export function renderRegistryPreview(id: string): ReactNode {
   }
 
   switch (id) {
+    case "project-deck":
+      return <ProjectDeck label="Selected work" projects={[
+        { title: "Orbit", category: "Art direction", image: "" },
+        { title: "Tidal", category: "Product design", image: "" },
+        { title: "Solstice", category: "Brand identity", image: "" }
+      ]} />;
+    case "comparison-slider":
+      return <ComparisonSlider before="" after="" beforeLabel="Sunset" afterLabel="Night" label="Compare sunset and night" />;
+    case "pricing-switch":
+      return <PricingSwitch plan="Studio plan" currency="$" monthly="24" yearly="240" />;
+    case "favorite-burst":
+      return <FavoriteBurst label="Save to favorites" />;
     case "button":
       return <ButtonPreview />;
     case "card":
@@ -721,6 +757,23 @@ export function renderRegistryPreview(id: string): ReactNode {
           </div>
         </div>
       );
+    case "floating-field":
+      return <FloatingField label="Work email" name="email" type="email" autoComplete="email" />;
+    case "password-field":
+      return <PasswordField label="Password" name="password" placeholder="Enter a password" />;
+    case "code-field":
+      return <CodeField label="Verification code" name="code" required />;
+    case "star-rating":
+      return <StarRating legend="How was your experience?" name="rating" />;
+    case "budget-slider":
+      return <BudgetSlider label="Project budget" name="budget" currency="$" min={500} max={10000} step={100} defaultValue={3500} />;
+    case "choice-chips":
+      return <ChoiceChips legend="Which services do you need?" name="services" options={[
+        {label:"Branding",value:"brand"},
+        {label:"Web design",value:"web"},
+        {label:"Development",value:"dev"},
+        {label:"SEO",value:"seo"}
+      ]} />;
     case "input":
       return (
         <div className="w-full max-w-sm space-y-3.5">
@@ -855,6 +908,20 @@ export function renderRegistryPreview(id: string): ReactNode {
       return <AlertPreview />;
     case "toast":
       return <ToastPreview />;
+    case "pill-navbar":
+      return <PillNavbar brand="Forma" brandHref="#home" links={[{label:"Home",href:"#home"},{label:"Services",href:"#services"},{label:"Work",href:"#work"},{label:"About",href:"#about"}]} ctaLabel="Get in touch" ctaHref="#contact" />;
+    case "floating-dock":
+      return <FloatingDock label="Quick links" links={[{label:"Home",href:"#home",icon:"home"},{label:"Explore",href:"#explore",icon:"discover"},{label:"Saved",href:"#saved",icon:"saved"},{label:"Shop",href:"#shop",icon:"shop"},{label:"Profile",href:"#profile",icon:"profile"}]} />;
+    case "mega-navbar":
+      return <MegaNavbar brand="Northline" brandHref="#home" menuLabel="Explore" ctaLabel="Contact" ctaHref="#contact" groups={[
+        {heading:"Services",links:[{label:"Identity",href:"#identity",description:"Names, logos and visual systems"},{label:"Digital",href:"#digital",description:"Websites and product design"}]},
+        {heading:"Studio",links:[{label:"Work",href:"#work",description:"Selected client projects"},{label:"People",href:"#people",description:"Meet the team"}]},
+        {heading:"Resources",links:[{label:"Journal",href:"#journal",description:"Notes from the studio"},{label:"FAQ",href:"#faq",description:"Timelines, pricing and process"}]}
+      ]} />;
+    case "portfolio-index":
+      return <PortfolioIndex label="Selected work" links={[{label:"Fig & Field",href:"#field",category:"Brand identity"},{label:"Offset",href:"#offset",category:"Digital design"},{label:"Common Ground",href:"#ground",category:"Architecture"}]} />;
+    case "step-navigation":
+      return <StepNavigation label="Order steps" steps={[{label:"Cart",href:"#cart"},{label:"Delivery",href:"#delivery"},{label:"Payment",href:"#payment"},{label:"Review",href:"#review"}]} />;
     case "minimal-navbar":
       return (
         <div className="w-full overflow-hidden rounded-xl border border-border">
@@ -1057,6 +1124,36 @@ export function renderRegistryPreview(id: string): ReactNode {
           />
         </div>
       );
+    case "work-showcase":
+      return <WorkShowcase title="Selected work" projects={[
+        { title:"Orilla", category:"Packaging", description:"A coastal color palette for a small-batch coffee roaster.", image:"", alt:"" },
+        { title:"Index Press", category:"Editorial design", description:"A modular identity for an independent publisher.", image:"", alt:"" },
+        { title:"Fern House", category:"Visual identity", description:"A botanical mark inspired by the garden at a neighborhood hotel.", image:"", alt:"" }
+      ]} />;
+    case "process-timeline":
+      return <ProcessTimeline title="How we work" description="From the first conversation to launch, you review the work at each stage." steps={[
+       {title:"Discovery",duration:"Week 1",description:"We map your audience, goals and content into a brief you can approve."},
+       {title:"Design",duration:"Weeks 2 and 3",description:"Try a clickable prototype and give feedback before development starts."},
+       {title:"Build and test",duration:"Weeks 4 and 5",description:"We build the pages, connect your forms and test on phones and desktops."},
+       {title:"Launch",duration:"Week 6",description:"We publish the site and walk you through updating it."}
+      ]} />;
+    case "restaurant-menu":
+      return <RestaurantMenu title="At the table" note="Please tell your server about any allergies before ordering." courses={[
+       {label:"Brunch",dishes:[
+       {title:"Garden toast",description:"Whipped ricotta, peas, mint and lemon",price:"$12"},
+       {title:"Brown butter pancakes",description:"Roasted plums, maple syrup and pecans",price:"$14"},
+       {title:"Turkish eggs",description:"Garlic yogurt, chili butter and flatbread",price:"$13"},
+       {title:"Market bowl",description:"Crispy potatoes, kale and poached eggs",price:"$15"}]},
+       {label:"Desserts",dishes:[{title:"Citrus tart",description:"Lemon curd and toasted meringue",price:"$8"},{title:"Olive oil cake",description:"Orange zest and vanilla cream",price:"$7"}]},
+       {label:"Drinks",dishes:[{title:"Cold brew",description:"House blend, steeped overnight",price:"$5"},{title:"Ginger fizz",description:"Fresh lime, ginger and soda",price:"$6"}]}
+      ]} />;
+    case "event-schedule":
+      return <EventSchedule title="Design weekend" location="The Print Hall, London" days={[
+       {date:"Saturday",events:[{time:"10:00 AM",title:"Opening conversation",host:"Maya Ellis"},{time:"11:30 AM",title:"Type in the city",host:"Leo Park"},{time:"2:00 PM",title:"Poster workshop",host:"Field Studio"}]},
+       {date:"Sunday",events:[{time:"10:30 AM",title:"Independent publishing",host:"Iris Lane"},{time:"1:00 PM",title:"The print exchange",host:"Open studio"}]}
+      ]} />;
+    case "contact-banner":
+      return <ContactBanner title="Have a project in mind?" description="Tell us what you want to build and when you need it." ctaLabel="Start a conversation" ctaHref="#contact" />;
     case "centered-hero":
       return (
         <div className="w-full overflow-hidden rounded-xl border border-border">

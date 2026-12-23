@@ -3,7 +3,7 @@ import { NewsletterFooter } from "@/components/navigation/newsletter-footer";
 import { ResponsiveMobileNavbar } from "@/components/navigation/responsive-mobile-navbar";
 import { FaqSection } from "@/sections/faq/faq-section";
 import { FeaturesBento } from "@/sections/features/features-bento";
-import { CenteredHero } from "@/sections/hero/centered-hero";
+import { ContactBanner } from "@/sections/cta/contact-banner";
 import { GradientHero } from "@/sections/hero/gradient-hero";
 import { PricingTiers } from "@/sections/pricing/pricing-tiers";
 import { TestimonialsGrid } from "@/sections/testimonials/testimonials-grid";
@@ -26,16 +26,16 @@ export function SaasLandingTemplate({
           { label: "Reviews", href: "#reviews" },
           { label: "FAQ", href: "#faq" },
         ]}
-        ctaLabel="Start Free"
+        ctaLabel="Talk to us"
         ctaHref="#cta"
       />
 
       <div id="top">
         <GradientHero
-          eyebrow="Demo Template · SaaS Landing Page"
-          title="Automate product workflows without engineering bottlenecks"
+          eyebrow="Release management"
+          title="One place to plan every release."
           description="Monitor metrics, orchestrate release checklists, and share live dashboards across every team from one unified workspace."
-          primaryCta={{ label: "Start Free Trial", href: "#pricing" }}
+          primaryCta={{ label: "Compare plans", href: "#pricing" }}
           secondaryCta={{ label: "Explore Features", href: "#features" }}
           previewSlot={
             <div className="rounded-xl bg-slate-950/70 p-6 text-left">
@@ -44,11 +44,41 @@ export function SaasLandingTemplate({
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
               </div>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                <span>Deployment activity</span>
+                <span>Last 12 weeks</span>
+              </div>
+              <svg
+                viewBox="0 0 640 110"
+                className="mb-5 w-full"
+                aria-hidden="true"
+              >
+                {[15, 55, 95].map((y) => (
+                  <path
+                    key={y}
+                    d={`M0 ${y}H640`}
+                    stroke="#303c58"
+                    strokeDasharray="4 6"
+                  />
+                ))}
+                <path
+                  d="M0 90L58 80 116 85 175 51 232 65 290 43 349 57 406 34 464 49 525 23 580 34 636 8V110H0Z"
+                  fill="#818cf8"
+                  opacity=".18"
+                />
+                <path
+                  d="M0 90L58 80 116 85 175 51 232 65 290 43 349 57 406 34 464 49 525 23 580 34 636 8"
+                  fill="none"
+                  stroke="#8ca7ff"
+                  strokeWidth="4"
+                  strokeLinejoin="round"
+                />
+              </svg>
               <div className="grid gap-3 sm:grid-cols-3">
                 {[
                   { label: "Active Teams", value: "1,240" },
                   { label: "Weekly Deploys", value: "8,910" },
-                  { label: "Uptime (Sample)", value: "99.98%" },
+                  { label: "Uptime", value: "99.98%" },
                 ].map((metric) => (
                   <div
                     key={metric.label}
@@ -104,14 +134,18 @@ export function SaasLandingTemplate({
       <div id="pricing">
         <PricingTiers
           title="Predictable pricing for every stage"
-          description="Switch between Monthly and Yearly billing to compare sample tiers."
+          description="Compare monthly and annual costs for your team."
           tiers={[
             {
               name: "Starter",
               description: "For solo builders and early experiments.",
               monthlyPrice: "$0",
               yearlyPrice: "$0",
-              features: ["Up to 3 projects", "Basic analytics", "Community support"],
+              features: [
+                "Up to 3 projects",
+                "Basic analytics",
+                "Community support",
+              ],
               ctaLabel: "Get Started",
               ctaHref: "#cta",
             },
@@ -120,8 +154,13 @@ export function SaasLandingTemplate({
               description: "For growing product teams shipping weekly.",
               monthlyPrice: "$29",
               yearlyPrice: "$290",
-              features: ["Unlimited projects", "Custom workflows", "Role permissions", "Priority support"],
-              ctaLabel: "Start Trial",
+              features: [
+                "Unlimited projects",
+                "Custom workflows",
+                "Role permissions",
+                "Priority support",
+              ],
+              ctaLabel: "Request a trial",
               ctaHref: "#cta",
               highlighted: true,
               badge: "Popular",
@@ -131,7 +170,11 @@ export function SaasLandingTemplate({
               description: "For organizations needing dedicated controls.",
               monthlyPrice: "$79",
               yearlyPrice: "$790",
-              features: ["Everything in Pro", "Audit exports", "Dedicated onboarding"],
+              features: [
+                "Everything in Pro",
+                "Audit exports",
+                "Dedicated onboarding",
+              ],
               ctaLabel: "Contact Sales",
               ctaHref: "#cta",
             },
@@ -141,22 +184,25 @@ export function SaasLandingTemplate({
 
       <div id="reviews">
         <TestimonialsGrid
-          title="Teams ship calmer with PulseFlow"
+          title="What release teams say"
           items={[
             {
-              quote: "Release Fridays stopped being stressful the week we rolled this out.",
+              quote:
+                "Release Fridays stopped being stressful the week we rolled this out.",
               author: "Maya R.",
               role: "Engineering Manager",
               rating: 5,
             },
             {
-              quote: "Every stakeholder sees the same live checklist with zero status meetings.",
+              quote:
+                "Every stakeholder sees the same live checklist with zero status meetings.",
               author: "Liam O.",
               role: "Product Lead",
               rating: 5,
             },
             {
-              quote: "Fast, clean interface that our designers and engineers both enjoy using.",
+              quote:
+                "Fast, clean interface that our designers and engineers both enjoy using.",
               author: "Elena K.",
               role: "VP Product",
               rating: 5,
@@ -171,32 +217,33 @@ export function SaasLandingTemplate({
           items={[
             {
               id: "trial",
-              question: "Is there a credit card required for the demo trial?",
-              answer: "This is a frontend demo template — no authentication or billing system is attached.",
+              question: "How do I choose a plan?",
+              answer:
+                "Compare team size and reporting needs, then contact us for a walkthrough.",
             },
             {
               id: "theme",
-              question: "Can I customize the brand colors?",
-              answer: "Yes. Override --primary and surface tokens inside globals.css to match any SaaS brand.",
+              question: "What can I track?",
+              answer:
+                "Track weekly deployments, uptime and the teams working on each release.",
             },
           ]}
         />
       </div>
 
       <div id="cta">
-        <CenteredHero
-          badge="Demo CTA Section"
-          title="Ready to launch your next SaaS website?"
-          description="Replace the sample copy, connect your backend signup flow, and deploy anywhere Next.js runs."
-          primaryCta={{ label: "Get Started", href: "#top" }}
-          secondaryCta={{ label: "View Pricing", href: "#pricing" }}
+        <ContactBanner
+          title="Plan your next release"
+          description="Tell us how your team ships. We can walk through your first release checklist together."
+          ctaLabel="Talk to the team"
+          ctaHref="mailto:hello@example.com"
         />
       </div>
 
       {/* TODO (Step 1 - Newsletter Backend): Pass an `onSubscribe` prop to <NewsletterFooter /> that POSTs subscriber emails to `/api/newsletter` or your Spring Boot endpoint to save subscribers in your database. */}
       <NewsletterFooter
         brand={productName}
-        description="Demo SaaS landing template assembled from WebCraft UI."
+        description="Release planning, checklists and reporting for product teams."
         columns={[
           {
             title: "Product",
@@ -214,7 +261,7 @@ export function SaasLandingTemplate({
             ],
           },
         ]}
-        copyright={`© 2026 ${productName}. Demo template content.`}
+        copyright={`© 2026 ${productName}.`}
       />
     </div>
   );

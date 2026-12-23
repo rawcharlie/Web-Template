@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { FolderTree, Rocket, Server } from "lucide-react";
-import { Breadcrumbs } from "@/components/showcase/breadcrumbs";
+import Link from "next/link";
 import { CopyButton } from "@/components/showcase/copy-button";
 import { StarterDownloadButton } from "@/components/showcase/starter-download-button";
 import {
@@ -11,92 +10,36 @@ import {
 export const metadata: Metadata = {
   title: "Documentation",
   description:
-    "Simple step-by-step guide to build any project with WebCraft UI, download the starter folder, and connect a Java Spring Boot API.",
+    "Create a Studio project, style it, add content and export a working Next.js site.",
 };
 
-const FIXED_STRUCTURE = `my-client-project/
-├── public/
-│   └── images/            # Client photos and logos
-├── src/
-│   ├── app/
-│   │   ├── globals.css    # Theme colors (light & dark)
-│   │   ├── layout.tsx     # Fonts, page title & theme script
-│   │   ├── page.tsx       # Your homepage
-│   │   ├── sitemap.ts     # Auto SEO sitemap
-│   │   ├── robots.ts      # Search engine rules
-│   │   └── api/contact/   # Ready contact API starter
-│   ├── components/
-│   │   ├── ui/            # Buttons, cards, modals, animations
-│   │   ├── forms/         # Inputs, selects, switches, combobox
-│   │   ├── feedback/      # Alerts & toasts
-│   │   └── navigation/    # Navbars & footers
-│   ├── sections/          # Hero, about, pricing, FAQ, contact
-│   ├── templates/         # Complete full-page websites
-│   ├── config/site.ts     # Client name, email, phone & links
-│   ├── hooks/             # Your custom React hooks
-│   ├── lib/utils.ts       # Shared cn() helper
-│   └── types/index.ts     # Shared TypeScript types
-├── .env.example           # Environment variable template
-├── package.json           # All Next.js & UI packages
-└── tsconfig.json          # "@/*" points to "./src/*"`;
-
-const BUILD_STEPS = [
-  {
-    step: 1,
-    title: "Download a ready folder",
-    description:
-      "Use the Download button above (for a blank starter) or go to Design System to pick a template, brand color, and corner style, then download the .zip.",
-  },
-  {
-    step: 2,
-    title: "Unzip and install packages",
-    description:
-      "Extract the .zip folder, open a terminal inside it, and install everything listed in package.json.",
-    command: "npm install",
-  },
-  {
-    step: 3,
-    title: "Start the website locally",
-    description:
-      "Run the dev server and open http://localhost:3000 in your browser.",
-    command: "npm run dev",
-  },
-  {
-    step: 4,
-    title: "Change the client name & colors",
-    description:
-      "Edit client details inside src/config/site.ts. To change brand colors later, update --primary inside src/app/globals.css.",
-  },
-  {
-    step: 5,
-    title: "Copy and paste any extra components",
-    description:
-      "Open Components, Forms, Navigation, or Sections. Click the Code tab, click Copy source, and paste it into the exact matching folder under src/.",
-  },
-  {
-    step: 6,
-    title: "Add real photos & text",
-    description:
-      "Put client photos inside public/images/ and replace the sample text and placeholder cards with real content.",
-  },
-  {
-    step: 7,
-    title: "Connect your backend API (optional)",
-    description:
-      "If your site saves forms or loads database data, connect your Java Spring Boot API (or any backend) using the 3 steps right below.",
-  },
-  {
-    step: 8,
-    title: "Check for errors & launch",
-    description:
-      "Run these checks to make sure everything compiles cleanly before deploying to Vercel or your server.",
-    command: "npx tsc --noEmit && npm run lint && npm run build",
-  },
+const steps = [
+  [
+    "Create a project",
+    "In Projects, enter a client name and choose a starting point. Try Six-section starter for your first site. Select Create project.",
+    "Check that the new name appears and the page has layers.",
+  ],
+  [
+    "Set the brand",
+    "Open Brand and enter contact information in Business details. In Design system, choose colors and fonts. Save kit lets you reuse these choices.",
+    "Check a heading, a button and the contact details in the preview.",
+  ],
+  [
+    "Build the page",
+    "Use Add block to insert a section. Drag layers to reorder them. Choose Edit canvas and double-click text to change it. Press Enter to save.",
+    "Read the page from top to bottom. Try a navigation link and the main button.",
+  ],
+  [
+    "Check the site",
+    "Switch between mobile and desktop previews. Open Commands and search for Project health. Review warnings and replace sample text, images and links.",
+    "Check for clipped text and test any connected form with sample data.",
+  ],
+  [
+    "Back up and export",
+    "Choose Projects then Back up workspace. Keep this file private. In Export, choose Next.js project for a complete site or Component bundle for files to merge into another app.",
+    "For a complete site, extract the ZIP and follow the local test below.",
+  ],
 ] as const;
-
-const SPRING_LAYOUT = `client-project/
-├── frontend/   # Your downloaded WebCraft UI .zip (Next.js, port 3000)
-└── backend/    # Your Java Spring Boot API (port 8080)`;
 
 const ENV_SNIPPET = `NEXT_PUBLIC_API_URL=http://localhost:8080`;
 
@@ -124,22 +67,43 @@ const FRONTEND_FETCH = `<ContactSection
 />`;
 
 const FOLDER_RULES = [
-  { path: "src/components/ui/", role: "Buttons, cards, modals, tables, and animations." },
-  { path: "src/components/forms/", role: "Inputs, textareas, selects, checkboxes, and combobox." },
+  {
+    path: "src/components/ui/",
+    role: "Buttons, cards, modals, tables, and animations.",
+  },
+  {
+    path: "src/components/forms/",
+    role: "Inputs, textareas, selects, checkboxes, and combobox.",
+  },
   { path: "src/components/feedback/", role: "Alerts and toast notifications." },
-  { path: "src/components/navigation/", role: "Responsive navbars, sidebars, pagination, and footers." },
-  { path: "src/sections/", role: "Full page blocks like hero, pricing, FAQ, and contact." },
-  { path: "src/templates/", role: "Complete multi-section websites ready to customize." },
-  { path: "src/components/showcase/", role: "Dashboard-only code. You never need to copy this folder." },
+  {
+    path: "src/components/navigation/",
+    role: "Responsive navbars, sidebars, pagination, and footers.",
+  },
+  {
+    path: "src/sections/",
+    role: "Full page blocks like hero, pricing, FAQ, and contact.",
+  },
+  {
+    path: "src/templates/",
+    role: "Complete multi-section websites ready to customize.",
+  },
+  {
+    path: "src/components/showcase/",
+    role: "Dashboard-only code. You never need to copy this folder.",
+  },
   { path: "src/registry/", role: "Library catalog and source file loader." },
-  { path: "src/lib/utils.ts", role: "Small cn() helper used by every component." },
+  {
+    path: "src/lib/utils.ts",
+    role: "Small cn() helper used by every component.",
+  },
 ] as const;
 
 const COMMANDS = [
   { cmd: "npm run dev", desc: "Open the project locally in your browser." },
   { cmd: "npm run build", desc: "Build the final production website." },
   { cmd: "npm run lint", desc: "Check code style and catch common bugs." },
-  { cmd: "npm test", desc: "Verify library files, links, and imports." },
+  { cmd: "npm test", desc: "Run the WebCraft test suite." },
 ] as const;
 
 const REGISTER_SNIPPET = `{
@@ -154,18 +118,6 @@ const REGISTER_SNIPPET = `{
   addedAt: "2026-12-19",
 }`;
 
-const INCLUDED_FILES = [
-  "package.json (all Next.js & UI packages)",
-  "tsconfig.json, next.config.ts, eslint.config.mjs",
-  ".gitignore & .env.example",
-  "README.md",
-  "src/app/sitemap.ts & src/app/robots.ts",
-  "src/app/api/contact/route.ts",
-  "src/app/globals.css, layout.tsx & page.tsx",
-  "src/lib/utils.ts, src/types/index.ts & src/config/site.ts",
-  "Ready folders under src/components/, src/sections/, src/templates/ & public/images/",
-] as const;
-
 export default async function DocsPage() {
   const [globalsCss, utilsTs] = await Promise.all([
     getGlobalsCssSource(),
@@ -173,299 +125,183 @@ export default async function DocsPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="space-y-4">
-        <Breadcrumbs
-          items={[{ label: "Overview", href: "/" }, { label: "Documentation" }]}
-        />
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+    <div className="w-full min-w-0 space-y-8">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-semibold tracking-tight">
             Documentation
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-            A simple, step-by-step guide to start any website, copy components,
-            and connect your backend API (like Java Spring Boot).
+          <p className="text-sm text-muted-foreground">
+            Build your first site in Studio. You can do all five steps without
+            writing code.
           </p>
         </div>
-      </div>
-
-      <section
-        aria-labelledby="starter-structure-heading"
-        className="space-y-5 rounded-2xl border border-primary/25 bg-surface-elevated p-6 shadow-sm"
-      >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary-muted px-2.5 py-0.5 text-xs font-medium text-primary">
-              <FolderTree className="h-3.5 w-3.5" aria-hidden="true" />
-              Starter Folder
-            </div>
-            <h2
-              id="starter-structure-heading"
-              className="text-xl font-semibold tracking-tight text-foreground"
-            >
-              Download the fixed project structure
-            </h2>
-            <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-              Use this same folder layout for every client project so copied
-              components work right away without changing any import paths.
-            </p>
-          </div>
-          <StarterDownloadButton globalsCss={globalsCss} utilsTs={utilsTs} />
-        </div>
-
-        <div className="grid gap-5 lg:grid-cols-12">
-          <div className="space-y-2 lg:col-span-7">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-foreground">
-                Folder layout
-              </span>
-              <CopyButton value={FIXED_STRUCTURE} label="Copy tree" />
-            </div>
-            <pre className="overflow-x-auto rounded-xl border border-border bg-surface p-4 font-mono text-xs leading-6 text-foreground">
-              <code>{FIXED_STRUCTURE}</code>
-            </pre>
-          </div>
-
-          <div className="space-y-2 lg:col-span-5">
-            <span className="block text-xs font-medium text-foreground">
-              What is inside the .zip
-            </span>
-            <ul className="space-y-2 rounded-xl border border-border bg-surface p-4">
-              {INCLUDED_FILES.map((file) => (
-                <li
-                  key={file}
-                  className="text-xs leading-5 text-muted-foreground"
+        <Link
+          href="/studio?panel=projects"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+        >
+          Open Projects in Studio
+        </Link>
+      </header>
+      <div className="grid items-start gap-8 xl:grid-cols-[3fr_2fr]">
+        <section>
+          <h2 className="text-xl font-semibold">Build a site in Studio</h2>
+          <ol className="mt-2 divide-y divide-border">
+            {steps.map(([title, action, check], i) => (
+              <li key={title} className="flex gap-4 py-4">
+                <span
+                  aria-hidden="true"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-muted text-sm font-semibold text-primary"
                 >
-                  • <span className="font-mono text-foreground">{file}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="blueprint-heading" className="space-y-4">
-        <div className="flex items-center gap-2.5">
-          <Rocket className="h-5 w-5 text-primary" aria-hidden="true" />
-          <h2
-            id="blueprint-heading"
-            className="text-xl font-semibold tracking-tight text-foreground"
-          >
-            How to build any project (8 simple steps)
-          </h2>
-        </div>
-
-        <ol className="grid gap-4 md:grid-cols-2">
-          {BUILD_STEPS.map((entry) => (
-            <li
-              key={entry.step}
-              className="flex flex-col gap-3 rounded-xl border border-border bg-surface-elevated p-5 shadow-sm"
-            >
-              <div className="flex items-start gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-muted font-mono text-xs font-semibold text-primary">
-                  {entry.step}
+                  {i + 1}
                 </span>
-                <div className="min-w-0 space-y-1">
-                  <h3 className="text-sm font-semibold text-foreground">
-                    {entry.title}
-                  </h3>
+                <div className="space-y-1">
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="max-w-prose text-sm leading-6">{action}</p>
                   <p className="text-sm leading-6 text-muted-foreground">
-                    {entry.description}
+                    {check}
                   </p>
                 </div>
-              </div>
-              {"command" in entry && entry.command && (
-                <div className="mt-auto flex items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2">
-                  <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-foreground">
-                    {entry.command}
-                  </code>
-                  <CopyButton value={entry.command} label="Copy" />
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section
-        aria-labelledby="spring-boot-heading"
-        className="space-y-6 rounded-2xl border border-border bg-surface-elevated p-6 shadow-sm"
-      >
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <Server className="h-5 w-5 text-primary" aria-hidden="true" />
-            <h2
-              id="spring-boot-heading"
-              className="text-xl font-semibold tracking-tight text-foreground"
-            >
-              Connecting a backend API (Java / Spring Boot)
-            </h2>
-          </div>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-            Yes — you can connect any Spring Boot API directly to these
-            templates. Keep your frontend and backend as two separate folders so
-            both stay clean and easy to deploy.
-          </p>
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-foreground">
-              Recommended folder setup
-            </span>
-            <CopyButton value={SPRING_LAYOUT} label="Copy layout" />
-          </div>
-          <pre className="overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono text-xs leading-6 text-foreground">
-            <code>{SPRING_LAYOUT}</code>
-          </pre>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-foreground">
-                Step 1: Add API URL in <code className="font-mono">.env.local</code>
-              </p>
-              <CopyButton value={ENV_SNIPPET} label="Copy" />
-            </div>
-            <pre className="overflow-x-auto rounded-lg border border-border bg-surface-elevated p-3 font-mono text-xs leading-6 text-foreground">
-              <code>{ENV_SNIPPET}</code>
-            </pre>
-            <p className="text-xs leading-5 text-muted-foreground">
-              Change this URL to your live backend domain when you deploy.
-            </p>
-          </div>
-
-          <div className="space-y-2 rounded-xl border border-border bg-surface p-4 lg:col-span-2">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-foreground">
-                Step 2: Allow Next.js requests in Spring Boot (CORS)
-              </p>
-              <CopyButton value={SPRING_CONTROLLER} label="Copy Java" />
-            </div>
-            <pre className="overflow-x-auto rounded-lg border border-border bg-surface-elevated p-3 font-mono text-xs leading-6 text-foreground">
-              <code>{SPRING_CONTROLLER}</code>
-            </pre>
-            <p className="text-xs leading-5 text-muted-foreground">
-              For production, replace <code className="font-mono">http://localhost:3000</code> with your real website domain (or use a global <code className="font-mono">WebMvcConfigurer</code>).
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-foreground">
-              Step 3: Send form data using <code className="font-mono">onSubmit</code>
-            </p>
-            <CopyButton value={FRONTEND_FETCH} label="Copy JSX" />
-          </div>
-          <pre className="overflow-x-auto rounded-lg border border-border bg-surface-elevated p-3 font-mono text-xs leading-6 text-foreground">
-            <code>{FRONTEND_FETCH}</code>
-          </pre>
-          <p className="text-xs leading-5 text-muted-foreground">
-            The same pattern works for <code className="font-mono">NewsletterFooter</code>, booking forms, or loading lists into <code className="font-mono">DataTable</code>. To hide secret API keys, call Spring Boot from <code className="font-mono">src/app/api/contact/route.ts</code> instead.
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="architecture-heading" className="space-y-4">
-        <h2
-          id="architecture-heading"
-          className="text-xl font-semibold tracking-tight text-foreground"
-        >
-          What goes in each folder
-        </h2>
-        <div className="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-sm">
-          <ul className="divide-y divide-border">
-            {FOLDER_RULES.map((rule) => (
-              <li
-                key={rule.path}
-                className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
-              >
-                <code className="shrink-0 font-mono text-sm font-medium text-foreground">
-                  {rule.path}
-                </code>
-                <span className="text-sm text-muted-foreground sm:text-right">
-                  {rule.role}
-                </span>
               </li>
             ))}
-          </ul>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="register-heading"
-        className="space-y-4 rounded-2xl border border-border bg-surface-elevated p-6 shadow-sm"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2
-              id="register-heading"
-              className="text-xl font-semibold tracking-tight text-foreground"
-            >
-              Adding a new component to WebCraft UI
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Follow these 4 short steps to list your own reusable code in this
-              dashboard.
+          </ol>
+        </section>
+        <aside className="min-w-0 space-y-6 rounded-xl border border-border bg-surface p-5 text-sm leading-6">
+          <div className="space-y-2">
+            <h2 className="text-lg font-semibold">Do I need Design System?</h2>
+            <p>
+              Studio already includes design controls. Use Brand to change the
+              site you are working on.
+            </p>
+            <p>
+              Use the separate{" "}
+              <Link
+                href="/design-system"
+                className="font-medium text-primary underline"
+              >
+                Design System
+              </Link>{" "}
+              to compare colors, copy styles into code or download a new
+              starter. Those choices stay separate from your Studio project.
             </p>
           </div>
-          <CopyButton value={REGISTER_SNIPPET} label="Copy entry" />
-        </div>
-
-        <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
-          <li>
-            Create your file under{" "}
-            <code className="font-mono text-foreground">src/components/</code>,{" "}
-            <code className="font-mono text-foreground">src/sections/</code>, or{" "}
-            <code className="font-mono text-foreground">src/templates/</code>.
-          </li>
-          <li>
-            Add an entry (like below) to{" "}
-            <code className="font-mono text-foreground">REGISTRY_ITEMS</code> in{" "}
-            <code className="font-mono text-foreground">src/registry/index.ts</code>.
-          </li>
-          <li>
-            Add its live preview in{" "}
-            <code className="font-mono text-foreground">
-              src/components/showcase/registry-preview-map.tsx
-            </code>
-            .
-          </li>
-          <li>
-            If it is a template, also add its slug to{" "}
-            <code className="font-mono text-foreground">
-              src/app/templates/preview/[slug]/page.tsx
-            </code>
-            .
-          </li>
-        </ol>
-
-        <pre className="overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono text-xs leading-6 text-foreground">
-          <code>{REGISTER_SNIPPET}</code>
-        </pre>
-      </section>
-
-      <section aria-labelledby="commands-heading" className="space-y-4">
-        <h2
-          id="commands-heading"
-          className="text-xl font-semibold tracking-tight text-foreground"
-        >
-          Useful commands
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {COMMANDS.map((entry) => (
-            <div
-              key={entry.cmd}
-              className="rounded-xl border border-border bg-surface-elevated p-4 shadow-sm"
-            >
-              <code className="block rounded-lg bg-muted px-3 py-2 font-mono text-sm text-foreground">
-                {entry.cmd}
-              </code>
-              <p className="mt-2.5 text-sm text-muted-foreground">{entry.desc}</p>
+          <div className="space-y-3 border-t border-border pt-5">
+            <h2 className="text-lg font-semibold">
+              Test the exported site locally
+            </h2>
+            <p>
+              With Node.js and npm installed, open a terminal in the extracted
+              folder containing <code>package.json</code>.
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-elevated p-3">
+              <pre className="text-xs leading-6">
+                <code>{"npm install\nnpm run dev"}</code>
+              </pre>
+              <CopyButton
+                value={"npm install\nnpm run dev"}
+                label="Copy commands"
+              />
             </div>
-          ))}
+            <p>
+              Open the local address shown in the terminal. Check the site, then
+              press Ctrl+C and run <code>npm run build</code>. A successful
+              build confirms the project compiles. Publishing is a separate
+              step.
+            </p>
+          </div>
+        </aside>
+      </div>
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Developer guides</h2>
+        <div className="divide-y divide-border border-y border-border text-sm leading-6">
+          <details className="space-y-3 py-4">
+            <summary className="w-fit cursor-pointer font-medium">
+              Start with code or reuse a component
+            </summary>
+            <p>
+              For a new app, download the blank starter and run the local test
+              above. For an existing app, go straight to the{" "}
+              <Link href="/components" className="text-primary underline">
+                component library
+              </Link>
+              .
+            </p>
+            <StarterDownloadButton globalsCss={globalsCss} utilsTs={utilsTs} />
+            <p>
+              Open Code on a component, check its dependencies and copy the
+              source to the path shown. Use the example on your page and check
+              the result in the browser.
+            </p>
+            <dl className="grid gap-3 md:grid-cols-2">
+              {FOLDER_RULES.map((rule) => (
+                <div key={rule.path}>
+                  <dt>
+                    <code>{rule.path}</code>
+                  </dt>
+                  <dd className="text-muted-foreground">{rule.role}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+          <details className="space-y-3 py-4">
+            <summary className="w-fit cursor-pointer font-medium">
+              Connect a contact form to Spring Boot
+            </summary>
+            <p>
+              For local development, run the frontend on port 3000 and the API
+              on 8080. Add the public API address to the frontend .env.local and
+              restart it. Define ContactRequest to match your form fields.
+            </p>
+            {[
+              ["Frontend environment", ENV_SNIPPET],
+              ["Spring controller", SPRING_CONTROLLER],
+              ["Client component", FRONTEND_FETCH],
+            ].map(([label, code]) => (
+              <div key={label} className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between">
+                  <strong>{label}</strong>
+                  <CopyButton value={code} label="Copy" />
+                </div>
+                <pre className="overflow-auto rounded-lg bg-surface p-3 text-xs leading-6">
+                  <code>{code}</code>
+                </pre>
+              </div>
+            ))}
+            <p>
+              Submit sample data and check the POST response in the browser
+              network panel. The example acknowledges the request. Add
+              validation and storage or email delivery before using it with
+              clients.
+            </p>
+          </details>
+          <details className="space-y-3 py-4">
+            <summary className="w-fit cursor-pointer font-medium">
+              Add a component to WebCraft
+            </summary>
+            <p>
+              Create your component in <code>src/components/ui</code>. Add its
+              entry to <code>REGISTRY_ITEMS</code> in{" "}
+              <code>src/registry/index.ts</code> and its preview to{" "}
+              <code className="break-all">
+                src/components/showcase/registry-preview-map.tsx
+              </code>
+              .
+            </p>
+            <CopyButton value={REGISTER_SNIPPET} label="Copy entry" />
+            <pre className="overflow-auto rounded-lg bg-surface p-3 text-xs leading-6">
+              <code>{REGISTER_SNIPPET}</code>
+            </pre>
+            <p>
+              Search for the component in the library and verify Preview and
+              Code. Run these checks from the WebCraft folder.
+            </p>
+            {COMMANDS.map((c) => (
+              <div key={c.cmd} className="flex flex-wrap gap-3">
+                <code className="w-32">{c.cmd}</code>
+                {c.desc}
+              </div>
+            ))}
+          </details>
         </div>
       </section>
     </div>

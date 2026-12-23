@@ -1,4 +1,12 @@
 import { z } from "zod";
+import { authorized, budget, error, jsonRequest, readJson } from "../guard";
+const burst = budget(10, 60000);
+const hourly = budget(60, 3600000);
+const providerReply = z.object({
+  choices: z.array(
+    z.object({ message: z.object({ content: z.string().max(120000) }) }),
+  ),
+});
 const input = z.object({
   image: z
     .string()
@@ -21,20 +29,25 @@ export async function POST(request: Request) {
       { status: 503 },
     );
   if (
-    request.headers.get("origin") !== new URL(request.url).origin ||
+    !authorized(request, process.env.STUDIO_CHAT_ACCESS_KEY) ||
     (process.env.NODE_ENV === "production" &&
       process.env.STUDIO_ENABLE_CHAT !== "true")
   )
     return Response.json(
-      { error: "Chat is disabled for this origin." },
+      { error: "Suggestions disabled or Studio access key invalid." },
       { status: 403 },
     );
-  const data = input.safeParse(await request.json().catch(() => null));
+  if (!jsonRequest(request)) return error("Expected JSON.", 415);
+  const body = await readJson(request, 3200000);
+  if (body instanceof Response) return body;
+  const data = input.safeParse(body);
   if (!data.success)
     return Response.json(
       { error: "Check prompt and source length." },
       { status: 400 },
     );
+  const limited = burst() ?? hourly();
+  if (limited) return limited;
   const { image, ...prompt } = data.data;
   const text = JSON.stringify(prompt);
   try {
@@ -68,11 +81,15 @@ export async function POST(request: Request) {
         ],
       }),
     });
-    const content = (await result.json()).choices?.[0]?.message?.content;
+    const content = providerReply.safeParse(await readJson(result, 1000000))
+      .data?.choices[0]?.message.content;
     if (result.ok && typeof content === "string")
-      return Response.json({
-        code: content.replace(/^\s*```\w*\s*|\s*```\s*$/g, ""),
-      });
+      return Response.json(
+        {
+          code: content.replace(/^\s*```\w*\s*|\s*```\s*$/g, ""),
+        },
+        { headers: { "Cache-Control": "no-store" } },
+      );
   } catch {}
   return Response.json(
     { error: "The configured provider did not return a suggestion." },

@@ -9,13 +9,26 @@ import {
   type Project,
 } from "./model";
 import { effectsSource, styles } from "./effects";
+import { designExample, sitePages, openPage, safeLink } from "./pages";
+export { safeLink } from "./pages";
 import { buildNextProjectScaffold } from "@/lib/project-scaffold";
 const json = JSON.stringify;
 export type Files = Record<string, string>;
 export const alias = (path: string) =>
   path.replace(/^src\//, "@/").replace(/\.tsx?$/, "");
 
+function resolveDestination(p: Project, href: string) {
+  if (
+    !href.startsWith("#") ||
+    p.blocks.some((x) => !x.hidden && x.anchor === href.slice(1))
+  )
+    return href;
+  if (href === "#home") return "/";
+  const slug = href.slice(1);
+  return slug && sitePages(p).some((x) => x.slug === slug) ? "/" + slug : href;
+}
 export function example(b: Block, p?: Project, linked = false) {
+  if (b.design) return designExample(b);
   const item = library[b.id];
   const fields: Record<string, string> = {};
   let jsx = item.usageExample;
@@ -55,7 +68,7 @@ export function example(b: Block, p?: Project, linked = false) {
   if (p) {
     if (b.id === "minimal-navbar")
       jsx =
-        '<MinimalNavbar brand="Company" links={[{label:"Services",href:"#services"},{label:"FAQ",href:"#faq"}]} ctaLabel="Contact" ctaHref="#contact" />';
+        '<MinimalNavbar brand="Company" brandHref="/" links={[{label:"Services",href:"#services"},{label:"FAQ",href:"#faq"}]} ctaLabel="Contact" ctaHref="#contact" />';
     if (b.id === "minimal-footer")
       jsx =
         '<MinimalFooter brand="Company" links={[{label:"Contact",href:"#contact"}]} copyright="Copyright" />';
@@ -142,7 +155,11 @@ export function example(b: Block, p?: Project, linked = false) {
         )
       )
         return m;
-      const val = add(key, defaults[key] ?? value);
+      const raw = add(key, defaults[key] ?? value);
+      const val =
+        linked && p?.otherPages?.length && /href$/i.test(key)
+          ? resolveDestination(p, raw)
+          : raw;
       if (
         linked &&
         bindings[key] &&
@@ -163,6 +180,54 @@ export function example(b: Block, p?: Project, linked = false) {
   );
   if (b.id === "button" && b.props.square === "true")
     jsx = jsx.replace(" pill leftIcon", " leftIcon");
+  if (
+    linked &&
+    p?.otherPages?.length &&
+    ["minimal-navbar", "pill-navbar"].includes(b.id)
+  ) {
+    const routes = pageLinks(p);
+    const pill = b.id === "pill-navbar";
+    const current = "/" + (p.activePage?.slug ?? "");
+    const contact = routes.find((l) => l.href === "/contact");
+    const target = resolveDestination(
+      p,
+      b.props.ctaHref ?? contact?.href ?? fields.ctaHref,
+    );
+    const cta = target && safeLink(target) ? target : "";
+    // Keep the original slots, including unresolved anchors and shared destinations.
+    const links = Object.keys(fields)
+      .filter((k) => /^href( \d+)?$/.test(k))
+      .map((key) => {
+        const labelKey = key.replace("href", "label");
+        const label = b.props[labelKey] ?? fields[labelKey];
+        const route = routes.find(
+          (r) => r.label.toLowerCase() === label.toLowerCase(),
+        );
+        const target = resolveDestination(
+          p,
+          b.props[key] ?? route?.href ?? fields[key],
+        );
+        const href = safeLink(target) ? target : fields[key];
+        return { label, href, active: href === current };
+      });
+    for (const route of routes) {
+      const override = b.props["pageLink:" + route.href];
+      const href = override && safeLink(override) ? override : route.href;
+      if (
+        links.some((x) => x.label.toLowerCase() === route.label.toLowerCase())
+      )
+        continue;
+      if (!override && (href === cta || links.some((l) => l.href === href)))
+        continue;
+      links.push({ ...route, href, active: href === current });
+    }
+    usesConfig = true;
+    const items = links.map((l) =>
+      pill ? { label: l.label, href: l.href } : l,
+    );
+    const brand = resolveDestination(p, b.props.brandHref ?? "/");
+    jsx = `<${pill ? "PillNavbar" : "MinimalNavbar"} brand={${b.props.brand !== undefined ? json(b.props.brand) : "siteConfig.name"}} brandHref={${json(brand && safeLink(brand) ? brand : "/")}} links={${json(items)}} ${pill ? "currentHref={" + json("/" + (p.activePage?.slug ?? "")) + "}" : ""} ${cta ? "ctaLabel={" + json(b.props.ctaLabel ?? fields.ctaLabel) + "} ctaHref={" + json(cta) + "}" : ""} />`;
+  }
   const names = new Set(
     [...jsx.replace(/"(?:\\.|[^"\\])*"/g, "").matchAll(/<([A-Z]\w*)/g)].map(
       (x) => x[1],
@@ -223,8 +288,48 @@ export function portable(p: Project, b: Block) {
     ) ?? example(b, p).code
   );
 }
+export function linkField(
+  p: Project,
+  b: Block,
+  link: { href: string; label: string; first: boolean },
+) {
+  if (b.code !== undefined || b.locked) return;
+  if (b.design?.part === "action") return "actionHref";
+  const fields = example(b, p).fields;
+  const value = (key: string) => b.props[key] ?? fields[key];
+  const keys = Object.keys(fields).filter((k) => /href/i.test(k));
+  if (link.first && "brandHref" in fields) return "brandHref";
+  if ("ctaHref" in fields && link.label === value("ctaLabel")) return "ctaHref";
+  const labeled = keys.find(
+    (k) => /^href/i.test(k) && value(k.replace("href", "label")) === link.label,
+  );
+  if (labeled) return labeled;
+  if (
+    p.otherPages?.length &&
+    ["pill-navbar", "minimal-navbar"].includes(b.id)
+  ) {
+    const route = pageLinks(p).find((l) => l.label === link.label);
+    if (route) return "pageLink:" + route.href;
+  }
+  return keys.find((k) => value(k) === link.href);
+}
+function pageLinks(p: Project) {
+  return sitePages(p).map((x) => ({
+    label: x.title,
+    href: "/" + x.slug,
+    active: x.slug === (p.activePage?.slug ?? ""),
+  }));
+}
 export function compose(p: Project, files: Files) {
-  const visible = uniqueAnchors(p.blocks.filter((b) => !b.hidden));
+  const visible = uniqueAnchors(
+    p.blocks
+      .filter((b) => !b.hidden)
+      .map((b) =>
+        p.otherPages?.length && b.id === "project-deck" && !b.anchor
+          ? { ...b, anchor: "work" }
+          : b,
+      ),
+  );
   const parts: Files = {};
   const imports: string[] = [],
     elements: string[] = [];
@@ -237,6 +342,15 @@ export function compose(p: Project, files: Files) {
     );
   });
   const config = site(p);
+  const nav =
+    p.otherPages?.length &&
+    !visible.some(
+      (b) =>
+        ["minimal-navbar", "pill-navbar"].includes(b.id) ||
+        (b.code && /<nav\b/.test(b.code)),
+    )
+      ? `<nav aria-label="Pages" style={{display:"flex",flexWrap:"wrap",justifyContent:"center",gap:20,padding:18}}>{${json(pageLinks(p))}.map(link=><a key={link.href} href={link.href} aria-current={link.active?"page":undefined} style={{fontWeight:link.active?700:400}}>{link.label}</a>)}</nav>`
+      : "";
   const layers = styles(p),
     styled = Object.keys(layers).length > 0;
   if (styled) {
@@ -248,7 +362,7 @@ export function compose(p: Project, files: Files) {
   parts["src/app/page.tsx"] = `import {siteConfig} from "@/config/site"
 ${imports.join("\n")}
 export default function Page(){return <main>
-${styled ? "<Effects layers={" + json(layers) + "} />" : ""}
+${nav ? nav + "\n" : ""}${styled ? "<Effects layers={" + json(layers) + "} />" : ""}
 {siteConfig.logo && <img src={siteConfig.logo} alt={siteConfig.name} style={{maxWidth:160,maxHeight:68,margin:"16px auto"}}/>}
 ${elements.join("\n")}
 {siteConfig.links.length>0 && <nav style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:20,padding:20}}>{(siteConfig.links as string[][]).map(([label,url])=><a key={label} href={url}>{label}</a>)}</nav>}
@@ -267,6 +381,25 @@ ${elements.join("\n")}
     ),
   };
 }
+export function websiteSources(p: Project, files: Files) {
+  const result: Files = {};
+  const list = sitePages(p);
+  for (const page of list) {
+    const current = { ...p, ...openPage(list, page.slug) };
+    assertClean(current);
+    const sources = compose(current, files);
+    if (page.slug) {
+      sources["src/app/" + page.slug + "/page.tsx"] =
+        "export const metadata={title:" +
+        json(page.title + " | " + p.name) +
+        "}\n" +
+        sources["src/app/page.tsx"];
+      delete sources["src/app/page.tsx"];
+    }
+    Object.assign(result, sources);
+  }
+  return result;
+}
 export function archive(
   p: Project,
   files: Files,
@@ -274,14 +407,17 @@ export function archive(
   partial = false,
 ) {
   assertClean(p);
-  const sources: Files = compose(p, files);
+  if (partial) p = { ...p, activePage: undefined, otherPages: undefined };
+  const sources: Files = partial ? compose(p, files) : websiteSources(p, files);
+  const routes = sitePages(p);
+  const allBlocks = routes.flatMap((x) => x.blocks);
   const deps = packages(
     Object.entries(sources)
       .filter(([k]) => /\.[jt]sx?$/.test(k))
       .map(([, v]) => v),
   );
   const scope =
-    p.uid + "-" + (p.blocks.length === 1 ? keyOf(p.blocks[0]) : "page");
+    p.uid + "-" + (allBlocks.length === 1 ? keyOf(allBlocks[0]) : "page");
   const root = "webcraft-" + p.uid.slice(0, 8);
   const analytics = p.integration.Analytics;
   const ga = /^G-[A-Z0-9]+$/.test(analytics)
@@ -332,7 +468,8 @@ export default function Layout({children}:{children:React.ReactNode}){return <ht
       dependencies: deps,
       scope,
       project: p.name,
-      blocks: p.blocks
+      ...(routes.length > 1 ? { routes: routes.map((x) => "/" + x.slug) } : {}),
+      blocks: allBlocks
         .filter((b) => !b.hidden)
         .map((b) => ({ id: b.id, revision: library[b.id].addedAt })),
       files: Object.keys(sources),
@@ -351,7 +488,7 @@ export default function Layout({children}:{children:React.ReactNode}){return <ht
     "\n\n## Review before launch\n" +
     issues.map((s) => "- " + s).join("\n") +
     "\n" +
-    p.blocks.flatMap((b) => library[b.id].setupSteps || []).join("\n");
+    allBlocks.flatMap((b) => library[b.id].setupSteps || []).join("\n");
   if (partial) {
     for (const file of ["README.md", "webcraft.manifest.json"]) {
       sources[scope + "-" + file] = sources[file]

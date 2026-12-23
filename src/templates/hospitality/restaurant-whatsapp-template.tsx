@@ -1,7 +1,9 @@
 "use client";
 
+import { DiningIllustration } from "@/sections/hospitality/restaurant-menu";
+
 import { useState } from "react";
-import { Clock, MapPin, MessageCircle, Phone, Utensils } from "lucide-react";
+import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Input } from "@/components/forms/input";
 import { Select } from "@/components/forms/select";
 import { Textarea } from "@/components/forms/textarea";
@@ -32,17 +34,20 @@ const MENU_TABS = [
       {
         name: "Crispy Herb Bruschetta",
         price: "$9",
-        description: "Wood-fired sourdough topped with vine tomatoes, basil, and garlic olive oil.",
+        description:
+          "Wood-fired sourdough topped with vine tomatoes, basil, and garlic olive oil.",
       },
       {
         name: "Spiced Paneer & Pepper Skewers",
         price: "$12",
-        description: "Chargrilled skewers served with mint-yogurt dip and pickled onions.",
+        description:
+          "Chargrilled skewers served with mint-yogurt dip and pickled onions.",
       },
       {
         name: "Roasted Garlic Flatbread",
         price: "$8",
-        description: "Warm blistered flatbread brushed with rosemary butter and sea salt.",
+        description:
+          "Warm blistered flatbread brushed with rosemary butter and sea salt.",
       },
     ],
   },
@@ -53,17 +58,20 @@ const MENU_TABS = [
       {
         name: "Wood-Fired Margherita Pizza",
         price: "$16",
-        description: "San Marzano tomato sauce, fresh mozzarella, and sweet garden basil.",
+        description:
+          "San Marzano tomato sauce, fresh mozzarella, and sweet garden basil.",
       },
       {
         name: "Herb Grilled Chicken Bowl",
         price: "$18",
-        description: "Citrus-marinated chicken over saffron rice, roasted veggies, and garlic sauce.",
+        description:
+          "Citrus-marinated chicken over saffron rice, roasted veggies, and garlic sauce.",
       },
       {
         name: "Truffle Mushroom Pasta",
         price: "$19",
-        description: "Slow-simmered cream sauce with cremini mushrooms, thyme, and aged parmesan.",
+        description:
+          "Slow-simmered cream sauce with cremini mushrooms, thyme, and aged parmesan.",
       },
     ],
   },
@@ -74,7 +82,8 @@ const MENU_TABS = [
       {
         name: "House Spiced Iced Tea",
         price: "$5",
-        description: "Freshly brewed black tea infused with lemon, mint, and raw honey.",
+        description:
+          "Freshly brewed black tea infused with lemon, mint, and raw honey.",
       },
       {
         name: "Classic Cold Coffee",
@@ -84,7 +93,8 @@ const MENU_TABS = [
       {
         name: "Warm Chocolate Brownie",
         price: "$8",
-        description: "Fudgy dark chocolate square served with vanilla bean ice cream.",
+        description:
+          "Fudgy dark chocolate square served with vanilla bean ice cream.",
       },
     ],
   },
@@ -105,7 +115,7 @@ export function RestaurantWhatsappTemplate({
 
   const navbarWhatsappHref = buildWhatsAppUrl(
     whatsappNumber,
-    `Hello ${restaurantName}! I would like to ask about a table reservation or menu order.`
+    `Hello ${restaurantName}! I would like to ask about a table reservation or menu order.`,
   );
 
   const composedMessage = [
@@ -128,7 +138,7 @@ export function RestaurantWhatsappTemplate({
   const customWhatsappHref = buildWhatsAppUrl(whatsappNumber, composedMessage);
 
   return (
-    <div className="min-h-screen w-full bg-background text-foreground">
+    <div className="min-h-screen w-full bg-background text-foreground [--primary:#943c1c] [--primary-hover:#153837] [--primary-muted:color-mix(in_srgb,var(--primary)_9%,var(--background))] [--primary-foreground:#fff] [--ring:var(--primary)] dark:[--primary:#c4dfff] dark:[--primary-foreground:#131c2b] dark:[--primary-hover:#a2caff]">
       <ResponsiveMobileNavbar
         brand={restaurantName}
         brandHref="#top"
@@ -146,47 +156,37 @@ export function RestaurantWhatsappTemplate({
 
       <div id="top">
         <SplitHero
-          badge="Demo Template · Restaurant + Navbar WhatsApp Contact"
-          title="Fresh wood-fired plates, one WhatsApp tap away"
+          reverse
+          badge="Wood-fired kitchen"
+          className="bg-primary-muted/40 [&_h1]:font-serif [&_h1]:font-medium [&_h1]:leading-[1.06] [&_h1]:@4xl:text-6xl"
+          title="From the fire to your table."
           description="Browse today's menu, message our kitchen directly on WhatsApp for quick table bookings or takeaway orders, or send an inquiry below."
           primaryCta={{ label: "Browse Menu", href: "#menu" }}
-          secondaryCta={{ label: "Quick WhatsApp Chat", href: "#whatsapp-chat" }}
-          highlights={["Instant WhatsApp chat", "Dine-in & takeaway", "Fresh daily specials"]}
-          media={
-            <div className="flex aspect-4/3 w-full items-center justify-center rounded-2xl border border-border bg-gradient-to-br from-emerald-50 via-surface to-muted p-8 dark:from-emerald-950/35 dark:via-surface dark:to-muted">
-              <div className="flex flex-col items-center gap-3 text-center">
-                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-success text-white shadow-md">
-                  <Utensils className="h-8 w-8" aria-hidden="true" />
-                </span>
-                <p className="text-sm font-semibold text-foreground">
-                  {restaurantName}
-                </p>
-                <p className="max-w-xs text-xs text-muted-foreground">
-                  Replace this placeholder with licensed restaurant dining room and signature dish photos.
-                </p>
-                <a
-                  href={navbarWhatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-lg border border-success/40 bg-success/10 px-4 text-xs font-medium text-success transition-colors hover:bg-success/20"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  Chat on WhatsApp
-                </a>
-              </div>
-            </div>
-          }
+          secondaryCta={{
+            label: "Quick WhatsApp Chat",
+            href: "#whatsapp-chat",
+          }}
+          highlights={[
+            "Instant WhatsApp chat",
+            "Dine-in & takeaway",
+            "Fresh daily specials",
+          ]}
+          media={<DiningIllustration evening />}
         />
       </div>
 
-      <section id="menu" className="mx-auto max-w-5xl space-y-8 px-6 py-16 sm:py-20">
+      <section
+        id="menu"
+        className="mx-auto max-w-5xl space-y-8 px-6 py-16 sm:py-20"
+      >
         <div className="space-y-2 text-center">
-          <Badge variant="primary">Sample Menu</Badge>
+          <Badge variant="primary">Seasonal menu</Badge>
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Today&apos;s kitchen favorites
           </h2>
           <p className="text-sm text-muted-foreground">
-            Switch tabs to explore dishes, then message our WhatsApp desk to reserve or pre-order.
+            Switch tabs to explore dishes, then message our WhatsApp desk to
+            reserve or pre-order.
           </p>
         </div>
 
@@ -233,12 +233,15 @@ export function RestaurantWhatsappTemplate({
             <p className="text-sm leading-6 text-muted-foreground">
               Fill in your name, time, or dish choice below and click{" "}
               <strong className="text-foreground">Open WhatsApp Chat</strong>.
-              WhatsApp will open directly to our restaurant contact with your message pre-filled.
+              WhatsApp will open directly to our restaurant contact with your
+              message pre-filled.
             </p>
             <ul className="space-y-2.5 pt-1 text-xs text-muted-foreground">
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-success" aria-hidden="true" />
-                <span>Sample WhatsApp contact: +{whatsappNumber.replace(/\D/g, "")}</span>
+                <span>
+                  Sample WhatsApp contact: +{whatsappNumber.replace(/\D/g, "")}
+                </span>
               </li>
               <li className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -281,7 +284,8 @@ export function RestaurantWhatsappTemplate({
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <p className="text-xs text-muted-foreground">
-                Opens <code className="font-mono">wa.me</code> with your message ready to send.
+                Opens <code className="font-mono">wa.me</code> with your message
+                ready to send.
               </p>
               <Button
                 type="button"
@@ -292,7 +296,11 @@ export function RestaurantWhatsappTemplate({
                   // TODO (Step 2 - Optional Order Logging): Before opening WhatsApp, you can also
                   // POST { guestName, requestType, partyOrOrder } to `/api/contact` or your Spring Boot
                   // backend to log incoming inquiries in your database.
-                  window.open(customWhatsappHref, "_blank", "noopener,noreferrer");
+                  window.open(
+                    customWhatsappHref,
+                    "_blank",
+                    "noopener,noreferrer",
+                  );
                 }}
               >
                 Open WhatsApp Chat
@@ -307,19 +315,22 @@ export function RestaurantWhatsappTemplate({
           title="Loved by neighborhood diners"
           items={[
             {
-              quote: "Messaged them on WhatsApp 20 minutes before arriving and our table was ready right on time.",
+              quote:
+                "Messaged them on WhatsApp 20 minutes before arriving and our table was ready right on time.",
               author: "Neha G.",
               role: "Weekend Guest",
               rating: 5,
             },
             {
-              quote: "Wood-fired pizzas and spiced skewers are consistently fresh. Ordering pickup takes seconds.",
+              quote:
+                "Wood-fired pizzas and spiced skewers are consistently fresh. Ordering pickup takes seconds.",
               author: "Daniel L.",
               role: "Local Regular",
               rating: 5,
             },
             {
-              quote: "Warm staff, thoughtful vegetarian choices, and super fast replies.",
+              quote:
+                "Warm staff, thoughtful vegetarian choices, and super fast replies.",
               author: "Meera S.",
               role: "Family Diner",
               rating: 5,
@@ -332,7 +343,7 @@ export function RestaurantWhatsappTemplate({
         {/* TODO (Step 3 - Reservation Form Backend): Pass an `onSubmit` prop to <ContactSection /> that POSTs the inquiry to `/api/contact` or your Spring Boot API to store reservations in your database. */}
         <ContactSection
           title="Or send a reservation inquiry"
-          description="Prefer email instead of WhatsApp? Submit your request below (demo mode until backend handler is connected)."
+          description="Share your preferred date and party size."
           email="hello@example-kitchen.test"
           phone="+1 (555) 419-2210"
           address="28 Spice Market Street, City Center"
@@ -346,7 +357,7 @@ export function RestaurantWhatsappTemplate({
 
       <MultiColumnFooter
         brand={restaurantName}
-        description="Demo restaurant template with built-in WhatsApp navbar & direct chat composer."
+        description="Wood-fired favorites for the table or to take home."
         columns={[
           {
             title: "Restaurant",
@@ -364,7 +375,7 @@ export function RestaurantWhatsappTemplate({
             ],
           },
         ]}
-        copyright={`© 2026 ${restaurantName}. Demo template content.`}
+        copyright={`© 2026 ${restaurantName}.`}
       />
     </div>
   );

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "@/components/showcase/nav-icon";
-import { LIBRARY_NAVIGATION, getCategoryCount } from "@/registry";
+import { LIBRARY_NAVIGATION, getCategoryCount, getTotalItemCount } from "@/registry";
 
 interface SidebarProps {
   onNavigate?: () => void;
@@ -103,7 +103,7 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
         <div className="rounded-lg border border-border bg-surface p-3">
           <p className="text-xs font-medium text-foreground">WebCraft UI v0.4.0</p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            63 reusable items including 11 templates (Sign In, Sign Up, Dashboard &amp; more).
+            {getTotalItemCount()} reusable items including {getCategoryCount("templates")} templates.
           </p>
         </div>
       </div>

@@ -49,6 +49,7 @@ export function ElementPanel({
           ["weight", "Weight", 100, 900, 100, 400],
           ["padding", "Padding", 0, 100, 1, 0],
           ["width", "Width %", 5, 100, 1, 100],
+          ["height", "Height px", 12, 4000, 1, 48],
         ] as const
       ).map(([key, title, min, max, step, base]) => (
         <label key={key}>

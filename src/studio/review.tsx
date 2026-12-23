@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { frame } from "./preview";
+import { applyReview } from "./store";
 import { saveFile } from "./panels";
 import type { Project } from "./model";
 import { assertClean } from "./identity";
@@ -53,24 +54,19 @@ export function Review({
           saveFile("preview.html", new Blob([doc], { type: "text/html" }));
         } else {
           const result = await request({ action, html, days }, admin);
-          patch({ review: result });
+          applyReview(p, { review: result });
         }
       } else if (review) {
         const result = await request(
           { action, key: review.key, password: review.password },
           admin,
         );
-        if (action === "revoke") patch({ review: undefined });
-        else
-          patch({
-            feedback: [
-              ...(p.feedback || []),
-              ...result.notes.filter(
-                (v: { uid: string }) =>
-                  !p.feedback?.some((n) => n.uid === v.uid),
-              ),
-            ],
-          });
+        applyReview(
+          p,
+          action === "revoke"
+            ? { review: undefined }
+            : { feedback: result.notes },
+        );
       }
       report("Done");
     } catch (e) {

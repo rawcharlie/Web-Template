@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/card";
 import { Coffee, Compass, MapPin, Mountain, Wifi } from "lucide-react";
 import { MultiColumnFooter } from "@/components/navigation/multi-column-footer";
 import { TransparentHeroNavbar } from "@/components/navigation/transparent-hero-navbar";
@@ -14,19 +15,22 @@ const ROOMS = [
     name: "Ridge View Suite",
     price: "$145 / night",
     guests: "2 Guests · King Bed",
-    summary: "Panoramic balcony facing the valley with private bath and morning coffee bar.",
+    summary:
+      "Panoramic balcony facing the valley with private bath and morning coffee bar.",
   },
   {
     name: "Cedar Garden Cottage",
     price: "$185 / night",
     guests: "4 Guests · 2 Queen Beds",
-    summary: "Standalone timber cottage surrounded by pine trees and quiet seating patio.",
+    summary:
+      "Standalone timber cottage surrounded by pine trees and quiet seating patio.",
   },
   {
     name: "Courtyard Loft",
     price: "$120 / night",
     guests: "2 Guests · Queen Bed",
-    summary: "Bright upstairs loft with skylights, workspace desk, and fast Wi-Fi.",
+    summary:
+      "Bright upstairs loft with skylights, workspace desk, and fast Wi-Fi.",
   },
 ];
 
@@ -43,19 +47,101 @@ const ATTRACTIONS = [
   { place: "Cascade River Trail", distance: "18 min drive" },
 ];
 
+function Ridge({ room }: { room?: number }) {
+  return (
+    <svg
+      className={
+        room === undefined ? "absolute inset-0 -z-10 size-full" : "block w-full"
+      }
+      viewBox="0 0 740 450"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      <rect
+        width="740"
+        height="450"
+        fill={room === 2 ? "#f1c184" : "#91b7bb"}
+      />
+      <circle cx="580" cy="103" r="65" fill="#ffedbe" />
+      <path
+        d="M0 160L98 91 138 125 228 51 365 171 475 114 523 156 600 90 740 160V450H0"
+        fill="#749799"
+      />
+      <path d="M228 51L138 125 218 79 251 100 241 81 321 134Z" fill="#e5eee7" />
+      <path
+        d="M0 233L147 139 291 253 410 163 521 222 740 130V450H0"
+        fill="#456d69"
+      />
+      <path d="M0 200Q246 330 410 266T740 183V450H0" fill="#244943" />
+      {Array.from({ length: 52 }, (_, i) => (
+        <path
+          key={i}
+          transform={`translate(${i * 15} ${230 + Math.sin(i * 0.1) * 47 + ((i * 43) % 54)}) scale(${((i % 7) + 4) / 10})`}
+          d="M0 -110L-32 -25H-18L-48 30H-25L-60 104H-6V350H6V104H60L25 30H48L18 -25H32Z"
+          fill="#112f2e"
+        />
+      ))}
+      {room !== undefined && (
+        <>
+          <path
+            fill={["#bf9969", "#906347", "#ae7955"][room]}
+            fillRule="evenodd"
+            d="M0 0H740V450H0ZM191 36V283H693V36Z"
+          />
+          <path
+            d="M351 36V283M529 36V283M191 196H693"
+            stroke="#423523"
+            strokeWidth="12"
+          />
+          <path d="M0 0H207L167 125 211 360H0Z" fill="#fff0d4" />
+          <rect y="313" width="740" height="137" fill="#573e31" />
+          <rect
+            x="49"
+            y="253"
+            width="456"
+            height="128"
+            rx="15"
+            fill="#734b32"
+          />
+          <path d="M80 316H500L653 413V450H0V413Z" fill="#efe9dc" />
+          {[92, 269].map((x) => (
+            <rect
+              key={x}
+              x={x}
+              y="273"
+              width="164"
+              height="66"
+              rx="17"
+              fill="#fff8ec"
+            />
+          ))}
+          <path
+            d="M51 355H558L640 405H6Z"
+            fill={["#245958", "#ab603c", "#717844"][room]}
+          />
+          <path d="M613 316V222" stroke="#c19451" strokeWidth="9" />
+          <path d="M586 182H644L665 244H565Z" fill="#ffe5a4" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export function HomestayHotelTemplate({
   propertyName = "Cedarline Homestay",
 }: HomestayHotelTemplateProps) {
   return (
-    <div className="min-h-screen w-full bg-background text-foreground">
-      <div className="relative bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white">
+    <div className="min-h-screen w-full bg-background text-foreground [--primary:#23655b] [--primary-hover:#174a42] dark:[--primary:#99dfcc] [&_h2]:font-serif">
+      <div className="relative isolate overflow-hidden bg-[#173d3a] text-white">
+        <Ridge />
+        <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#092827]/95 via-[#092827]/75 to-[#092827]/30" />
         <TransparentHeroNavbar
           brand={propertyName}
           brandHref="#top"
           links={[
             { label: "Rooms", href: "#rooms" },
             { label: "Amenities", href: "#amenities" },
-            { label: "Gallery", href: "#gallery" },
+            { label: "Nearby", href: "#nearby" },
             { label: "Reviews", href: "#reviews" },
           ]}
           ctaLabel="Inquire"
@@ -64,15 +150,15 @@ export function HomestayHotelTemplate({
 
         <section
           id="top"
-          className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-6 py-24 text-center sm:py-32"
+          className="mx-auto flex max-w-6xl flex-col items-start gap-5 px-6 py-16 sm:py-28"
         >
           <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-blue-100">
-            Demo Template · Homestay &amp; Boutique Hotel
+            Cedar Valley &middot; Mountain retreat
           </span>
-          <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-6xl">
-            Quiet mountain stays wrapped in warm hospitality
+          <h1 className="max-w-xl text-balance font-serif text-5xl tracking-tight sm:text-7xl">
+            Wake up above the valley.
           </h1>
-          <p className="max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+          <p className="max-w-lg text-base leading-7 text-white sm:text-lg">
             Unwind in sunlit suites, wake up to fresh local breakfasts, and
             explore scenic trails just minutes from our doorstep.
           </p>
@@ -102,9 +188,9 @@ export function HomestayHotelTemplate({
             A calm retreat designed for slow travel
           </h2>
           <p className="text-sm leading-7 text-muted-foreground sm:text-base">
-            Replace this overview with your client&apos;s story, check-in details,
-            and licensed property photos. All inquiry actions below operate in
-            client-side demo mode.
+            Three rooms share a cedar terrace overlooking the ridge. Breakfast
+            starts at seven, and the path to Pine Ridge begins just beyond the
+            garden gate.
           </p>
         </div>
       </section>
@@ -116,20 +202,19 @@ export function HomestayHotelTemplate({
               Rooms &amp; suites
             </h2>
             <p className="text-sm text-muted-foreground">
-              Sample room cards with pricing and capacity metadata.
+              Nightly rates include breakfast and trail maps.
             </p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
-            {ROOMS.map((room) => (
-              <article
+            {ROOMS.map((room, index) => (
+              <Card
+                role="article"
                 key={room.name}
                 className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-sm"
               >
-                <div className="flex aspect-4/3 items-center justify-center bg-gradient-to-br from-primary-muted to-muted text-xs text-muted-foreground">
-                  Room Photo Placeholder
-                </div>
+                <Ridge room={index} />
                 <div className="flex flex-1 flex-col gap-3 p-5">
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="text-base font-semibold text-foreground">
                       {room.name}
                     </h3>
@@ -148,7 +233,7 @@ export function HomestayHotelTemplate({
                     Inquire about room
                   </a>
                 </div>
-              </article>
+              </Card>
             ))}
           </div>
         </div>
@@ -167,31 +252,11 @@ export function HomestayHotelTemplate({
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-muted text-primary">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="text-sm font-medium text-foreground">{label}</span>
+              <span className="text-sm font-medium text-foreground">
+                {label}
+              </span>
             </div>
           ))}
-        </div>
-      </section>
-
-      <section id="gallery" className="bg-surface px-6 py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Gallery
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {["Morning Terrace", "Living Lounge", "Garden Path", "Dining Room", "Sunset Ridge", "Courtyard"].map(
-              (caption) => (
-                <div
-                  key={caption}
-                  className="flex aspect-4/3 items-end rounded-xl border border-border bg-gradient-to-br from-muted via-surface-elevated to-primary-muted/60 p-4"
-                >
-                  <span className="rounded-md bg-background/85 px-2.5 py-1 text-xs font-medium text-foreground backdrop-blur-xs">
-                    {caption}
-                  </span>
-                </div>
-              )
-            )}
-          </div>
         </div>
       </section>
 
@@ -200,19 +265,22 @@ export function HomestayHotelTemplate({
           title="Guest testimonials"
           items={[
             {
-              quote: "Woke up to misty hills and fresh filter coffee every morning. Unforgettable stay.",
+              quote:
+                "Woke up to misty hills and fresh filter coffee every morning. Unforgettable stay.",
               author: "Rohan K.",
               role: "Weekend Guest",
               rating: 5,
             },
             {
-              quote: "Thoughtful hosts, spotless rooms, and close to the best trails.",
+              quote:
+                "Thoughtful hosts, spotless rooms, and close to the best trails.",
               author: "Claire D.",
               role: "Solo Traveler",
               rating: 5,
             },
             {
-              quote: "Our family loved the cedar cottage patio and quiet evenings.",
+              quote:
+                "Our family loved the cedar cottage patio and quiet evenings.",
               author: "Anita & Sam",
               role: "Family Stay",
               rating: 5,
@@ -221,7 +289,7 @@ export function HomestayHotelTemplate({
         />
       </div>
 
-      <section className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
+      <section id="nearby" className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
         <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Nearby attractions
         </h2>
@@ -237,7 +305,9 @@ export function HomestayHotelTemplate({
                   {item.place}
                 </span>
               </div>
-              <span className="text-xs text-muted-foreground">{item.distance}</span>
+              <span className="text-xs text-muted-foreground">
+                {item.distance}
+              </span>
             </div>
           ))}
         </div>
@@ -247,7 +317,7 @@ export function HomestayHotelTemplate({
         {/* TODO (Step 1 - Booking Inquiry Backend): Pass an `onSubmit` prop to <ContactSection /> that POSTs the guest inquiry to `/api/contact` or your Spring Boot API to store the request in your database and notify the host. */}
         <ContactSection
           title="Booking inquiry"
-          description="Demo inquiry form — client-side validation only. No real reservations are created."
+          description="Include your preferred dates, room and number of guests."
           email="stay@example-homestay.test"
           phone="+1 (555) 391-4402"
           address="18 Cedarline Road, Hill Valley"
@@ -258,14 +328,14 @@ export function HomestayHotelTemplate({
 
       <MultiColumnFooter
         brand={propertyName}
-        description="Demo hospitality website template built with WebCraft UI."
+        description="A three-room retreat on the edge of Cedar Valley."
         columns={[
           {
             title: "Stay",
             links: [
               { label: "Rooms", href: "#rooms" },
               { label: "Amenities", href: "#amenities" },
-              { label: "Gallery", href: "#gallery" },
+              { label: "Nearby", href: "#nearby" },
             ],
           },
           {
@@ -276,7 +346,7 @@ export function HomestayHotelTemplate({
             ],
           },
         ]}
-        copyright={`© 2026 ${propertyName}. Demo template content.`}
+        copyright={`© 2026 ${propertyName}.`}
       />
     </div>
   );

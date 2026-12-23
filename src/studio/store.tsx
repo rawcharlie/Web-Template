@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
 import { track, uniqueAnchors } from "./identity";
-import { get, set } from "idb-keyval";
+import { get, update as atomicUpdate } from "idb-keyval";
+import { commitWorkspace, Conflict, mergeReview } from "./persistence";
 import Link from "next/link";
 import { schema, initial, type Workspace, type Project } from "./model";
 const key = "webcraft.studio.v1";
@@ -20,22 +21,65 @@ function subscribe(fn: () => void) {
   };
 }
 const empty = () => undefined;
-export function update(w: Workspace) {
-  state = w;
+let committed: string | null | undefined = null;
+let saving = false;
+const conflict =
+  "Another tab saved changes. Back up this draft before reloading.";
+const failed = "Save failed. Retry or back up this draft.";
+function dirty() {
+  return state && state.revision !== committed;
+}
+async function flush() {
+  if (saving || !state || status === conflict) return;
+  saving = true;
   status = "Saving…";
   notify();
-  set(key, w).then(
-    () => {
-      if (w === state) {
-        channel?.postMessage("update");
-        status = "Saved on device";
-        notify();
-      }
-    },
-    () => {
-      status = "Save failed — download a backup";
-      notify();
-    },
+  try {
+    while (dirty()) {
+      const next: Workspace = state;
+      await atomicUpdate<Workspace>(key, (old) =>
+        commitWorkspace(old, committed, next),
+      );
+      committed = next.revision;
+    }
+    status = "Saved on device";
+    channel?.postMessage("update");
+  } catch (e) {
+    status = e instanceof Conflict ? conflict : failed;
+  } finally {
+    saving = false;
+    notify();
+  }
+}
+export function update(w: Workspace) {
+  if (state && w.revision !== state.revision) {
+    window.alert("The workspace changed. Please repeat your last action.");
+    return;
+  }
+  state = { ...w, revision: crypto.randomUUID() };
+  if (saving || status === conflict) notify();
+  else void flush();
+}
+export function applyReview(
+  original: Project,
+  patch: Pick<Project, "review" | "feedback">,
+) {
+  if (state) update(mergeReview(state, original, patch));
+}
+export function SaveWarning({ message }: { message?: string }) {
+  if (message !== conflict && message !== failed) return null;
+  return (
+    <div role="alert" className="wc-row">
+      {message} Open Projects → Back up workspace.
+      {message === failed && (
+        <button onClick={() => void flush()}>Retry save</button>
+      )}
+      {message === conflict && (
+        <button onClick={() => window.location.reload()}>
+          Reload saved version
+        </button>
+      )}
+    </div>
   );
 }
 export function current(w: Workspace) {
@@ -48,7 +92,7 @@ function log(p: Project) {
 }
 export function restoreWorkspace(w: Workspace) {
   logs.clear();
-  update(w);
+  update({ ...w, revision: state?.revision });
 }
 export function travel(w: Workspace, direction: "undo" | "redo") {
   const p = current(w),
@@ -97,14 +141,26 @@ export function useWorkspace() {
   useEffect(() => {
     if (loading) return;
     loading = true;
+    window.addEventListener("beforeunload", (event) => {
+      if (dirty()) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    });
     if (typeof BroadcastChannel !== "undefined") {
       channel = new BroadcastChannel(key);
       channel.onmessage = async () => {
         const before = state;
-        const parsed = schema.safeParse(await get(key));
-        if (before === state && parsed.success) {
+        if (!before || dirty()) return;
+        const parsed = schema.safeParse(await get(key).catch(() => undefined));
+        if (
+          before === state &&
+          parsed.success &&
+          parsed.data.revision !== committed
+        ) {
           logs.clear();
           state = parsed.data;
+          committed = state.revision;
           notify();
         }
       };
@@ -114,6 +170,7 @@ export function useWorkspace() {
         if (data === undefined) update(initial());
         else {
           state = schema.parse(data);
+          committed = state.revision;
           status = "Saved on device";
           notify();
         }

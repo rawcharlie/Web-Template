@@ -65,3 +65,7 @@ export {
   type DataTableColumn,
   type DataTableProps,
 } from "./data-table";
+export { ProjectDeck, type ProjectDeckProps } from "./project-deck";
+export { ComparisonSlider, type ComparisonSliderProps } from "./comparison-slider";
+export { PricingSwitch, type PricingSwitchProps } from "./pricing-switch";
+export { FavoriteBurst, type FavoriteBurstProps } from "./favorite-burst";

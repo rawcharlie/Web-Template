@@ -1,103 +1,74 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, SearchX } from "lucide-react";
-import { ComponentPreviewCard } from "@/components/showcase/component-preview-card";
-import { EmptyState } from "@/components/showcase/empty-state";
+import { ArrowRight } from "lucide-react";
 import { SearchBar } from "@/components/showcase/search-bar";
-import { getItemHref, searchLibraryItems } from "@/registry";
+import {
+  LIBRARY_CATEGORIES,
+  getItemHref,
+  getRecentItems,
+  searchLibraryItems,
+} from "@/registry";
 
-interface OverviewSearchProps {
-  totalCount: number;
-}
+const recent = getRecentItems(4);
 
 function SearchPanel({
   initialQuery,
-  totalCount,
+  children,
 }: {
   initialQuery: string;
-  totalCount: number;
+  children: ReactNode;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const trimmed = query.trim();
-  const results = trimmed ? searchLibraryItems(trimmed) : [];
+  const items = trimmed ? searchLibraryItems(trimmed) : recent;
 
   return (
-    <section aria-labelledby="library-search-heading" className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2
-            id="library-search-heading"
-            className="text-sm font-semibold text-foreground"
-          >
-            Search the library
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Filter by component name, category, description, or tag. Currently{" "}
-            {totalCount} registered {totalCount === 1 ? "item" : "items"}.
-          </p>
-        </div>
-        <div className="w-full sm:max-w-md">
-          <SearchBar value={query} onChange={setQuery} />
-        </div>
-      </div>
-
-      {trimmed && results.length === 0 && (
-        <EmptyState
-          icon={SearchX}
-          badge="0 matches"
-          title={`No results for "${trimmed}"`}
-          description={
-            totalCount === 0
-              ? "The registry is empty during Phase 2 while the dashboard shell is set up. Reusable UI components will be indexed starting in Phase 3."
-              : "Try another keyword, category name, or tag."
-          }
-          actionLabel="Clear search"
-          onAction={() => setQuery("")}
-        />
-      )}
-
-      {trimmed && results.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2">
-          {results.map((item) => (
-            <ComponentPreviewCard
-              key={item.id}
-              name={item.name}
-              description={item.description}
-              category={item.category}
-              tags={item.tags}
-              footer={
+    <>
+      <SearchBar value={query} onChange={setQuery} placeholder="Search the library" />
+      {!trimmed && children}
+      <section className="space-y-3">
+        <h2 aria-live="polite" className="text-lg font-semibold tracking-tight">
+          {trimmed
+            ? `${items.length} ${items.length === 1 ? "result" : "results"}`
+            : "Recently added"}
+        </h2>
+        {items.length ? (
+          <ul className="divide-y divide-border rounded-xl border border-border bg-surface-elevated">
+            {items.map((item) => (
+              <li key={item.id}>
                 <Link
                   href={getItemHref(item)}
-                  className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                  className="group flex items-center gap-4 rounded-lg px-4 py-3 text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {item.category === "templates" ? "Open preview" : "Preview & code"}
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                    <span className="font-medium group-hover:text-primary">{item.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {LIBRARY_CATEGORIES.find((category) => category.id === item.category)?.name}
+                    </span>
+                  </span>
+                  <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-hover:text-primary" />
                 </Link>
-              }
-            >
-              <code className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs text-foreground">
-                {item.sourcePath}
-              </code>
-            </ComponentPreviewCard>
-          ))}
-        </div>
-      )}
-    </section>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {trimmed ? "Try another name or clear the search to browse categories." : "No recent additions."}
+          </p>
+        )}
+      </section>
+    </>
   );
 }
 
-export function OverviewSearch({ totalCount }: OverviewSearchProps) {
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") ?? "";
-
+export function OverviewSearch({ children }: { children: ReactNode }) {
+  const initialQuery = useSearchParams().get("q") ?? "";
   return (
-    <SearchPanel
-      key={initialQuery}
-      initialQuery={initialQuery}
-      totalCount={totalCount}
-    />
+    <SearchPanel key={initialQuery} initialQuery={initialQuery}>
+      {children}
+    </SearchPanel>
   );
 }

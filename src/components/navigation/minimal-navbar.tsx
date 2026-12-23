@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,8 @@ export interface MinimalNavbarLink {
 export interface MinimalNavbarProps {
   brand: string;
   brandHref?: string;
+  brandIcon?: ReactNode;
+  brandClassName?: string;
   links: MinimalNavbarLink[];
   ctaLabel?: string;
   ctaHref?: string;
@@ -22,6 +24,8 @@ export interface MinimalNavbarProps {
 export function MinimalNavbar({
   brand,
   brandHref = "/",
+  brandIcon,
+  brandClassName,
   links,
   ctaLabel,
   ctaHref = "#",
@@ -43,7 +47,7 @@ export function MinimalNavbar({
     <header
       className={cn(
         "@container w-full border-b border-border bg-surface-elevated",
-        className
+        className,
       )}
     >
       <nav
@@ -52,9 +56,13 @@ export function MinimalNavbar({
       >
         <Link
           href={brandHref}
-          className="min-w-0 truncate rounded-sm text-base font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className={cn(
+            "flex min-w-0 items-center gap-2 rounded-sm text-base font-semibold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            brandClassName,
+          )}
         >
-          {brand}
+          {brandIcon}
+          <span className="truncate">{brand}</span>
         </Link>
 
         <ul className="hidden items-center gap-6 @2xl:flex">
@@ -67,7 +75,7 @@ export function MinimalNavbar({
                   "whitespace-nowrap rounded-sm text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   link.active
                     ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {link.label}
@@ -93,10 +101,28 @@ export function MinimalNavbar({
             onClick={() => setOpen((prev) => !prev)}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @2xl:hidden"
           >
-            <span aria-hidden="true" className="relative flex h-4 w-5 flex-col items-center justify-center">
-              <span className={cn("block h-0.5 w-5 rounded-full bg-current transition-transform duration-200 motion-reduce:transition-none", open ? "translate-y-[1px] rotate-45" : "-translate-y-1.5")} />
-              <span className={cn("block h-0.5 w-5 rounded-full bg-current transition-opacity duration-150 motion-reduce:transition-none", open ? "opacity-0" : "opacity-100")} />
-              <span className={cn("block h-0.5 w-5 rounded-full bg-current transition-transform duration-200 motion-reduce:transition-none", open ? "-translate-y-[3px] -rotate-45" : "translate-y-1.5")} />
+            <span
+              aria-hidden="true"
+              className="relative flex h-4 w-5 flex-col items-center justify-center"
+            >
+              <span
+                className={cn(
+                  "block h-0.5 w-5 rounded-full bg-current transition-transform duration-200 motion-reduce:transition-none",
+                  open ? "translate-y-[1px] rotate-45" : "-translate-y-1.5",
+                )}
+              />
+              <span
+                className={cn(
+                  "block h-0.5 w-5 rounded-full bg-current transition-opacity duration-150 motion-reduce:transition-none",
+                  open ? "opacity-0" : "opacity-100",
+                )}
+              />
+              <span
+                className={cn(
+                  "block h-0.5 w-5 rounded-full bg-current transition-transform duration-200 motion-reduce:transition-none",
+                  open ? "-translate-y-[3px] -rotate-45" : "translate-y-1.5",
+                )}
+              />
             </span>
           </button>
         </div>
@@ -118,7 +144,7 @@ export function MinimalNavbar({
                     "block rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     link.active
                       ? "bg-primary-muted text-primary"
-                      : "text-foreground hover:bg-muted"
+                      : "text-foreground hover:bg-muted",
                   )}
                 >
                   {link.label}

@@ -2,11 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Lock, Mail, Sparkles, User } from "lucide-react";
+import { Lock, Mail, Sparkles, User } from "lucide-react";
 import { Alert } from "@/components/feedback/alert";
 import { Checkbox } from "@/components/forms/checkbox";
 import { Input } from "@/components/forms/input";
-import { Badge } from "@/components/ui/badge";
+import { PasswordField } from "@/components/forms/password-field";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 
@@ -41,7 +41,7 @@ function getPasswordStrength(password: string): {
 
 export function SignUpTemplate({
   brandName = "Workspace",
-  signInHref = "/templates/preview/sign-in",
+  signInHref,
   onSubmit,
 }: SignUpTemplateProps) {
   const [fullName, setFullName] = useState("");
@@ -51,7 +51,9 @@ export function SignUpTemplate({
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<"idle" | "validated" | "submitted">("idle");
+  const [status, setStatus] = useState<"idle" | "validated" | "submitted">(
+    "idle",
+  );
   const [submitting, setSubmitting] = useState(false);
 
   const strength = getPasswordStrength(password);
@@ -129,7 +131,8 @@ export function SignUpTemplate({
 
             {status === "submitted" && (
               <Alert variant="success" title="Registration sent to handler">
-                Account details were passed to your configured <code className="font-mono">onSubmit</code> handler.
+                Account details were passed to your configured{" "}
+                <code className="font-mono">onSubmit</code> handler.
               </Alert>
             )}
             {status === "validated" && (
@@ -152,7 +155,8 @@ export function SignUpTemplate({
                 value={fullName}
                 onChange={(event) => {
                   setFullName(event.target.value);
-                  if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: "" }));
+                  if (errors.fullName)
+                    setErrors((prev) => ({ ...prev, fullName: "" }));
                 }}
                 error={errors.fullName}
                 required
@@ -167,52 +171,32 @@ export function SignUpTemplate({
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value);
-                  if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
+                  if (errors.email)
+                    setErrors((prev) => ({ ...prev, email: "" }));
                 }}
                 error={errors.email}
                 required
               />
 
               <div className="space-y-2">
-                <label
-                  htmlFor="signup-password"
-                  className="block text-sm font-medium text-foreground"
-                >
-                  Password <span className="text-destructive">*</span>
-                </label>
-                <div className="relative flex items-center">
-                  <Lock
-                    className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="signup-password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="At least 8 characters"
-                    value={password}
-                    onChange={(event) => {
-                      setPassword(event.target.value);
-                      if (errors.password) {
-                        setErrors((prev) => ({ ...prev, password: "" }));
-                      }
-                    }}
-                    aria-invalid={errors.password ? true : undefined}
-                    className="flex h-10 w-full rounded-lg border border-border bg-surface-elevated pl-9 pr-10 text-sm text-foreground placeholder:text-muted-foreground shadow-sm transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
+                {" "}
+                <PasswordField
+                  wrapperClassName="max-w-none"
+                  required
+                  error={errors.password}
+                  onVisibilityChange={setShowPassword}
+                  id="signup-password"
+
+                  autoComplete="new-password"
+                  placeholder="At least 8 characters"
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    if (errors.password) {
+                      setErrors((prev) => ({ ...prev, password: "" }));
+                    }
+                  }}
+                />{" "}
                 {password && (
                   <Progress
                     value={strength.score}
@@ -221,11 +205,6 @@ export function SignUpTemplate({
                     size="sm"
                     showValue
                   />
-                )}
-                {errors.password && (
-                  <p role="alert" className="text-xs text-destructive">
-                    {errors.password}
-                  </p>
                 )}
               </div>
 
@@ -251,53 +230,76 @@ export function SignUpTemplate({
                 checked={acceptedTerms}
                 onChange={(event) => {
                   setAcceptedTerms(event.target.checked);
-                  if (errors.terms) setErrors((prev) => ({ ...prev, terms: "" }));
+                  if (errors.terms)
+                    setErrors((prev) => ({ ...prev, terms: "" }));
                 }}
                 error={errors.terms}
               />
 
+              {!onSubmit && (
+                <p className="text-xs text-muted-foreground">
+                  Preview only. Use sample credentials.
+                </p>
+              )}
               <Button type="submit" className="w-full" loading={submitting}>
                 Create account
               </Button>
 
-              <p className="text-center text-xs text-muted-foreground">
-                Already have an account?{" "}
-                <Link
-                  href={signInHref}
-                  className="font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-                >
-                  Sign in
-                </Link>
-              </p>
+              {signInHref && (
+                <p className="text-center text-xs text-muted-foreground">
+                  Already have an account?{" "}
+                  <Link
+                    href={signInHref}
+                    className="font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                  >
+                    Sign in
+                  </Link>
+                </p>
+              )}
             </form>
           </div>
         </div>
 
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-10 text-white @4xl:flex lg:p-14">
+        <div className="relative isolate hidden flex-col justify-between overflow-hidden bg-[#151d41] p-10 text-white @4xl:flex lg:p-14">
+          <svg
+            className="absolute -right-20 -top-32 -z-10 w-[115%] opacity-70"
+            viewBox="0 0 600 540"
+            aria-hidden="true"
+          >
+            {Array.from({ length: 26 }, (_, i) => (
+              <ellipse
+                key={i}
+                cx="347"
+                cy="173"
+                rx={138 + i * 4}
+                ry="117"
+                transform={`rotate(${i * 6} 347 173)`}
+                stroke="#888efa"
+                strokeWidth="1.4"
+                fill="none"
+              />
+            ))}
+          </svg>
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 backdrop-blur-xs">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="text-lg font-semibold tracking-tight">{brandName}</span>
+            <span className="text-lg font-semibold tracking-tight">
+              {brandName}
+            </span>
           </div>
 
-          <div className="max-w-md space-y-4">
-            <Badge className="border-white/20 bg-white/10 text-blue-100">
-              Demo Auth Template · Sign Up
-            </Badge>
+          <div className="mt-auto max-w-md space-y-4 py-14">
             <h2 className="text-3xl font-semibold tracking-tight">
-              Launch faster with a clean client onboarding flow
+              Give your team a shared home.
             </h2>
-            <ul className="space-y-2.5 text-sm text-slate-300">
-              <li>• Live password strength indicator</li>
-              <li>• Clear validation &amp; confirm-password checks</li>
-              <li>• Ready to connect to Spring Boot, NextAuth, or Firebase</li>
-            </ul>
+            <p className="text-sm leading-6 text-slate-300">
+              Bring projects, deadlines and account activity together in one
+              workspace.
+            </p>
           </div>
 
-          <p className="text-xs text-slate-400">
-            © 2026 {brandName}. Demo UI template.
-          </p>
+          <p className="text-xs text-slate-400">© 2026 {brandName}.</p>
         </div>
       </div>
     </div>

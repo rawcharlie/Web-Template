@@ -25,8 +25,6 @@ const FILTER_OPTIONS: FilterOption[] = [
   { value: "forms", label: "Forms" },
   { value: "feedback", label: "Feedback" },
   { value: "navigation", label: "Navigation" },
-  { value: "sections", label: "Sections" },
-  { value: "templates", label: "Templates" },
 ];
 
 interface RegistryExplorerProps {
@@ -42,18 +40,14 @@ function RegistryExplorerInner({
   initialCategory = "all",
   showCategoryFilters = true,
   initialQuery = "",
-}: RegistryExplorerProps & { initialQuery?: string }) {
+  urlCategory,
+}: RegistryExplorerProps & { initialQuery?: string; urlCategory?: CategoryFilter }) {
   const [query, setQuery] = useState(initialQuery);
   const [activeCategory, setActiveCategory] =
-    useState<CategoryFilter>(initialCategory);
+    useState<CategoryFilter>(urlCategory ?? initialCategory);
 
   const normalized = query.trim().toLowerCase();
   const filtered = filterAndRankItems(items, query, activeCategory);
-
-  const getCount = (value: CategoryFilter) =>
-    value === "all"
-      ? items.length
-      : items.filter((item) => item.category === value).length;
 
   const resetFilters = () => {
     setQuery("");
@@ -63,27 +57,12 @@ function RegistryExplorerInner({
   return (
     <ToastProvider>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface-elevated p-4 shadow-sm">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="w-full sm:max-w-md">
-              <SearchBar
-                value={query}
-                onChange={setQuery}
-                placeholder="Search by name, category, description, or tag..."
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Showing{" "}
-              <span className="font-mono font-medium text-foreground">
-                {filtered.length}
-              </span>{" "}
-              of{" "}
-              <span className="font-mono font-medium text-foreground">
-                {items.length}
-              </span>{" "}
-              registered {items.length === 1 ? "item" : "items"}
-            </p>
-          </div>
+        <div className="space-y-3">
+          <SearchBar
+            value={query}
+            onChange={setQuery}
+            placeholder={showCategoryFilters ? "Search components" : `Search ${initialCategory}`}
+          />
 
           {showCategoryFilters && (
             <div
@@ -92,7 +71,6 @@ function RegistryExplorerInner({
               className="flex flex-wrap items-center gap-2"
             >
               {FILTER_OPTIONS.map((option) => {
-                const count = getCount(option.value);
                 const isActive = activeCategory === option.value;
                 return (
                   <button
@@ -101,16 +79,13 @@ function RegistryExplorerInner({
                     aria-pressed={isActive}
                     onClick={() => setActiveCategory(option.value)}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "inline-flex items-center rounded-full border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isActive
                         ? "border-primary bg-primary-muted text-primary"
                         : "border-border bg-surface text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >
-                    <span>{option.label}</span>
-                    <span className="rounded-full bg-background/70 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
-                      {count}
-                    </span>
+                    {option.label}
                   </button>
                 );
               })}
@@ -121,7 +96,6 @@ function RegistryExplorerInner({
         {filtered.length === 0 ? (
           <EmptyState
             icon={SearchX}
-            badge="0 matches"
             title="No matching components found"
             description={
               normalized
@@ -132,10 +106,15 @@ function RegistryExplorerInner({
             onAction={resetFilters}
           />
         ) : (
-          <div className="grid gap-6">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,34rem),1fr))] items-start gap-6">
             {filtered.map((item) => (
               <RegistryPreviewCard
                 key={item.id}
+                className={
+                  item.category === "navigation" || item.category === "sections"
+                    ? "col-span-full"
+                    : undefined
+                }
                 item={item}
                 sourceCode={
                   sourceMap[item.id] ?? `// Source unavailable for ${item.sourcePath}`
@@ -153,8 +132,16 @@ function RegistryExplorerInner({
 function RegistryExplorerWithSearchParams(props: RegistryExplorerProps) {
   const searchParams = useSearchParams();
   const urlQuery = searchParams.get("q") ?? "";
+  const urlCategory = props.showCategoryFilters !== false
+    ? FILTER_OPTIONS.find(({ value }) => value === searchParams.get("category"))?.value
+    : undefined;
   return (
-    <RegistryExplorerInner key={urlQuery} {...props} initialQuery={urlQuery} />
+    <RegistryExplorerInner
+      key={JSON.stringify([urlQuery, urlCategory])}
+      {...props}
+      initialQuery={urlQuery}
+      urlCategory={urlCategory}
+    />
   );
 }
 

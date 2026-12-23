@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Minus, Plus, Search, ShoppingBag, Trash2 } from "lucide-react";
 import { Alert } from "@/components/feedback/alert";
 import { MinimalFooter } from "@/components/navigation/minimal-footer";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/forms/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -48,7 +50,8 @@ const PRODUCTS: DemoProduct[] = [
     name: "Compact USB-C Dock",
     category: "Accessories",
     price: 64,
-    description: "Seven-port travel dock supporting 4K display and fast charging.",
+    description:
+      "Seven-port travel dock supporting 4K display and fast charging.",
   },
   {
     id: "field-speaker",
@@ -68,6 +71,129 @@ const PRODUCTS: DemoProduct[] = [
 
 const CATEGORIES = ["All", "Workspace", "Audio", "Accessories"] as const;
 
+function ProductArt({ id }: { id: string }) {
+  const art: Record<string, React.ReactNode> = {
+    "desk-lamp": (
+      <g>
+        <path d="M184 225V92" stroke="#33302c" strokeWidth="12" />
+        <ellipse cx="184" cy="223" rx="71" ry="13" fill="#34322d" />
+        <ellipse cx="184" cy="135" rx="98" ry="22" fill="#ffdf8f" />
+        <path d="M86 135a98 91 0 0 1 196 0Z" fill="#c05b34" />
+        <path
+          d="M109 108q10-30 38-41"
+          fill="none"
+          stroke="#e5976c"
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+      </g>
+    ),
+    "studio-headphones": (
+      <g transform="rotate(-15 180 140)">
+        <path
+          d="M85 168V121a95 90 0 0 1 190 0V168"
+          fill="none"
+          stroke="#292928"
+          strokeWidth="23"
+        />
+        {[85, 275].map((x) => (
+          <g key={x}>
+            <rect
+              x={x - 38}
+              y="116"
+              width="76"
+              height="114"
+              rx="33"
+              fill="#343432"
+            />
+            <ellipse cx={x} cy="171" rx="30" ry="42" fill="#88857e" />
+            <ellipse cx={x} cy="171" rx="22" ry="35" fill="#55544f" />
+          </g>
+        ))}
+      </g>
+    ),
+    "wool-desk-mat": (
+      <g transform="rotate(-12 180 140)">
+        <rect x="49" y="62" rx="16" width="262" height="153" fill="#495750" />
+        <rect
+          x="56"
+          y="69"
+          rx="12"
+          width="248"
+          height="139"
+          fill="none"
+          stroke="#cdd6bc"
+          strokeDasharray="3 3"
+        />
+        <rect x="238" y="198" width="43" height="17" fill="#c78c61" />
+      </g>
+    ),
+    "usb-hub": (
+      <g transform="rotate(-22 180 140)">
+        <path
+          d="M80 160Q15 35 130 58H233"
+          fill="none"
+          stroke="#333"
+          strokeWidth="9"
+        />
+        <rect x="216" y="49" width="45" height="18" rx="5" fill="#444" />
+        <rect x="64" y="110" width="240" height="81" rx="17" fill="#50545b" />
+        <rect x="64" y="110" width="240" height="63" rx="16" fill="#91969c" />
+        {[108, 156, 204, 252].map((x) => (
+          <rect key={x} x={x} y="176" width="26" height="8" fill="#232622" />
+        ))}
+      </g>
+    ),
+    "field-speaker": (
+      <g>
+        <rect x="105" y="38" width="150" height="204" rx="23" fill="#644532" />
+        <rect x="119" y="38" width="143" height="204" rx="23" fill="#a77950" />
+        {[89, 175].map((y, i) => (
+          <g key={y}>
+            <circle cx="190" cy={y} r={i ? 53 : 28} fill="#272522" />
+            <circle cx="190" cy={y} r={i ? 44 : 21} fill="#423e39" />
+            <circle cx="190" cy={y} r={i ? 19 : 11} fill="#171714" />
+          </g>
+        ))}
+      </g>
+    ),
+    "cable-tray": (
+      <g transform="rotate(-14 180 140)">
+        <path d="M48 82H308V173H48Z" fill="#4c4845" />
+        <path d="M48 173L77 208H334L308 173" fill="#111" />
+        <rect x="77" y="131" width="257" height="77" rx="9" fill="#333332" />
+        {Array.from({ length: 11 }, (_, i) => (
+          <rect
+            key={i}
+            x={94 + i * 21}
+            y="149"
+            width="7"
+            height="39"
+            rx="3"
+            fill="#151512"
+          />
+        ))}
+      </g>
+    ),
+  };
+  return (
+    <svg
+      viewBox="0 0 360 270"
+      aria-hidden="true"
+      className="size-full max-h-64 bg-[#eeeae2] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+    >
+      <ellipse
+        cx="185"
+        cy="234"
+        rx="104"
+        ry="12"
+        fill="#382d23"
+        opacity=".09"
+      />
+      {art[id]}
+    </svg>
+  );
+}
 export function EcommerceStorefrontTemplate({
   storeName = "Atelier Goods",
 }: {
@@ -75,7 +201,9 @@ export function EcommerceStorefrontTemplate({
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
-  const [selectedProduct, setSelectedProduct] = useState<DemoProduct | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<DemoProduct | null>(
+    null,
+  );
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutDone, setCheckoutDone] = useState(false);
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -120,23 +248,24 @@ export function EcommerceStorefrontTemplate({
       const product = PRODUCTS.find((item) => item.id === id);
       return product ? { product, qty } : null;
     })
-    .filter((entry): entry is { product: DemoProduct; qty: number } => entry !== null);
+    .filter(
+      (entry): entry is { product: DemoProduct; qty: number } => entry !== null,
+    );
 
   const totalItems = cartEntries.reduce((sum, entry) => sum + entry.qty, 0);
   const subtotal = cartEntries.reduce(
     (sum, entry) => sum + entry.product.price * entry.qty,
-    0
+    0,
   );
 
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-surface-elevated/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <span className="text-base font-semibold tracking-tight">{storeName}</span>
+          <span className="text-base font-semibold tracking-tight">
+            {storeName}
+          </span>
           <div className="flex items-center gap-3">
-            <Badge variant="outline" className="hidden sm:inline-flex">
-              Demo Storefront
-            </Badge>
             <Button
               variant="outline"
               size="sm"
@@ -149,16 +278,16 @@ export function EcommerceStorefrontTemplate({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
+      <main
+        id="catalog"
+        className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6"
+      >
         <div className="space-y-3">
-          <Badge variant="primary">Demo Template · E-commerce Storefront</Badge>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Everyday objects for focused workspaces
           </h1>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-            Interactive frontend storefront demonstrating filtering, search,
-            product details, and cart state. Checkout is simulated — no real
-            payments are processed.
+            Lighting, sound and desk essentials for a quieter place to work.
           </p>
         </div>
 
@@ -181,20 +310,15 @@ export function EcommerceStorefrontTemplate({
             ))}
           </div>
 
-          <div className="relative w-full sm:max-w-xs">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search products..."
-              aria-label="Search products"
-              className="h-9 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
-            />
-          </div>
+          <Input
+            wrapperClassName="sm:max-w-xs"
+            type="search"
+            aria-label="Search products"
+            placeholder="Search products"
+            leftIcon={<Search size={16} />}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
         </div>
 
         {filteredProducts.length === 0 ? (
@@ -204,17 +328,21 @@ export function EcommerceStorefrontTemplate({
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredProducts.map((product) => (
-              <article
+              <Card
+                role="article"
                 key={product.id}
                 className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-sm"
               >
-                <div className="relative flex aspect-4/3 items-center justify-center bg-gradient-to-br from-muted via-surface to-primary-muted/50 text-xs text-muted-foreground">
+                <div className="group relative flex overflow-hidden aspect-4/3 items-center justify-center bg-gradient-to-br from-muted via-surface to-primary-muted/50 text-xs text-muted-foreground">
                   {product.badge && (
-                    <Badge variant="primary" className="absolute left-3 top-3">
+                    <Badge
+                      variant="primary"
+                      className="absolute left-3 top-3 z-10"
+                    >
                       {product.badge}
                     </Badge>
                   )}
-                  <span>Product Image Placeholder</span>
+                  <ProductArt id={product.id} />
                 </div>
 
                 <div className="flex flex-1 flex-col gap-3 p-5">
@@ -252,7 +380,7 @@ export function EcommerceStorefrontTemplate({
                     </Button>
                   </div>
                 </div>
-              </article>
+              </Card>
             ))}
           </div>
         )}
@@ -270,7 +398,10 @@ export function EcommerceStorefrontTemplate({
         footer={
           selectedProduct && (
             <>
-              <Button variant="outline" onClick={() => setSelectedProduct(null)}>
+              <Button
+                variant="outline"
+                onClick={() => setSelectedProduct(null)}
+              >
                 Close
               </Button>
               <Button
@@ -286,6 +417,11 @@ export function EcommerceStorefrontTemplate({
           )
         }
       >
+        {selectedProduct && (
+          <div className="mb-4 max-h-64 overflow-hidden rounded-xl">
+            <ProductArt id={selectedProduct.id} />
+          </div>
+        )}
         <p className="text-muted-foreground">{selectedProduct?.description}</p>
       </Dialog>
 
@@ -381,11 +517,8 @@ export function EcommerceStorefrontTemplate({
 
       <MinimalFooter
         brand={storeName}
-        copyright={`© 2026 ${storeName}. Demo e-commerce template (no real checkout).`}
-        links={[
-          { label: "Catalog", href: "#" },
-          { label: "Shipping (Demo)", href: "#" },
-        ]}
+        copyright={`© 2026 ${storeName}.`}
+        links={[{ label: "Back to catalog", href: "#catalog" }]}
       />
     </div>
   );

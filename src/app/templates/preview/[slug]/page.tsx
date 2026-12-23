@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TemplatePreviewChrome } from "@/components/showcase/template-preview-chrome";
+import { RealEstateTemplate } from "@/templates/property/real-estate-template";
+import { FitnessStudioTemplate } from "@/templates/fitness/fitness-studio-template";
+import { FloristTemplate } from "@/templates/retail/florist-template";
+import { ConferenceTemplate } from "@/templates/events/conference-template";
 import { SignInTemplate } from "@/templates/auth/sign-in-template";
 import { SignUpTemplate } from "@/templates/auth/sign-up-template";
 import { BusinessWebsiteTemplate } from "@/templates/business/business-website-template";
@@ -14,6 +18,10 @@ import { DeveloperPortfolioTemplate } from "@/templates/portfolio/developer-port
 import { SaasLandingTemplate } from "@/templates/saas/saas-landing-template";
 
 const TEMPLATE_SLUGS = [
+  "real-estate",
+  "fitness-studio",
+  "florist",
+  "conference",
   "dental-clinic",
   "homestay-hotel",
   "developer-portfolio",
@@ -30,6 +38,10 @@ const TEMPLATE_SLUGS = [
 type TemplateSlug = (typeof TEMPLATE_SLUGS)[number];
 
 const TEMPLATE_TITLES: Record<TemplateSlug, string> = {
+  "real-estate": "Real Estate Agency",
+  "fitness-studio": "Fitness Studio",
+  "florist": "Flower Shop",
+  "conference": "Design Conference",
   "dental-clinic": "Dental Clinic Website",
   "homestay-hotel": "Homestay & Hotel Website",
   "developer-portfolio": "Developer Portfolio",
@@ -68,6 +80,14 @@ export default async function TemplatePreviewPage({
 
   const renderTemplate = (templateSlug: TemplateSlug) => {
     switch (templateSlug) {
+      case "real-estate":
+        return <RealEstateTemplate />;
+      case "fitness-studio":
+        return <FitnessStudioTemplate />;
+      case "florist":
+        return <FloristTemplate />;
+      case "conference":
+        return <ConferenceTemplate />;
       case "dental-clinic":
         return <DentalClinicTemplate />;
       case "homestay-hotel":
@@ -81,9 +101,9 @@ export default async function TemplatePreviewPage({
       case "ecommerce-storefront":
         return <EcommerceStorefrontTemplate />;
       case "sign-in":
-        return <SignInTemplate />;
+        return <SignInTemplate signUpHref="/templates/preview/sign-up" />;
       case "sign-up":
-        return <SignUpTemplate />;
+        return <SignUpTemplate signInHref="/templates/preview/sign-in" />;
       case "admin-dashboard":
         return <AdminDashboardTemplate />;
       case "restaurant-cafe":

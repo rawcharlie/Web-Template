@@ -99,7 +99,7 @@ export const RADIUS_PRESETS: RadiusPreset[] = [
   },
 ];
 
-export function buildOverrideCss(preset: ThemePreset): string {
+export function buildOverrideCss(preset: ThemePreset, radius: RadiusPreset): string {
   return `/* src/app/globals.css — ${preset.name} client preset */
 :root,
 .light {
@@ -107,6 +107,10 @@ export function buildOverrideCss(preset: ThemePreset): string {
   --primary-hover: ${preset.light.hover};
   --primary-muted: ${preset.light.muted};
   --ring: ${preset.light.ring};
+  --radius-sm: ${radius.tokens.sm};
+  --radius-md: ${radius.tokens.md};
+  --radius-lg: ${radius.tokens.lg};
+  --radius-xl: ${radius.tokens.xl};
 }
 
 .dark {

@@ -34,7 +34,51 @@ const id = z.string().regex(/^[a-zA-Z0-9_-]+$/);
 const item = id.refine((v) => Object.hasOwn(library, v));
 const strings = z.record(z.string(), z.string());
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
+export const fonts = [
+  "system-ui",
+  "Georgia",
+  "Arial",
+  "monospace",
+  "Verdana",
+  "Garamond",
+] as const;
+const brand = z.object({
+  primary: color,
+  secondary: color,
+  font: z.enum(fonts),
+  heading: z.enum(fonts).optional(),
+  typeScale: z.number().int().min(85).max(120).optional(),
+  spacing: z.number().int().min(75).max(140).optional(),
+  elevation: z.enum(["Original", "Flat", "Soft", "Lifted"]).optional(),
+  buttonShape: z.enum(["Original", "Square", "Rounded", "Pill"]).optional(),
+  radius: z.number().min(0).max(60),
+  dark: z.boolean(),
+  style: z
+    .string()
+    .refine((v) => v === "" || Object.hasOwn(art, v))
+    .optional(),
+});
+export type BrandSettings = z.infer<typeof brand>;
+// Explicitly copy optional settings too, so a saved default clears any old override.
+export function brandSettings(source: BrandSettings): BrandSettings {
+  const data = brand.parse(source);
+  return {
+    ...data,
+    heading: data.heading,
+    typeScale: data.typeScale,
+    spacing: data.spacing,
+    elevation: data.elevation,
+    buttonShape: data.buttonShape,
+    style: data.style,
+  };
+}
 const block = z.object({
+  design: z
+    .object({
+      index: z.number().int().nonnegative(),
+      part: z.enum(["intro", "body", "action"]),
+    })
+    .optional(),
   uid: id,
   id: item,
   props: strings,
@@ -52,7 +96,9 @@ const block = z.object({
         padding: z.number().optional(),
         color: color.optional(),
         width: z.number().optional(),
+        height: z.number().min(12).max(4000).optional(),
         text: z.string().optional(),
+        href: z.string().optional(),
         align: z.enum(["left", "center", "right"]).optional(),
       }),
     )
@@ -74,13 +120,22 @@ const block = z.object({
   anchor: z.string().regex(/^[\w-]*$/),
 });
 export type Block = z.infer<typeof block>;
-const project = z.object({
+const route = z
+  .string()
+  .regex(/^(?!api$)[a-z0-9]+(?:-[a-z0-9]+)*$|^$/)
+  .max(80);
+const pageInfo = z.object({
+  slug: route,
+  title: z.string().trim().min(1).max(60),
+});
+export type SitePage = z.infer<typeof pageInfo> & { blocks: Block[] };
+export const projectSchema = z.object({
+  activePage: pageInfo.optional(),
+  otherPages: z.array(pageInfo.extend({ blocks: z.array(block) })).optional(),
+  breakpoint: z.number().int().min(320).max(1600).optional(),
   uid: id,
   name: z.string(),
-  style: z
-    .string()
-    .refine((k) => k === "" || Object.hasOwn(art, k))
-    .optional(),
+  ...brand.shape,
   industry: z.string().refine((v) => Object.hasOwn(kits, v)),
   stage: z.string(),
   notes: z.string(),
@@ -109,11 +164,6 @@ const project = z.object({
   description: z.string(),
   logo: z.string(),
   website: z.string(),
-  primary: color,
-  secondary: color,
-  font: z.enum(["Arial", "Georgia", "system-ui", "monospace"]),
-  radius: z.number().min(0).max(60),
-  dark: z.boolean(),
   blocks: z.array(block),
   checks: z.array(z.string()),
   integration: strings,
@@ -121,17 +171,27 @@ const project = z.object({
   updated: z.number(),
   exports: z.array(z.string()),
 });
-export type Project = z.infer<typeof project>;
+export type Project = z.infer<typeof projectSchema>;
 export const schema = z.object({
+  brandKits: z
+    .array(
+      z.object({
+        uid: id,
+        name: z.string().trim().min(1).max(60),
+        settings: brand,
+      }),
+    )
+    .optional(),
+  revision: z.string().uuid().optional(),
   version: z.literal(1),
-  projects: z.array(project).min(1),
+  projects: z.array(projectSchema).min(1),
   active: id,
   favorites: z.array(item),
   recent: z.array(item),
   collections: z.array(
     z.object({ name: z.string(), blocks: z.array(block), overrides: strings }),
   ),
-  history: z.array(project),
+  history: z.array(projectSchema),
 });
 export type Workspace = z.infer<typeof schema>;
 export function makeBlock(id: string): Block {
@@ -144,6 +204,10 @@ export function makeBlock(id: string): Block {
     anchor:
       (
         {
+          "work-showcase": "work",
+          "process-timeline": "process",
+          "restaurant-menu": "menu",
+          "event-schedule": "events",
           "contact-section": "contact",
           "services-grid": "services",
           "faq-section": "faq",
@@ -311,16 +375,35 @@ export function warnings(p: Project) {
       .map(([key]) => key + " needs setup or verification"),
   ];
 }
-export function theme(p: Project) {
-  const rgb = p.primary
+export function inkFor(color: string) {
+  const rgb = color
     .slice(1)
     .match(/../g)!
     .map((s) => parseInt(s, 16) / 255)
     .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722 > 0.179
+    ? "#000"
+    : "#fff";
+}
+export function buttonRadius(p: BrandSettings) {
+  return p.buttonShape === "Square"
+    ? 0
+    : p.buttonShape === "Pill"
+      ? 999
+      : p.radius;
+}
+export function surfaceShadow(p: BrandSettings) {
+  return p.elevation === "Flat"
+    ? "none"
+    : p.elevation === "Lifted"
+      ? "0 18px 42px -14px #0c172f45"
+      : "0 6px 22px -8px #0c172f24";
+}
+export function theme(p: Project) {
   return `
 ${p.style && Object.hasOwn(art, p.style) ? "@scope ([data-layer]) {" + art[p.style as keyof typeof art] + "}" : ""}
-@media(max-width:639px){.wc-desktop{display:none}.wc-block{padding-block:var(--mobile-space)!important}}
-@media(min-width:640px){.wc-mobile{display:none}}
+@media(width < ${p.breakpoint ?? 640}px){.wc-desktop{display:none}.wc-block{padding-block:var(--mobile-space)!important}}
+@media(min-width:${p.breakpoint ?? 640}px){.wc-mobile{display:none}}
 .wc-block[data-bg] > :first-child{background:var(--block-bg)}
 @media(prefers-reduced-motion:no-preference){
 @keyframes wc-zoom{from{opacity:0;transform:scale(.9)}}
@@ -332,5 +415,12 @@ ${p.style && Object.hasOwn(art, p.style) ? "@scope ([data-layer]) {" + art[p.sty
 @keyframes wc-fade{from{opacity:0}}
 @keyframes wc-rise{from{opacity:0;transform:translateY(24px)}}
 .wc-Fade{animation:wc-fade .6s ease-out}.wc-Rise{animation:wc-rise .6s ease-out}}
-:root,html.dark,html.light{--primary:${p.primary};--ring:${p.primary};--primary-hover:color-mix(in srgb,var(--primary),black 15%);--primary-foreground:${rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722 > 0.179 ? "#000" : "#fff"};--primary-muted:${p.secondary};--secondary:${p.secondary};--font-geist-sans:${p.font};--font-sans:${p.font};--radius-sm:${p.radius * 0.5}px;--radius-md:${p.radius * 0.75}px;--radius-lg:${p.radius}px;--radius-xl:${p.radius * 1.4}px} body{font-family:${p.font};margin:0}`;
+:root,html.dark,html.light{--primary:${p.primary};--ring:${p.primary};--primary-hover:color-mix(in srgb,var(--primary),black 15%);--primary-foreground:${inkFor(p.primary)};--primary-muted:${p.secondary};--secondary:${p.secondary};--secondary-foreground:${inkFor(p.secondary)};--font-geist-sans:${p.font};--font-sans:${p.font};--radius-sm:${p.radius * 0.5}px;--radius-md:${p.radius * 0.75}px;--radius-lg:${p.radius}px;--radius-xl:${p.radius * 1.4}px;
+--wc-heading:${p.heading || p.font};--wc-button:${buttonRadius(p)}px;--wc-shadow:${surfaceShadow(p)};--wc-space:${(p.spacing ?? 100) / 100};
+${p.spacing ? "--spacing:" + p.spacing / 400 + "rem;" : ""}
+${p.typeScale ? "font-size:" + p.typeScale + "%;" : ""}
+} body{font-family:${p.font};margin:0}
+${p.heading ? "[data-layer] :is(h1,h2,h3,h4,h5,h6){font-family:var(--wc-heading)}" : ""}
+${p.elevation && p.elevation !== "Original" ? "[data-layer] :is(article,[class*=shadow-]){box-shadow:var(--wc-shadow)!important}" : ""}
+${p.buttonShape && p.buttonShape !== "Original" ? "[data-layer] :is(button,a[class*=rounded],a[role=button]){border-radius:var(--wc-button)!important}" : ""}`;
 }
