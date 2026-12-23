@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 const bundle = buildSync({
   stdin: {
     contents:
-      'export * from "./src/studio/identity";export * from "./src/studio/patterns";export * from "./src/studio/model";export * from "./src/studio/generate"',
+      'export * from "./src/studio/pages";export * from "./src/studio/identity";export * from "./src/studio/patterns";export * from "./src/studio/model";export * from "./src/studio/generate"',
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -74,6 +74,7 @@ test("Exported app with every registered item type-checks independently", () => 
   const p = create("All"),
     root = path.resolve("node_modules/.webcraft-check-" + crypto.randomUUID());
   p.blocks = Object.keys(library).map(makeBlock);
+  for (const d of m.exports.pages) p.blocks.push(m.exports.designBlock(d));
   p.blocks[1].elements = { 0.1: { text: "Example", size: 28 } };
   for (const label of Object.keys(m.exports.patterns))
     p.blocks.push(

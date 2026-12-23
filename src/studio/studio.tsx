@@ -1,4 +1,5 @@
 "use client";
+import { Gallery } from "./gallery";
 import { pattern, patterns } from "./patterns";
 import { kits } from "./model";
 import { Review } from "./review";
@@ -337,6 +338,15 @@ function Desk({
             Add block
           </button>
           <div className="wc-row">
+            <button
+              onClick={() => {
+                category("Page designs");
+                search("");
+                show("library");
+              }}
+            >
+              Page designs
+            </button>
             <button onClick={() => show("import")}>Import TSX</button>
             <button onClick={() => show("health")}>
               Health {priorData(p).length ? "⚠" : ""}
@@ -897,6 +907,7 @@ function Desk({
               />
               <div className="wc-row">
                 {[
+                  "Page designs",
                   "Patterns",
                   "All",
                   "sections",
@@ -918,7 +929,9 @@ function Desk({
                   </button>
                 ))}
               </div>
-              {filter === "Patterns" ? (
+              {filter === "Page designs" ? (
+                <Gallery insert={insert} query={q} />
+              ) : filter === "Patterns" ? (
                 <div className="wc-grid">
                   {Object.keys(patterns)
                     .filter((s) => s.toLowerCase().includes(q.toLowerCase()))
