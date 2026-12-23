@@ -41,7 +41,7 @@ export function ContactSection({
   const [senderEmail, setSenderEmail] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Partial<ContactFormPayload>>({});
-  const [status, setStatus] = useState<"idle" | "validated" | "submitted">(
+  const [status, setStatus] = useState<"idle" | "validated" | "submitted" | "failed" | "sending">(
     "idle"
   );
 
@@ -88,7 +88,9 @@ export function ContactSection({
     //   });
     // TODO (Step 2 - Error Handling): Check `if (!res.ok)` and display a server error before resetting fields.
     if (onSubmit) {
-      await onSubmit(payload);
+      if(status==="sending") return;
+      setStatus("sending");
+      try { await onSubmit(payload); } catch { setStatus("failed"); return; }
       setStatus("submitted");
     } else {
       setStatus("validated");
@@ -153,6 +155,8 @@ export function ContactSection({
           noValidate
           className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm @lg:p-6 @4xl:col-span-7"
         >
+          {status==="failed" && <p role="alert">Delivery failed. Please try again or contact us directly.</p>}
+          {status==="sending" && <p role="status">Sending…</p>}
           {status === "submitted" && (
             <Alert variant="success" title="Submission handled">
               Your message was passed to the configured submission handler.

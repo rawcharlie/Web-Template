@@ -6,6 +6,7 @@ import type {
 } from "@/types";
 
 export const LIBRARY_NAVIGATION: LibraryNavItem[] = [
+  { title: "Freelance Studio", href: "/studio", icon: "panels-top-left", description: "Build pages, edit code and export client projects.", group: "library" },
   {
     title: "Overview",
     href: "/",
@@ -550,7 +551,7 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     tags: ["footer", "newsletter", "form", "validation"],
     sourcePath: "src/components/navigation/newsletter-footer.tsx",
     dependencies: ["clsx", "tailwind-merge"],
-    usageExample: `<NewsletterFooter brand="Pulse" columns={[]} copyright="© 2026 Pulse" onSubscribe={(email) => console.log(email)} />`,
+    usageExample: `<NewsletterFooter brand="Pulse" columns={[]} copyright="© 2026 Pulse" />`,
     setupSteps: [
       "Pass an onSubscribe handler (or update handleSubmit) to POST the email to /api/newsletter or your Spring Boot endpoint.",
       "Validate and save the subscriber email in your database or email marketing provider (Resend, Mailchimp, ConvertKit).",
@@ -653,7 +654,7 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     tags: ["pricing", "toggle", "plans", "saas"],
     sourcePath: "src/sections/pricing/pricing-tiers.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
-    usageExample: `<PricingTiers title="Simple Pricing" tiers={[...]} showBillingToggle />`,
+    usageExample: `<PricingTiers title="Simple Pricing" tiers={[{name:"Basic",description:"For individuals",monthlyPrice:"₹499",yearlyPrice:"₹4999",features:["Email support"],ctaLabel:"Choose plan",ctaHref:"#contact"}]} showBillingToggle />`,
     addedAt: "2026-12-19",
     featured: true,
   },
@@ -702,7 +703,7 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     tags: ["contact", "form", "hours", "validation"],
     sourcePath: "src/sections/contact/contact-section.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
-    usageExample: `<ContactSection title="Get in touch" email="hello@example.com" onSubmit={(data) => console.log(data)} />`,
+    usageExample: `<ContactSection title="Get in touch" email="hello@example.com" />`,
     setupSteps: [
       "Pass an onSubmit handler to POST { name, email, message } to src/app/api/contact/route.ts or your Spring Boot /api/contact endpoint.",
       "Validate inputs on the server, then save the inquiry/feedback in PostgreSQL/MySQL and send an email notification.",
@@ -930,7 +931,7 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     tags: ["table", "data", "sort", "search", "pagination"],
     sourcePath: "src/components/ui/data-table.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
-    usageExample: `<DataTable data={rows} columns={[{ key: "name", header: "Name", sortable: true }]} pageSize={5} />`,
+    usageExample: `<DataTable data={[{id:"1",name:"Alex"}]} columns={[{ key: "name", header: "Name", sortable: true }]} pageSize={5} />`,
     addedAt: "2026-12-19",
     featured: true,
   },
@@ -943,7 +944,7 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     tags: ["auth", "login", "sign-in", "form", "split"],
     sourcePath: "src/templates/auth/sign-in-template.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
-    usageExample: `<SignInTemplate brandName="Workspace" onSubmit={(data) => console.log(data)} />`,
+    usageExample: `<SignInTemplate brandName="Workspace" />`,
     setupSteps: [
       "Pass an onSubmit handler (or edit handleSubmit) to POST { email, password, rememberMe } to /api/auth/login or Spring Boot /api/auth/login.",
       "Verify the password hash on the server and issue an HttpOnly session cookie or JWT.",
@@ -961,7 +962,7 @@ toast({ title: "Copied", description: "Source copied to clipboard.", variant: "s
     tags: ["auth", "register", "sign-up", "form", "onboarding"],
     sourcePath: "src/templates/auth/sign-up-template.tsx",
     dependencies: ["lucide-react", "clsx", "tailwind-merge"],
-    usageExample: `<SignUpTemplate brandName="Workspace" onSubmit={(data) => console.log(data)} />`,
+    usageExample: `<SignUpTemplate brandName="Workspace" />`,
     setupSteps: [
       "Connect handleSubmit / onSubmit to POST { fullName, email, password } to /api/auth/register or Spring Boot /api/auth/register.",
       "Re-validate password strength on the server, hash with BCrypt/Argon2, check for existing accounts (HTTP 409), and save to your database.",

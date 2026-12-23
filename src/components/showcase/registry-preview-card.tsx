@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Code2, Eye, FileCode2, Monitor, Moon, Package, Sun } from "lucide-react";
+import { CardActions, Usage } from "@/studio/actions";
+import { Code2, Eye, Monitor, Moon, Package, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/showcase/copy-button";
 import { SetupStepsBox } from "@/components/showcase/setup-steps-box";
@@ -45,7 +46,7 @@ export function RegistryPreviewCard({
   const systemIsDark = useSyncExternalStore(
     subscribePrefersDark,
     getPrefersDarkSnapshot,
-    () => false
+    () => false,
   );
 
   const previewTabId = `${baseId}-preview-tab`;
@@ -66,7 +67,7 @@ export function RegistryPreviewCard({
     <article
       className={cn(
         "flex flex-col overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-sm",
-        className
+        className,
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
@@ -110,7 +111,7 @@ export function RegistryPreviewCard({
                       "inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       previewTheme === value
                         ? "bg-surface-elevated text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -136,7 +137,7 @@ export function RegistryPreviewCard({
                 "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 activeTab === "preview"
                   ? "bg-surface-elevated text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -153,7 +154,7 @@ export function RegistryPreviewCard({
                 "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 activeTab === "code"
                   ? "bg-surface-elevated text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -161,7 +162,12 @@ export function RegistryPreviewCard({
             </button>
           </div>
 
-          <CopyButton value={sourceCode} label="Copy" copiedLabel="Copied" />
+          <CardActions id={item.id} />
+          <CopyButton
+            value={sourceCode}
+            label="Copy source"
+            copiedLabel="Copied"
+          />
         </div>
       </div>
 
@@ -174,15 +180,17 @@ export function RegistryPreviewCard({
           className={cn(
             "overflow-x-auto bg-surface text-foreground transition-colors",
             resolvedThemeClass,
-            viewport === "mobile" ? "p-3 sm:p-6" : "p-4 sm:p-6"
+            viewport === "mobile" ? "p-3 sm:p-6" : "p-4 sm:p-6",
           )}
         >
           <div
             className={cn(
               "flex min-h-40 min-w-0 items-center justify-center transition-all",
               viewport !== "desktop" &&
-                (viewport === "mobile" ? "bg-background p-2.5" : "bg-background p-4"),
-              getViewportFrameClass(viewport)
+                (viewport === "mobile"
+                  ? "bg-background p-2.5"
+                  : "bg-background p-4"),
+              getViewportFrameClass(viewport),
             )}
           >
             {preview}
@@ -190,7 +198,8 @@ export function RegistryPreviewCard({
           {viewport !== "desktop" && (
             <p className="mt-3 text-center font-mono text-[11px] text-muted-foreground">
               Constrained preview width:{" "}
-              {viewport === "mobile" ? "390px" : "768px"} (no CSS scale transform)
+              {viewport === "mobile" ? "390px" : "768px"} (no CSS scale
+              transform)
             </p>
           )}
         </div>
@@ -206,23 +215,7 @@ export function RegistryPreviewCard({
               <SetupStepsBox steps={item.setupSteps} />
             </div>
           )}
-          <div className="space-y-2 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
-                <FileCode2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                Usage example
-              </span>
-              <CopyButton
-                value={item.usageExample}
-                label="Copy usage"
-                copiedLabel="Copied"
-              />
-            </div>
-            <pre className="overflow-x-auto rounded-lg border border-border bg-surface-elevated p-3.5 font-mono text-xs leading-6 text-foreground">
-              <code>{item.usageExample}</code>
-            </pre>
-          </div>
-
+          <Usage id={item.id} />
           <div className="space-y-2 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <code className="font-mono text-xs text-muted-foreground">
