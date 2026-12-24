@@ -1,0 +1,4 @@
+"use client"
+import {Panel,type CardProps,type Art} from "@/components/interactive/spotlight-card"
+const artwork:Art=(active,c,transition)=>(<><span className="absolute inset-0" style={{background:"linear-gradient(165deg,#18254c,"+c+")"}}/><span className="absolute right-[22%] top-[18%] size-20 rounded-full bg-amber-100" style={{transition,translate:active?"-12px 5px":"0"}}/>{[0,1,2].map(i=><span key={i} className="absolute -left-[15%] h-32 w-[130%]" style={{top:32+i*13+"%",background:["#3e7084","#1d485d","#101e31"][i],clipPath:"polygon(0 49%,22% 20%,39% 36%,61% 2%,82% 40%,100% 19%,100% 100%,0 100%)",transition,translate:active?i*10-12+"px -6px":"0"}}/>)}</>)
+export function TiltCard(props:CardProps){return <Panel color="#63dfc7" art={artwork} tilt {...props}/>}

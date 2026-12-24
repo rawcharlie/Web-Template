@@ -1,8 +1,10 @@
 import { art, pattern, industryFeatures } from "./patterns";
 import { z } from "zod";
+import { backgroundIds } from "./playground";
+import { legacyTemplates } from "./legacy-templates";
 import { REGISTRY_ITEMS } from "@/registry";
 
-export const library = Object.fromEntries(REGISTRY_ITEMS.map((i) => [i.id, i]));
+export const library = Object.fromEntries([...REGISTRY_ITEMS, ...legacyTemplates].map((i) => [i.id, i]));
 export const kits: Record<string, string[]> = {
   "Creative studio": ["Brand strategy", "Digital design", "Development"],
   "Dental clinic": ["Preventive care", "Orthodontics", "Emergency visits"],
@@ -112,6 +114,7 @@ const block = z.object({
   motion: z
     .enum(["None", "Fade", "Rise", "Zoom", "Blur", "Slide", "Float", "Tilt"])
     .optional(),
+  backdrop: z.object({id:z.enum(backgroundIds),props:strings}).optional(),
   background: z
     .string()
     .regex(/^#[a-f0-9]{6}$/i)
@@ -405,6 +408,9 @@ ${p.style && Object.hasOwn(art, p.style) ? "@scope ([data-layer]) {" + art[p.sty
 @media(width < ${p.breakpoint ?? 640}px){.wc-desktop{display:none}.wc-block{padding-block:var(--mobile-space)!important}}
 @media(min-width:${p.breakpoint ?? 640}px){.wc-mobile{display:none}}
 .wc-block[data-bg] > :first-child{background:var(--block-bg)}
+.wc-block.wc-backdrop{isolation:isolate;position:relative;--foreground:#fff;--muted-foreground:#e2e8f0;--surface-elevated:#132036;--surface:#172337;--background:#081121;color:var(--foreground)}
+.wc-block.wc-backdrop > :first-child{background:transparent!important}
+.wc-block.wc-backdrop > canvas{filter:brightness(.68)}
 @media(prefers-reduced-motion:no-preference){
 @keyframes wc-zoom{from{opacity:0;transform:scale(.9)}}
 @keyframes wc-blur{from{filter:blur(12px);opacity:0}}

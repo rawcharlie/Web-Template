@@ -62,6 +62,13 @@ test("cn utility behavior matches clsx + tailwind-merge contract", () => {
 test("every registered item has a unique ID, valid category, and existing source file", () => {
   const entries = parseRegistryEntries();
   const allowedCategories = new Set([
+    "backgrounds",
+    "text",
+    "interactive",
+    "effects",
+    "galleries",
+    "motion",
+    "3d",
     "ui",
     "forms",
     "feedback",
@@ -117,7 +124,7 @@ test("every template registry entry has a standalone preview slug", () => {
     "utf8"
   );
 
-  assert.ok(templates.length === 15, `Expected 15 templates, found ${templates.length}`);
+  assert.deepEqual(templates.map(t => t.id).sort(), ["ai-saas-launch","bento-portfolio","cinematic-portfolio","creative-agency","horizontal-portfolio","interactive-studio-showcase","motion-portfolio","product-showcase"]);
   for (const template of templates) {
     assert.ok(
       previewRouteSource.includes(`"${template.id}"`),
@@ -174,6 +181,11 @@ test("reusable components, sections, and templates never import showcase or regi
     path.join(SRC, "components", "forms"),
     path.join(SRC, "components", "feedback"),
     path.join(SRC, "components", "navigation"),
+    path.join(SRC, "components", "effects"),
+    path.join(SRC, "components", "galleries"),
+    path.join(SRC, "components", "motion"),
+    path.join(SRC, "components", "app-ui"),
+    path.join(SRC, "components", "three"),
     path.join(SRC, "sections"),
     path.join(SRC, "templates"),
   ];
@@ -193,4 +205,39 @@ test("reusable components, sections, and templates never import showcase or regi
       `Forbidden registry import in ${rel}`
     );
   }
+});
+
+test("AI discovery and MCP tools recommend valid registered components", () => {
+  const bundle = buildSync({
+    stdin: {
+      contents:
+        'export { recommendComponents } from "./src/lib/ai-discovery"; export { executeMcpTool, MCP_TOOLS } from "./src/lib/mcp-manifest";',
+      resolveDir: ROOT,
+    },
+    platform: "node",
+    format: "cjs",
+    bundle: true,
+    write: false,
+    external: ["server-only"],
+  });
+  const mod = { exports: {} };
+  const require = createRequire(import.meta.url);
+  new Function("module", "require", bundle.outputFiles[0].text)(
+    mod,
+    (name) => (name === "server-only" ? {} : require(name))
+  );
+  const { recommendComponents, executeMcpTool, MCP_TOOLS } = mod.exports;
+  assert.ok(MCP_TOOLS.length >= 4);
+
+  const rec = recommendComponents("3d webgl portfolio with magnetic buttons", 5, "https://webcraft.local");
+  assert.ok(rec.items.length > 0);
+  assert.match(rec.installCommand, /^npx shadcn@latest add https:\/\/webcraft\.local\/r\//);
+
+  const searchRes = executeMcpTool("search_components", { query: "kpi" }, "https://webcraft.local");
+  assert.ok(searchRes.count >= 1);
+  assert.ok(searchRes.items.some((item) => item.id === "kpi-metric-grid"));
+
+  const tokensRes = executeMcpTool("get_design_tokens", {});
+  assert.ok(tokensRes.themePresets.length >= 5);
+  assert.ok(tokensRes.radiusPresets.length >= 3);
 });

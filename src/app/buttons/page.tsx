@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { ButtonPlayground } from "@/components/showcase/button-playground";
 import { CopyButton } from "@/components/showcase/copy-button";
 import { getRegistrySourceMap } from "@/registry/source-loader";
@@ -21,9 +23,18 @@ export default async function ButtonsPage() {
 
   return (
     <div className="w-full min-w-0 space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-        Buttons
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+          Buttons
+        </h1>
+        <Link
+          href="/interactive"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-elevated px-3.5 py-2 text-xs font-semibold text-primary hover:border-primary/60 hover:bg-primary-muted/50"
+        >
+          Explore 10 Premium Animated Buttons
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
       <ButtonPlayground />
       <details className="border-t border-border pt-4 text-sm">
         <summary className="w-fit cursor-pointer font-medium">

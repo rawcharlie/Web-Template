@@ -1,15 +1,20 @@
 import {
   Bell,
   BookOpen,
+  Box,
   Compass,
   Component,
+  Image as ImageIcon,
   LayoutDashboard,
   LayoutTemplate,
   MousePointerClick,
   Palette,
   PanelsTopLeft,
   Shapes,
+  SlidersHorizontal,
+  Sparkles,
   TextCursorInput,
+  Wand2,
   type LucideIcon,
 } from "lucide-react";
 import type { NavIconKey } from "@/types";
@@ -23,8 +28,13 @@ const ICON_MAP: Record<NavIconKey, LucideIcon> = {
   "layout-template": LayoutTemplate,
   "mouse-pointer-click": MousePointerClick,
   shapes: Shapes,
+  sliders: SlidersHorizontal,
   palette: Palette,
   "book-open": BookOpen,
+  sparkles: Sparkles,
+  image: ImageIcon,
+  "wand-2": Wand2,
+  box: Box,
   bell: Bell,
 };
 

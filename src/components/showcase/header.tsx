@@ -3,6 +3,7 @@
 import { ProjectPicker } from "@/studio/store";
 import { Search } from "lucide-react";
 import { AnimatedHamburger } from "@/components/ui/animated-hamburger";
+import { LiveThemeSwitcher } from "@/components/showcase/live-theme-provider";
 import { ThemeToggle } from "@/components/showcase/theme-toggle";
 
 interface HeaderProps {
@@ -40,6 +41,7 @@ export function Header({
             Ctrl K
           </kbd>
         </button>
+        <LiveThemeSwitcher />
         <ThemeToggle />
       </div>
     </header>

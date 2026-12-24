@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Layers } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "@/components/showcase/nav-icon";
-import { LIBRARY_NAVIGATION, getCategoryCount, getTotalItemCount } from "@/registry";
+import {
+  LIBRARY_NAVIGATION,
+  getCategoryCount,
+  getTotalItemCount,
+} from "@/registry";
 
 interface SidebarProps {
   onNavigate?: () => void;
@@ -14,15 +19,32 @@ interface SidebarProps {
 
 export function Sidebar({ onNavigate, className }: SidebarProps) {
   const pathname = usePathname();
-  const libraryLinks = LIBRARY_NAVIGATION.filter((item) => item.group === "library");
-  const resourceLinks = LIBRARY_NAVIGATION.filter((item) => item.group === "resources");
-
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+  const groups = [...new Set(LIBRARY_NAVIGATION.map((item) => item.group))];
   const renderGroup = (label: string, items: typeof LIBRARY_NAVIGATION) => (
-    <div className="space-y-1">
-      <p className="px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+    <div key={label} className="space-y-1">
+      <button
+        type="button"
+        aria-expanded={!collapsed.includes(label)}
+        onClick={() =>
+          setCollapsed((current) =>
+            current.includes(label)
+              ? current.filter((x) => x !== label)
+              : [...current, label],
+          )
+        }
+        className="flex w-full items-center justify-between rounded-lg px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+      >
         {label}
-      </p>
-      <ul className="space-y-0.5">
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            "size-3.5 transition-transform",
+            collapsed.includes(label) && "-rotate-90",
+          )}
+        />
+      </button>
+      <ul hidden={collapsed.includes(label)} className="space-y-0.5">
         {items.map((item) => {
           const isActive =
             item.href === "/"
@@ -40,7 +62,7 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
                   "flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
                     ? "bg-primary-muted text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2.5">
@@ -53,7 +75,7 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
                       "rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums",
                       isActive
                         ? "bg-background/70 text-primary"
-                        : "bg-muted text-muted-foreground"
+                        : "bg-muted text-muted-foreground",
                     )}
                   >
                     {count}
@@ -71,7 +93,7 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
     <aside
       className={cn(
         "flex h-full flex-col border-r border-border bg-surface-elevated",
-        className
+        className,
       )}
     >
       <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-border px-5">
@@ -94,19 +116,22 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
         </Link>
       </div>
 
-      <nav aria-label="Main navigation" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
-        {renderGroup("Library", libraryLinks)}
-        {renderGroup("Resources", resourceLinks)}
+      <nav
+        aria-label="Main navigation"
+        className="flex-1 space-y-3 overflow-y-auto px-3 py-4"
+      >
+        {groups.map((group) =>
+          renderGroup(
+            group,
+            LIBRARY_NAVIGATION.filter((item) => item.group === group),
+          ),
+        )}
       </nav>
 
-      <div className="shrink-0 border-t border-border p-4">
-        <div className="rounded-lg border border-border bg-surface p-3">
-          <p className="text-xs font-medium text-foreground">WebCraft UI v0.4.0</p>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            {getTotalItemCount()} reusable items including {getCategoryCount("templates")} templates.
-          </p>
-        </div>
-      </div>
+      <p className="shrink-0 border-t border-border px-5 py-3 text-xs text-muted-foreground">
+        {getTotalItemCount()} library items · {getCategoryCount("templates")}{" "}
+        templates
+      </p>
     </aside>
   );
 }

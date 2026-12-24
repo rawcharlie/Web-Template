@@ -1,0 +1,4 @@
+"use client"
+import {Panel,type CardProps,type Art} from "@/components/interactive/spotlight-card"
+const artwork:Art=(active,c,transition)=>(<><span className="absolute inset-0" style={{background:"radial-gradient(circle at 67% 50%,"+c+",transparent 48%), radial-gradient(circle at 28% 70%,#56b6ff,transparent 44%)"}}/>{[0,1,2].map(i=><span key={i} className="absolute left-[33%] top-[18%] h-32 w-28 rounded-3xl border border-white/50 bg-white/15 backdrop-blur-md" style={{transition,rotate:(i-1)*(active?35:18)+"deg",translate:(i-1)*(active?54:32)+"px"}}/>)}</>)
+export function GlassCard(props:CardProps){return <Panel color="#e27ded" art={artwork}  {...props}/>}

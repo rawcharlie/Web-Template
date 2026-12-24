@@ -241,6 +241,7 @@ function variation(
     action,
   };
 }
+// Existing saved blocks reference these designs by index. New pages start empty.
 export const templates: Design[] = [
   pages[0],
   pages[1],
@@ -437,6 +438,15 @@ export function designExample(b: Block) {
     fields,
     jsx: code,
     imports: 'import {siteConfig} from "@/config/site"',
+  };
+}
+
+export function blankPage(name: string): SitePage {
+  const title = name.trim();
+  return {
+    title,
+    slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+    blocks: [],
   };
 }
 

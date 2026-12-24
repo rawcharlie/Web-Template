@@ -4,7 +4,17 @@ import { getRegistrySourceMap } from "@/registry/source-loader";
 
 interface CategoryPageViewProps {
   title: string;
-  category: "forms" | "navigation" | "sections";
+  category:
+    | "forms"
+    | "navigation"
+    | "sections"
+    | "text"
+    | "backgrounds"
+    | "interactive"
+    | "effects"
+    | "galleries"
+    | "motion"
+    | "3d";
 }
 
 export async function CategoryPageView({

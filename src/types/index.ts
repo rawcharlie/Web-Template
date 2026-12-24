@@ -1,4 +1,11 @@
 export type LibraryCategory =
+  | "backgrounds"
+  | "text"
+  | "interactive"
+  | "effects"
+  | "galleries"
+  | "motion"
+  | "3d"
   | "ui"
   | "navigation"
   | "forms"
@@ -19,6 +26,11 @@ export type NavIconKey =
   | "shapes"
   | "palette"
   | "book-open"
+  | "sliders"
+  | "sparkles"
+  | "image"
+  | "wand-2"
+  | "box"
   | "bell";
 
 export interface LibraryNavItem {
@@ -26,7 +38,7 @@ export interface LibraryNavItem {
   href: string;
   icon: NavIconKey;
   description?: string;
-  group: "library" | "resources";
+  group: "Workspace" | "Components" | "Creative" | "Builder" | "Resources";
   category?: LibraryCategory;
 }
 

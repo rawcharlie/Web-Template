@@ -2,6 +2,12 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import {BackgroundSample} from "./background-sample";
+import {TextSample} from "./text-sample";
+import {InteractiveSample} from "./interactive-sample";
+import {CreativeSample} from "./creative-sample";
+import {MotionSample} from "./motion-sample";
+import {ThreeSample} from "./three-sample";
 import { ArrowRight, Code2, Copy, Download, Edit, ExternalLink, Home, Layers, LayoutTemplate, Mail, MessageCircle, Palette, Plus, Search, Settings, ShieldCheck, Sparkles, Trash2, Zap } from "lucide-react";
 import { Alert } from "@/components/feedback/alert";
 import { useToast } from "@/components/feedback/toast";
@@ -34,6 +40,19 @@ import { Pagination } from "@/components/navigation/pagination";
 import { ResponsiveMobileNavbar } from "@/components/navigation/responsive-mobile-navbar";
 import { SidebarNav } from "@/components/navigation/sidebar-nav";
 import { TransparentHeroNavbar } from "@/components/navigation/transparent-hero-navbar";
+import { PortfolioNavbar } from "@/components/navigation/portfolio-navbar";
+import { PortraitHero } from "@/sections/portfolio/portrait-hero";
+import { OrbitAbout } from "@/sections/portfolio/orbit-about";
+import { ProjectsShowcase } from "@/sections/portfolio/projects-showcase";
+import { SkillsShowcase } from "@/sections/portfolio/skills-showcase";
+import { ExperienceSection } from "@/sections/experience/experience-section";
+import { CreativeShowcase } from "@/sections/showcase/creative-showcase";
+import { PortfolioContact } from "@/sections/portfolio/portfolio-contact";
+import { AppointmentBooking } from "@/sections/booking/appointment-booking";
+import { AccordionGallery } from "@/components/ui/accordion-gallery";
+import { CircularGallery } from "@/components/ui/circular-gallery";
+import { SocialIcon } from "@/components/ui/social-icons";
+import { ScrollCurtain } from "@/components/motion/scroll-curtain";
 import { ProjectDeck } from "@/components/ui/project-deck";
 import { ComparisonSlider } from "@/components/ui/comparison-slider";
 import { PricingSwitch } from "@/components/ui/pricing-switch";
@@ -69,6 +88,16 @@ import { TeamSection } from "@/sections/about/team-section";
 import { ContactSection } from "@/sections/contact/contact-section";
 import { FaqSection } from "@/sections/faq/faq-section";
 import { FeaturesBento } from "@/sections/features/features-bento";
+import { BentoSpotlightSection } from "@/sections/features/bento-spotlight-section";
+import { LogoCloudMarquee } from "@/sections/logos/logo-cloud-marquee";
+import { ComparisonPricing } from "@/sections/pricing/comparison-pricing";
+import { NewsletterHeroCta } from "@/sections/cta/newsletter-hero-cta";
+import { KpiMetricGrid } from "@/components/app-ui/kpi-metric-grid";
+import { ActivityFeed } from "@/components/app-ui/activity-feed";
+import { DashboardShellBlock } from "@/components/app-ui/dashboard-shell-block";
+import { KanbanBoard } from "@/components/app-ui/kanban-board";
+import { SettingsBillingPanel } from "@/components/app-ui/settings-billing-panel";
+import { TeamMembersPanel } from "@/components/app-ui/team-members-panel";
 import { WorkShowcase } from "@/sections/portfolio/work-showcase";
 import { ProcessTimeline } from "@/sections/process/process-timeline";
 import { RestaurantMenu } from "@/sections/hospitality/restaurant-menu";
@@ -602,21 +631,14 @@ function DataTablePreview() {
 }
 
 const TEMPLATE_PREVIEW_SLUGS = new Set([
-  "real-estate",
-  "fitness-studio",
-  "florist",
-  "conference",
-  "dental-clinic",
-  "homestay-hotel",
-  "developer-portfolio",
-  "saas-landing",
-  "business-website",
-  "ecommerce-storefront",
-  "sign-in",
-  "sign-up",
-  "admin-dashboard",
-  "restaurant-cafe",
-  "restaurant-whatsapp",
+  "cinematic-portfolio",
+  "bento-portfolio",
+  "creative-agency",
+  "horizontal-portfolio",
+  "product-showcase",
+  "motion-portfolio",
+  "ai-saas-launch",
+  "interactive-studio-showcase",
 ]);
 
 function TemplatePreviewShortcut({ slug }: { slug: string }) {
@@ -659,6 +681,102 @@ export function renderRegistryPreview(id: string): ReactNode {
   }
 
   switch (id) {
+    case "aurora-background":
+    case "galaxy-background":
+    case "particles-background":
+    case "silk-background":
+    case "liquid-ether-background":
+    case "light-rays-background":
+    case "dark-veil-background":
+    case "waves-background":
+    case "grid-motion-background":
+    case "floating-lines-background":
+    case "gradient-mesh-background":
+    case "interactive-grid-background":
+    case "meteor-shower-background":
+    case "bokeh-background":
+    case "topography-background":
+      return <BackgroundSample id={id} compact/>;
+    case "split-text":
+    case "blur-text":
+    case "gradient-text":
+    case "shiny-text":
+    case "decrypted-text":
+    case "rotating-text":
+    case "glitch-text":
+    case "circular-text":
+    case "scroll-reveal":
+    case "text-pressure":
+    case "particle-text":
+    case "true-focus":
+    case "typewriter-text":
+    case "wave-text":
+    case "highlight-text":
+      return <TextSample id={id} compact/>;
+    case "spotlight-card":
+    case "tilt-card":
+    case "holographic-card":
+    case "border-glow-card":
+    case "flip-card":
+    case "glass-card":
+    case "pixel-card":
+    case "stack-card":
+    case "orbit-card":
+    case "accordion-card":
+    case "magnetic-button":
+    case "shimmer-button":
+    case "border-beam-button":
+    case "liquid-button":
+    case "ripple-button":
+    case "spark-button":
+    case "spring-button":
+    case "morph-button":
+    case "slide-button":
+    case "split-button":
+      return <InteractiveSample id={id} />;
+    case "blob-cursor":
+    case "splash-cursor":
+    case "ribbon-trail":
+    case "spotlight-cursor":
+    case "crosshair-cursor":
+    case "magnet-lines":
+    case "masonry-gallery":
+    case "dome-gallery":
+    case "image-trail":
+    case "parallax-gallery":
+    case "lens-zoom":
+    case "pixel-transition":
+      return <CreativeSample id={id} />;
+    case "scroll-reveal-box":
+    case "scroll-velocity-marquee":
+    case "sticky-scroll-reveal":
+    case "page-transition":
+    case "scroll-stack":
+    case "magnetic-dock":
+    case "gooey-nav":
+    case "spotlight-tabs":
+    case "radial-menu":
+      return <MotionSample id={id} />;
+    case "portfolio-navbar":return <PortfolioNavbar brand="Alex Rivera" brandHref="#home" links={[{label:"About",href:"#about"},{label:"Projects",href:"#projects"},{label:"Skills",href:"#skills"},{label:"Experience",href:"#experience"},{label:"Showcase",href:"#showcase"}]} ctaLabel="Let’s connect" ctaHref="#contact" />;
+    case "portrait-hero":return <PortraitHero title="Alex Rivera" greeting="Hello, I’m" typingRoles={["Developer","Designer","Film editor"]} description="I build web applications and make short films." primaryCta={{label:"Get in touch",href:"#contact"}} />;
+    case "orbit-about":return <OrbitAbout greetingName="Alex" roleTitle="Building tools for creative teams." intro="I design and develop software for people who work with images, sound and stories." quote="I start each project with a conversation and a sketch." email="hello@example.com" />;
+    case "grouped-projects":return <ProjectsShowcase title="Projects" eyebrow="Selected work" />;
+    case "skills-showcase":return <SkillsShowcase title="Skills" eyebrow="Core focus" />;
+    case "career-showcase":return <ExperienceSection title="Experience" subtitle="Selected roles and independent research." />;
+    case "creative-showcase":return <CreativeShowcase title="Creative Showcase" eyebrow="Clips & posts" />;
+    case "portfolio-contact":return <PortfolioContact heading="Get in touch" email="hello@example.com" address="Bristol, UK" />;
+    case "appointment-booking":return <AppointmentBooking ownerName="Alex Rivera" contactEmail="hello@example.com" />;
+    case "accordion-gallery":return <AccordionGallery  />;
+    case "circular-gallery":return <CircularGallery  />;
+    case "social-icons":return <SocialIcon platform="github" />;
+    case "scroll-curtain":
+      return (
+        <ScrollCurtain zIndex={10} trackHeightClass="h-[150svh]">
+          <div className="grid min-h-screen place-items-center bg-gradient-to-br from-primary/20 to-surface px-6 text-center text-2xl font-bold">
+            Scroll to reveal the next section
+          </div>
+        </ScrollCurtain>
+      );
     case "project-deck":
       return <ProjectDeck label="Selected work" projects={[
         { title: "Orbit", category: "Art direction", image: "" },
@@ -1446,6 +1564,71 @@ export function renderRegistryPreview(id: string): ReactNode {
       return <ComboboxPreview />;
     case "data-table":
       return <DataTablePreview />;
+    case "bento-spotlight":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <BentoSpotlightSection />
+        </div>
+      );
+    case "logo-cloud-marquee":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <LogoCloudMarquee />
+        </div>
+      );
+    case "comparison-pricing":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <ComparisonPricing />
+        </div>
+      );
+    case "newsletter-hero-cta":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border">
+          <NewsletterHeroCta />
+        </div>
+      );
+    case "kpi-metric-grid":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border bg-background p-6">
+          <KpiMetricGrid />
+        </div>
+      );
+    case "activity-feed":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border bg-background p-6">
+          <ActivityFeed />
+        </div>
+      );
+    case "dashboard-shell-block":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border bg-background p-6">
+          <DashboardShellBlock />
+        </div>
+      );
+    case "kanban-board":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border bg-background p-6">
+          <KanbanBoard />
+        </div>
+      );
+    case "settings-billing-panel":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border bg-background p-6">
+          <SettingsBillingPanel />
+        </div>
+      );
+    case "team-members-panel":
+      return (
+        <div className="w-full overflow-hidden rounded-xl border border-border bg-background p-6">
+          <TeamMembersPanel />
+        </div>
+      );
+    case "webgl-shader-orb":
+    case "particle-globe-3d":
+    case "cube-matrix-3d":
+    case "terrain-mesh-3d":
+      return <ThreeSample id={id} />;
     default:
       return (
         <p className="text-sm text-muted-foreground">

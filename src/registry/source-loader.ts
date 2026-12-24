@@ -116,66 +116,14 @@ export const TEMPLATE_ENTRY_MAP: Record<
   string,
   { component: string; importPath: string }
 > = {
-  "real-estate": {
-    component: "RealEstateTemplate",
-    importPath: "@/templates/property/real-estate-template",
-  },
-  "fitness-studio": {
-    component: "FitnessStudioTemplate",
-    importPath: "@/templates/fitness/fitness-studio-template",
-  },
-  "florist": {
-    component: "FloristTemplate",
-    importPath: "@/templates/retail/florist-template",
-  },
-  "conference": {
-    component: "ConferenceTemplate",
-    importPath: "@/templates/events/conference-template",
-  },
-  "dental-clinic": {
-    component: "DentalClinicTemplate",
-    importPath: "@/templates/healthcare/dental-clinic-template",
-  },
-  "homestay-hotel": {
-    component: "HomestayHotelTemplate",
-    importPath: "@/templates/hospitality/homestay-hotel-template",
-  },
-  "developer-portfolio": {
-    component: "DeveloperPortfolioTemplate",
-    importPath: "@/templates/portfolio/developer-portfolio-template",
-  },
-  "saas-landing": {
-    component: "SaasLandingTemplate",
-    importPath: "@/templates/saas/saas-landing-template",
-  },
-  "business-website": {
-    component: "BusinessWebsiteTemplate",
-    importPath: "@/templates/business/business-website-template",
-  },
-  "ecommerce-storefront": {
-    component: "EcommerceStorefrontTemplate",
-    importPath: "@/templates/ecommerce/ecommerce-storefront-template",
-  },
-  "sign-in": {
-    component: "SignInTemplate",
-    importPath: "@/templates/auth/sign-in-template",
-  },
-  "sign-up": {
-    component: "SignUpTemplate",
-    importPath: "@/templates/auth/sign-up-template",
-  },
-  "admin-dashboard": {
-    component: "AdminDashboardTemplate",
-    importPath: "@/templates/dashboard/admin-dashboard-template",
-  },
-  "restaurant-cafe": {
-    component: "RestaurantCafeTemplate",
-    importPath: "@/templates/hospitality/restaurant-cafe-template",
-  },
-  "restaurant-whatsapp": {
-    component: "RestaurantWhatsappTemplate",
-    importPath: "@/templates/hospitality/restaurant-whatsapp-template",
-  },
+  "cinematic-portfolio": { component: "CinematicPortfolio", importPath: "@/templates/interactive/cinematic-portfolio" },
+  "bento-portfolio": { component: "BentoPortfolio", importPath: "@/templates/interactive/bento-portfolio" },
+  "creative-agency": { component: "CreativeAgency", importPath: "@/templates/interactive/creative-agency" },
+  "horizontal-portfolio": { component: "HorizontalPortfolio", importPath: "@/templates/interactive/horizontal-portfolio" },
+  "product-showcase": { component: "ProductShowcase", importPath: "@/templates/interactive/product-showcase" },
+  "motion-portfolio": { component: "MotionPortfolio", importPath: "@/templates/portfolio/motion-portfolio" },
+  "ai-saas-launch": { component: "AiSaasLaunch", importPath: "@/templates/interactive/ai-saas-launch" },
+  "interactive-studio-showcase": { component: "InteractiveStudioShowcase", importPath: "@/templates/interactive/interactive-studio-showcase" },
 };
 
 export async function getTemplateBundleMap(

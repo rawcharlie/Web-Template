@@ -313,6 +313,7 @@ test("Exported app with every registered item type-checks independently", () => 
   const p = create("All"),
     root = path.resolve("node_modules/.webcraft-check-" + crypto.randomUUID());
   p.blocks = Object.keys(library).map(makeBlock);
+  p.blocks.find(b=>b.id==="centered-hero").backdrop = {id:"aurora-background",props:{speed:"1.5"}};
   for (const d of m.exports.editions)
     p.blocks.push(...m.exports.editionProject(d.id, "Test").blocks);
   for (const d of m.exports.pages) p.blocks.push(m.exports.designBlock(d));
@@ -711,7 +712,79 @@ test("Folder sync rolls back on write failure and rejects traversal", async () =
   );
 });
 
-test("Page templates export independently, as selected pages, and as a linked site", async () => {
+test("Animated backgrounds export standalone or behind an existing section", () => {
+  const backgrounds = Object.values(library).filter(i => i.category === "backgrounds");
+  assert.equal(backgrounds.length, 15);
+  const props = { speed:"1.75", intensity:"68", pointer:"off", color:"#7342eb", accent:"#ac3838", base:"#1f2d38" };
+  const hero = makeBlock("centered-hero");
+  const project = create("Backgrounds", "Creative studio", "blank");
+  for (const {id,sourcePath} of backgrounds) {
+    const block = {...makeBlock(id),props};
+    const standalone = example(block).code;
+    assert.ok(standalone.includes("speed={1.75}"),id);
+    const layered = {...hero,backdrop:{id,props}};
+    const output = compose({...project,blocks:[layered]},files);
+    const page = output["src/app/page.tsx"];
+    assert.match(page, /<Block0\/><Backdrop0 fill/);
+    assert.match(page, /wc-block wc-all wc-None wc-backdrop/);
+    assert.match(page, /intensity=\{68\}/);
+    assert.match(page, /#7342eb/);
+    assert.ok(output[sourcePath] && output["src/components/backgrounds/aurora-background.tsx"],id);
+    const saved = archive({...project,blocks:[layered,block]},files,css);
+    assert.ok(saved.some(f=>f.content===standalone),id);
+  }
+});
+
+test("All 15 text effects export editable text, colors, timing and shared rendering code", () => {
+  const effects = Object.values(library).filter(item => item.category === "text");
+  assert.equal(effects.length, 15);
+  for (const { id, sourcePath } of effects) {
+    const props = { text: 'Build "better" | नमस्ते', fontSize: "64", duration: "2.5", color: "#ed1741" };
+    const block = { ...makeBlock(id), props };
+    const { code } = example(block);
+    assert.ok(code.includes(JSON.stringify(props.text)), id);
+    assert.ok(code.includes("fontSize={64}") && code.includes("#ed1741"), id);
+    if (id !== "scroll-reveal") assert.ok(code.includes("duration={2.5}"), id);
+    const bundle = archive({ ...create("Lettering", "Creative studio", "blank"), blocks: [block] }, files, css);
+    assert.ok(bundle.some(f => f.content === code), id);
+    for (const path of [sourcePath, "src/components/text/split-text.tsx"]) {
+      assert.ok(bundle.some(f => f.path.endsWith(path)), path);
+    }
+  }
+});
+
+test("Playground settings survive Studio and ZIP generation", () => {
+  for (const [id, props, expected] of [
+    ["animated-counter", {value:"3820", duration:"2.5", color:"#ed1741", fontSize:"61", prefix:"$"}, ["value={3820}", "duration={2.5}", "#ed1741", '"fontSize":61']],
+    ["fade-in", {Text:"New work", direction:"left", distance:"88"}, ["New work", 'direction={"left"}', "distance={88}"]],
+    ["stagger-list", {"Text 2":"Studio", staggerDelay:"0.8"}, ["Studio","staggerDelay={0.8}"]],
+    ["progress", {value:"42",variant:"success"}, ["value={42}",'variant={"success"}']],
+    ["button", {Text:"Subscribe", size:"xl"}, ["Subscribe",'size={"xl"}']],
+    ["badge", {Text:"Early access",variant:"warning"}, ["Early access",'variant={"warning"}']],
+  ]) {
+    const block={...makeBlock(id), props};
+    const project={...create("Example","Creative studio","blank"), blocks:[block]};
+    const code = example(block).code;
+    for(const token of expected) assert.ok(code.includes(token), code);
+    assert.ok(archive(project,files,css).some(f=>f.content===code),id);
+  }
+  const unsafe = example({...makeBlock("progress"),props:{value:"0} invalid={1"}}).code;
+  assert.ok(unsafe.includes("value={68}"));
+});
+
+test("Manual pages start empty and export without preset content", () => {
+  const { blankPage, sitePages, openPage } = m.exports;
+  const page = blankPage("  My Work  ");
+  assert.deepEqual(page, { title: "My Work", slug: "my-work", blocks: [] });
+  const project = { ...create("Studio", "Creative studio", "blank"), otherPages: [page] };
+  const active = { ...project, ...openPage(sitePages(project), page.slug) };
+  assert.deepEqual(active.blocks, []);
+  const route = archive(active, files, css).find(f => f.path.endsWith("/src/app/my-work/page.tsx"));
+  assert.ok(route);
+  assert.doesNotMatch(route.content, /@\/blocks\//);
+});
+
+test("Legacy page templates export independently, as selected pages, and as a linked site", async () => {
   const {
     templates,
     templateBlocks,

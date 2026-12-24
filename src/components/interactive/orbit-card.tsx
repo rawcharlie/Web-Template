@@ -1,0 +1,4 @@
+"use client"
+import {Panel,type CardProps,type Art} from "@/components/interactive/spotlight-card"
+const artwork:Art=(active,c,transition)=>(<><span className="absolute inset-0" style={{background:"radial-gradient(circle,"+c+"77,transparent 55%)"}}/><span className="absolute left-1/2 top-1/2 size-14 -translate-1/2 rounded-full" style={{background:"radial-gradient(circle at 35% 30%,white,"+c+",#171933)"}}/>{[0,1,2].map(i=><span key={i} className="absolute left-1/2 top-1/2 h-[70px] w-[190px] -translate-1/2 rounded-[50%] border border-white/50" style={{transition,rotate:(active?75:0)+i*55+"deg"}}><span className="absolute left-1/2 top-0 size-2 -translate-1/2 rounded-full bg-white"/></span>)}</>)
+export function OrbitCard(props:CardProps){return <Panel color="#85aaff" art={artwork}  {...props}/>}

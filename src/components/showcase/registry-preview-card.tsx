@@ -2,6 +2,8 @@
 
 import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CardActions, Usage } from "@/studio/actions";
+import Link from "next/link";
+import { supportsPlayground } from "@/studio/playground";
 import { Code2, Eye, Monitor, Moon, Package, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/showcase/copy-button";
@@ -17,6 +19,7 @@ interface RegistryPreviewCardProps {
   item: LibraryItemMetadata;
   sourceCode: string;
   preview: ReactNode;
+  initialTab?: CardTab;
   className?: string;
 }
 
@@ -37,10 +40,11 @@ export function RegistryPreviewCard({
   item,
   sourceCode,
   preview,
+  initialTab="preview",
   className,
 }: RegistryPreviewCardProps) {
   const baseId = useId();
-  const [activeTab, setActiveTab] = useState<CardTab>("preview");
+  const [activeTab, setActiveTab] = useState<CardTab>(initialTab);
   const [viewport, setViewport] = useState<ViewportSize>("desktop");
   const [previewTheme, setPreviewTheme] = useState<PreviewTheme>("system");
   const systemIsDark = useSyncExternalStore(
@@ -153,6 +157,9 @@ export function RegistryPreviewCard({
             </button>
           </div>
 
+          {supportsPlayground(item.id) && (
+            <Link className="text-xs font-medium text-primary hover:underline" href={"/playground?item=" + item.id}>Playground</Link>
+          )}
           <CardActions id={item.id} />
           <CopyButton
             value={sourceCode}

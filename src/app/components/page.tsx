@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default async function ComponentsPage() {
   const components = REGISTRY_ITEMS.filter(
-    ({ category }) => category !== "sections" && category !== "templates",
+    ({ category }) => category !== "backgrounds" && category !== "text" && category !== "sections" && category !== "templates",
   );
   const sourceMap = await getRegistrySourceMap(components);
 

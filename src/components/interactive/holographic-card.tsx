@@ -1,0 +1,4 @@
+"use client"
+import {Panel,type CardProps,type Art} from "@/components/interactive/spotlight-card"
+const artwork:Art=(active,c,transition)=>(<><span className="absolute -inset-1/2" style={{background:"linear-gradient(125deg,#293058, "+c+",#6cdbe5,#fce99f,#f48dcd,#495faf,"+c+")",backgroundSize:"180% 180%",backgroundPosition:active?"var(--px) var(--py)":"20% 60%",transition}}/><span className="absolute inset-0" style={{background:"repeating-linear-gradient(45deg, transparent 0 4px,#ffffff42 5px)"}}/><span className="absolute inset-0 grid place-items-center text-[108px] leading-none text-white/80 mix-blend-overlay" style={{rotate:active?"42deg":"0deg",transition}}>✦</span></>)
+export function HolographicCard(props:CardProps){return <Panel color="#ae89ff" art={artwork} tilt {...props}/>}

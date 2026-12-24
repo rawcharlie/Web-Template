@@ -1,4 +1,5 @@
 ﻿"use client";
+import { REGISTRY_ITEMS } from "@/registry";
 import { BlockCard } from "./block-card";
 import { groupBlocks, familyName } from "./families";
 import { Commands } from "./commands";
@@ -81,7 +82,9 @@ import { reorder, slot, updateText, type DragItem, type Edge } from "./arrange";
 import type { CanvasActions } from "./canvas-tools";
 import "@/app/studio/studio.css";
 import { FolderSyncButton } from "./folder-sync-button";
+import { backgroundIds, isBackground, supportsPlayground } from "./playground";
 import { PageManager } from "./page-manager";
+import { SectionFilters, sectionType } from "@/components/showcase/section-filters";
 import { sitePages, openPage } from "./pages";
 const Editor = dynamic(() => import("./editor"), {
   ssr: false,
@@ -147,9 +150,6 @@ function Desk({
     ],
     size: ["xs", "sm", "md", "lg", "xl", "icon-sm", "icon", "icon-lg"],
   };
-  const [templateId, clearTemplate] = useState(
-    () => new URLSearchParams(location.search).get("template") ?? "",
-  );
   const [link, setLink] = useState<{
     uid: string;
     field: string;
@@ -158,7 +158,6 @@ function Desk({
     picked?: Picked;
   }>();
   const [modal, show] = useState(() => {
-      if (templateId) return "pages";
       const panel = new URLSearchParams(location.search).get("panel");
       return panel === "brand" || panel === "projects" ? panel : "";
     }),
@@ -199,8 +198,6 @@ function Desk({
   }, [notice]);
   const close = () => {
     setLink(undefined);
-    if (templateId) window.history.replaceState(null, "", "/studio");
-    clearTemplate("");
     show("");
     setInsertion(undefined);
   };
@@ -416,10 +413,11 @@ function Desk({
   const saved = w.collections.filter((c) =>
     c.name.toLowerCase().includes(q.trim().toLowerCase()),
   );
-  const matches = (
+  const [sectionFilter, setSectionFilter] = useState("All");
+  const results = (
     filter === "Recent"
-      ? [...new Set(w.recent)].map((id) => library[id])
-      : Object.values(library)
+      ? [...new Set(w.recent)].map((id) => library[id]).filter(i => REGISTRY_ITEMS.includes(i))
+      : REGISTRY_ITEMS
   ).filter(
     (i) =>
       (filter === "All" ||
@@ -431,6 +429,9 @@ function Desk({
         .toLowerCase()
         .includes(q.trim().toLowerCase()),
   );
+  const matches = filter === "sections" && sectionFilter !== "All"
+    ? results.filter(item => sectionType(item.id) === sectionFilter)
+    : results;
   const preview = useMemo(
     () =>
       b && (solo || draft) ? { ...p, blocks: [{ ...b, hidden: false }] } : p,
@@ -606,7 +607,7 @@ function Desk({
                 onChange={(e) => find(e.target.value)}
               />
               <div className="wc-list">
-                {Object.values(library)
+                {REGISTRY_ITEMS
                   .filter((i) =>
                     [i.name, ...i.tags]
                       .join(" ")
@@ -1123,17 +1124,28 @@ function Desk({
                         </select>
                       </label>
                     ))}
-                    <label>
+                    {library[b.id].category==="sections" && <label>
+                      Animated background
+                      <select value={b.backdrop?.id??""} onChange={e=>{
+                        const id=e.target.value;
+                        edit({backdrop:isBackground(id)?{id,props:{}}:undefined})
+                      }}>
+                      <option value="">None</option>
+                      {backgroundIds.map(id=><option key={id} value={id}>{library[id].name}</option>)}
+                      </select>
+                    </label>}
+                    {!b.backdrop && <label>
                       Background
                       <input
                         type="color"
                         value={b.background || "#ffffff"}
                         onChange={(e) => edit({ background: e.target.value })}
                       />
-                    </label>
+                    </label>}
                     <button
                       onClick={() =>
                         edit({
+                          backdrop: undefined,
                           background: undefined,
                           motion: undefined,
                           visibility: undefined,
@@ -1220,6 +1232,15 @@ function Desk({
                 <Bookmark />
                 Save variant
               </button>
+              {supportsPlayground(b.id) && (
+                <Link
+                  href={"/playground?item=" + b.id}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium hover:bg-muted"
+                >
+                  <SlidersHorizontal size={14} />
+                  Tune in Playground ↗
+                </Link>
+              )}
               {(library[b.id].category === "templates" ||
                 b.id === "newsletter-footer") && (
                 <p className="warn">Demo content · review before launch</p>
@@ -1332,14 +1353,13 @@ function Desk({
               <button onClick={() => show("link")}>Back to links</button>
               <PageManager
                 p={p}
-                initial=""
                 select={switchPage}
                 link={(page) => connectPage("/" + page.slug, page)}
               />
             </>
           )}
           {modal === "pages" && (
-            <PageManager p={p} initial={templateId} select={switchPage} />
+            <PageManager p={p} select={switchPage} />
           )}
           {modal === "viewport" && (
             <ViewportSettings
@@ -1403,10 +1423,17 @@ function Desk({
                 <select
                   aria-label="Library category"
                   value={filter}
-                  onChange={(e) => category(e.target.value)}
+                  onChange={(e) => {category(e.target.value); setSectionFilter("All");}}
                 >
                   {Object.entries({
                     All: "All blocks",
+                    text: "Text animations",
+                    backgrounds: "Backgrounds",
+                    interactive: "Cards & Buttons",
+                    effects: "Cursor effects",
+                    galleries: "Image & Galleries",
+                    motion: "Scroll & Motion",
+                    "3d": "3D & WebGL",
                     sections: "Sections",
                     navigation: "Navigation",
                     ui: "UI components",
@@ -1428,9 +1455,12 @@ function Desk({
                   aria-label="Search library"
                   placeholder="Search this category"
                   value={q}
-                  onChange={(e) => search(e.target.value)}
+                  onChange={(e) => {search(e.target.value); setSectionFilter("All");}}
                 />
               </div>
+              {filter === "sections" && (
+                <SectionFilters items={results} value={sectionFilter} onChange={setSectionFilter} />
+              )}
               {filter === "Patterns" ? (
                 <div className="wc-grid">
                   {Object.keys(patterns)

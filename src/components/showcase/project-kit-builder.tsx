@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Download } from "lucide-react";
 import { ThemePreview } from "./theme-presets";
+import { useLiveTokens } from "./live-theme-provider";
 import { CopyButton } from "@/components/showcase/copy-button";
 import {
   buildNextProjectScaffold,
@@ -189,6 +190,7 @@ export function ProjectKitBuilder({
   globalsCss,
   utilsTs,
 }: ProjectKitBuilderProps) {
+  const liveTokens = useLiveTokens();
   const [projectId, setProjectId] = useState(
     projects[0]?.id ?? "blank-starter",
   );
@@ -438,6 +440,22 @@ export function ProjectKitBuilder({
               project you can copy the complete stylesheet instead.
             </p>
             <div className="my-3 flex flex-wrap gap-3">
+              {liveTokens && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (themeId === "custom" && validCustomHex) {
+                      liveTokens.setCustomHex(validCustomHex);
+                    } else {
+                      liveTokens.setPresetId(selectedTheme.id);
+                    }
+                    liveTokens.setRadiusId(selectedRadius.id);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
+                >
+                  Apply live globally
+                </button>
+              )}
               <CopyButton value={override} label="Copy variables" />
               <CopyButton value={bakedCss} label="Copy full globals.css" />
             </div>

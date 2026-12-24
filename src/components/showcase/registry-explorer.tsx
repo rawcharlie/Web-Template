@@ -8,6 +8,9 @@ import { EmptyState } from "@/components/showcase/empty-state";
 import { RegistryPreviewCard } from "@/components/showcase/registry-preview-card";
 import { renderRegistryPreview } from "@/components/showcase/registry-preview-map";
 import { SearchBar } from "@/components/showcase/search-bar";
+import {EffectGallery} from "./text-gallery";
+import { SectionGallery } from "./section-gallery";
+import { SectionFilters, sectionType } from "./section-filters";
 import { cn } from "@/lib/utils";
 import { filterAndRankItems } from "@/registry";
 import type { LibraryCategory, LibraryItemMetadata } from "@/types";
@@ -47,10 +50,22 @@ function RegistryExplorerInner({
     useState<CategoryFilter>(urlCategory ?? initialCategory);
 
   const normalized = query.trim().toLowerCase();
-  const filtered = filterAndRankItems(items, query, activeCategory);
+  const sections = initialCategory === "sections";
+  const interactive = initialCategory === "interactive";
+  const [type, setType] = useState("All");
+  const [interactiveKind, setInteractiveKind] = useState<"all" | "card" | "button">("all");
+  const results = filterAndRankItems(items, query, activeCategory);
+  const filtered =
+    sections && type !== "All"
+      ? results.filter((item) => sectionType(item.id) === type)
+      : interactive && interactiveKind !== "all"
+        ? results.filter((item) => item.id.endsWith(`-${interactiveKind}`))
+        : results;
 
   const resetFilters = () => {
     setQuery("");
+    setType("All");
+    setInteractiveKind("all");
     setActiveCategory(initialCategory);
   };
 
@@ -60,9 +75,46 @@ function RegistryExplorerInner({
         <div className="space-y-3">
           <SearchBar
             value={query}
-            onChange={setQuery}
-            placeholder={showCategoryFilters ? "Search components" : `Search ${initialCategory}`}
+            onChange={(text) => {setQuery(text); if (sections) setType("All");}}
+            placeholder={sections ? "Search sections, e.g. pricing" : showCategoryFilters ? "Search components" : `Search ${initialCategory}`}
           />
+          {sections && <SectionFilters items={results} value={type} onChange={setType} />}
+          {interactive && (
+            <div
+              role="group"
+              aria-label="Filter interactive components"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {(
+                [
+                  { value: "all", label: `All (${results.length})` },
+                  {
+                    value: "card",
+                    label: `Interactive Cards (${results.filter((i) => i.id.endsWith("-card")).length})`,
+                  },
+                  {
+                    value: "button",
+                    label: `Premium Buttons (${results.filter((i) => i.id.endsWith("-button")).length})`,
+                  },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={interactiveKind === opt.value}
+                  onClick={() => setInteractiveKind(opt.value)}
+                  className={cn(
+                    "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    interactiveKind === opt.value
+                      ? "border-primary bg-primary-muted text-primary"
+                      : "border-border bg-surface text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {showCategoryFilters && (
             <div
@@ -96,7 +148,7 @@ function RegistryExplorerInner({
         {filtered.length === 0 ? (
           <EmptyState
             icon={SearchX}
-            title="No matching components found"
+            title={sections ? "No matching sections" : "No matching components found"}
             description={
               normalized
                 ? `No items matched "${query.trim()}" in the selected category.`
@@ -105,6 +157,16 @@ function RegistryExplorerInner({
             actionLabel="Reset filters"
             onAction={resetFilters}
           />
+        ) : initialCategory === "text" ||
+          initialCategory === "backgrounds" ||
+          initialCategory === "interactive" ||
+          initialCategory === "effects" ||
+          initialCategory === "galleries" ||
+          initialCategory === "motion" ||
+          initialCategory === "3d" ? (
+          <EffectGallery items={filtered} sourceMap={sourceMap} />
+        ) : sections ? (
+          <SectionGallery items={filtered} sourceMap={sourceMap} />
         ) : (
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,34rem),1fr))] items-start gap-6">
             {filtered.map((item) => (

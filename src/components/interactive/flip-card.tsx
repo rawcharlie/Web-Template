@@ -1,0 +1,4 @@
+"use client"
+import {Panel,type CardProps,type Art} from "@/components/interactive/spotlight-card"
+const artwork:Art=(active,c,transition)=>(<><span className="absolute inset-0" style={{background:"linear-gradient(30deg,#301e36,"+c+")"}}/><span className="absolute left-[33%] top-[18%] size-32 rounded-full bg-[#ffefc2]" style={{transition,scale:active?"1.16":"1"}}/>{Array.from({length:10},(_,i)=><span key={i} className="absolute -left-[15%] h-40 w-[140%] rounded-[50%] border-t-2 border-amber-50/60 bg-rose-950" style={{top:43+i*4+"%",rotate:i*2-9+"deg"}}/>)}</>)
+export function FlipCard(props:CardProps){return <Panel color="#ff9976" art={artwork} flip {...props}/>}

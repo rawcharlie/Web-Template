@@ -13,7 +13,27 @@ interface Project {
 export interface ProjectDeckProps {
   projects: Project[];
   label?: string;
+  size?: "default" | "lg";
+  activeIndex?: number;
+  onSelectIndex?: (index: number) => void;
 }
+
+const SIZE_STYLES = {
+  default: {
+    wrapper: "max-w-md",
+    stage: "h-60",
+    cardHeight: "h-51",
+    cardPadding: "p-5",
+    title: "text-3xl",
+  },
+  lg: {
+    wrapper: "max-w-none",
+    stage: "h-[185px] @sm:h-[230px] @2xl:h-[400px]",
+    cardHeight: "h-[154px] @sm:h-[196px] @2xl:h-[352px]",
+    cardPadding: "p-4 @2xl:p-8",
+    title: "text-2xl @sm:text-3xl @2xl:text-5xl",
+  },
+} as const;
 
 const palettes = [
   ["#222053", "#a59aff", "#f2c5ff"],
@@ -24,23 +44,30 @@ const palettes = [
 export function ProjectDeck({
   projects,
   label = "Featured work",
+  size = "default",
+  activeIndex,
+  onSelectIndex,
 }: ProjectDeckProps) {
   const [position, setPosition] = useState(0);
   const reduce = useReducedMotion();
   const count = projects.length;
   if (!count) return null;
-  const current = position % count;
+  const styles = SIZE_STYLES[size];
+  const resolved = activeIndex !== undefined ? activeIndex : position;
+  const current = ((resolved % count) + count) % count;
   function move(step: number) {
-    setPosition((value) => (value + step + count) % count);
+    const next = (current + step + count) % count;
+    setPosition(next);
+    onSelectIndex?.(next);
   }
 
   return (
     <section
       aria-label={label}
       aria-roledescription="carousel"
-      className="mx-auto w-full max-w-md"
+      className={`mx-auto w-full ${styles.wrapper}`}
     >
-      <div className="relative isolate h-60 overflow-hidden">
+      <div className={`relative isolate overflow-hidden ${styles.stage}`}>
         {projects.map((project, i) => {
           const depth = (i - current + count) % count;
           if (depth > 2) return null;
@@ -61,7 +88,7 @@ export function ProjectDeck({
                 background: base,
                 transformOrigin: "top",
               }}
-              className="absolute inset-x-0 bottom-0 h-51 overflow-hidden rounded-2xl text-white"
+              className={`absolute inset-x-0 bottom-0 overflow-hidden rounded-2xl text-white ${styles.cardHeight}`}
             >
               <motion.div
                 key={depth === 0 ? "front" : "back"}
@@ -73,7 +100,7 @@ export function ProjectDeck({
                   if (Math.abs(info.offset.x) > 42)
                     move(info.offset.x < 0 ? 1 : -1);
                 }}
-                className="relative flex h-full touch-pan-y select-none flex-col justify-between overflow-hidden p-5"
+                className={`relative flex h-full touch-pan-y select-none flex-col justify-between overflow-hidden ${styles.cardPadding}`}
                 style={{
                   background: base,
                   cursor: count > 1 ? "grab" : "auto",
@@ -126,7 +153,9 @@ export function ProjectDeck({
                 <span className="relative w-fit rounded-full bg-black/40 px-3 py-1 text-xs">
                   {project.category}
                 </span>
-                <h3 className="relative break-words text-3xl font-semibold tracking-tight drop-shadow-md">
+                <h3
+                  className={`relative break-words font-semibold tracking-tight drop-shadow-md ${styles.title}`}
+                >
                   {project.title}
                 </h3>
               </motion.div>

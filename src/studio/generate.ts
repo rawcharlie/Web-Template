@@ -9,6 +9,7 @@ import {
   type Project,
 } from "./model";
 import { effectsSource, styles } from "./effects";
+import { bounded, counterStyle, ranges, supportsPlayground } from "./playground";
 import { designExample, sitePages, openPage, safeLink } from "./pages";
 export { safeLink } from "./pages";
 import { buildNextProjectScaffold } from "@/lib/project-scaffold";
@@ -144,6 +145,14 @@ export function example(b: Block, p?: Project, linked = false) {
       }
     : {};
   // Only parse our trusted registry literals. Insert user text as JS string expressions once.
+  const controls = supportsPlayground(b.id) ? ranges[b.id] : undefined;
+  if (controls) {
+    jsx = jsx.replace(/(\w+)=\{(\d+(?:\.\d+)?)\}/g, (literal, key, value) => {
+      const spec = controls[key];
+      if (!spec) return literal;
+      return key + "={" + bounded(add(key, value), value, spec) + "}";
+    });
+  }
   jsx = jsx.replace(
     /(\w+)(=|:\s*)"([^"]*)"|>([^<>{}\n][^<>{}]*?)</g,
     (m, key, sep, value, text) => {
@@ -227,6 +236,11 @@ export function example(b: Block, p?: Project, linked = false) {
     );
     const brand = resolveDestination(p, b.props.brandHref ?? "/");
     jsx = `<${pill ? "PillNavbar" : "MinimalNavbar"} brand={${b.props.brand !== undefined ? json(b.props.brand) : "siteConfig.name"}} brandHref={${json(brand && safeLink(brand) ? brand : "/")}} links={${json(items)}} ${pill ? "currentHref={" + json("/" + (p.activePage?.slug ?? "")) + "}" : ""} ${cta ? "ctaLabel={" + json(b.props.ctaLabel ?? fields.ctaLabel) + "} ctaHref={" + json(cta) + "}" : ""} />`;
+  }
+  if (b.id === "animated-counter" && (b.props.fontSize || b.props.color)) {
+    add("fontSize", "72");
+    add("color", "#5085ff");
+    jsx = "<div style={" + json(counterStyle(b.props)) + "}>" + jsx + "</div>";
   }
   const names = new Set(
     [...jsx.replace(/"(?:\\.|[^"\\])*"/g, "").matchAll(/<([A-Z]\w*)/g)].map(
@@ -333,12 +347,24 @@ export function compose(p: Project, files: Files) {
   const parts: Files = {};
   const imports: string[] = [],
     elements: string[] = [];
+  const backdropImports:string[]=[];
   visible.forEach((b, i) => {
     parts["src/blocks/" + keyOf(b) + ".tsx"] =
       b.code ?? example(b, p, true).code;
     imports.push(`import Block${i} from "@/blocks/${keyOf(b)}"`);
+    let backdrop="";
+    if(b.backdrop){
+      const {id,props}=b.backdrop;
+      const {jsx}=example({id,props,uid:b.uid,hidden:false,space:0,anchor:""});
+      const component=jsx.match(/^<(\w+)/)?.[1];
+      if(!component)throw Error("Missing background component");
+      const dependency = `import { ${component} as Backdrop${i} } from "${alias(library[id].sourcePath)}"`;
+      backdropImports.push(dependency);
+      imports.push(dependency);
+      backdrop=jsx.replace(/^<\w+/,`<Backdrop${i} fill`);
+    }
     elements.push(
-      `<div data-layer={${json(b.uid)}} id={${json(b.anchor || undefined)}} className="wc-block wc-${(b.visibility || "All").toLowerCase()} wc-${b.motion || "None"}" data-bg={${json(b.background)}} style={{animationDuration:"${b.duration ?? 600}ms",animationDelay:"${b.delay ?? 0}ms",animationFillMode:"both",paddingBlock:${b.space},"--mobile-space":"${b.mobileSpace ?? b.space}px","--block-bg":${json(b.background)},textAlign:${json(b.align && b.align !== "Default" ? b.align.toLowerCase() : undefined)}} as React.CSSProperties}><Block${i}/></div>`,
+      `<div data-layer={${json(b.uid)}} id={${json(b.anchor || undefined)}} className="wc-block wc-${(b.visibility || "All").toLowerCase()} wc-${b.motion || "None"}${backdrop?" wc-backdrop":""}" data-bg={${json(b.background)}} style={{animationDuration:"${b.duration ?? 600}ms",animationDelay:"${b.delay ?? 0}ms",animationFillMode:"both",paddingBlock:${b.space},"--mobile-space":"${b.mobileSpace ?? b.space}px","--block-bg":${json(b.background)},textAlign:${json(b.align && b.align !== "Default" ? b.align.toLowerCase() : undefined)}} as React.CSSProperties}><Block${i}/>${backdrop}</div>`,
     );
   });
   const config = site(p);
@@ -377,7 +403,7 @@ ${elements.join("\n")}
     ...parts,
     ...gather(
       { ...resolved, "src/config/site.ts": parts["src/config/site.ts"] },
-      Object.values(parts).filter((_, i) => i < visible.length),
+      [...Object.values(parts).slice(0,visible.length), ...backdropImports],
     ),
   };
 }

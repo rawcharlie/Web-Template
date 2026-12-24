@@ -20,7 +20,7 @@ const covers = [
   ["#d0efa0", "#329886", "#143835"],
 ];
 
-function Poster({ index }: { index: number }) {
+export function Poster({ index }: { index: number }) {
   const [paper, ink, shadow] = covers[index % covers.length];
   return (
     <svg

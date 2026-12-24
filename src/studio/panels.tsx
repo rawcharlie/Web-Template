@@ -1,4 +1,5 @@
 "use client";
+import { REGISTRY_ITEMS } from "@/registry";
 import { snapshot, priorData, track } from "./identity";
 import { BrandStudio } from "./brand-studio";
 import { editions, editionProject } from "./editions";
@@ -12,7 +13,6 @@ import { sitePages, selectedSite } from "./pages";
 import {
   integrations,
   checklist,
-  library,
   create,
   kits,
   warnings,
@@ -96,7 +96,7 @@ export function Projects({ w, close }: Props) {
                 </option>
               ))}
             </optgroup>
-            {Object.values(library)
+            {REGISTRY_ITEMS
               .filter((i) => i.category === "templates")
               .map((i) => (
                 <option key={i.id} value={i.id}>
