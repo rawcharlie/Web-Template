@@ -1,3 +1,13 @@
+import { ClickSparks } from "@/components/effects/click-sparks";
+import { PixelTrail } from "@/components/effects/pixel-trail";
+import { OrbitCursor } from "@/components/effects/orbit-cursor";
+import { InkRipple } from "@/components/effects/ink-ripple";
+import { CoverFlow } from "@/components/galleries/cover-flow";
+import { ExpandingStrip } from "@/components/galleries/expanding-strip";
+import { LightboxGrid } from "@/components/galleries/lightbox-grid";
+import { FilmReel } from "@/components/galleries/film-reel";
+import { FoldGallery } from "@/components/galleries/fold-gallery";
+import { ZoomCanvas } from "@/components/galleries/zoom-canvas";
 import type { EffectId, GalleryId } from "@/studio/playground";
 import { example } from "@/studio/generate";
 import { BlobCursor } from "@/components/effects/blob-cursor";
@@ -32,6 +42,26 @@ export function CreativeSample({
     }).fields;
 
   switch (id) {
+    case "click-sparks":
+      return <ClickSparks title={p.title} color={p.color} />;
+    case "pixel-trail":
+      return <PixelTrail title={p.title} color={p.color} />;
+    case "orbit-cursor":
+      return <OrbitCursor title={p.title} color={p.color} />;
+    case "ink-ripple":
+      return <InkRipple title={p.title} color={p.color} />;
+    case "cover-flow":
+      return <CoverFlow title={p.title} color={p.color} />;
+    case "expanding-strip":
+      return <ExpandingStrip title={p.title} color={p.color} />;
+    case "lightbox-grid":
+      return <LightboxGrid title={p.title} color={p.color} />;
+    case "film-reel":
+      return <FilmReel title={p.title} color={p.color} />;
+    case "fold-gallery":
+      return <FoldGallery title={p.title} color={p.color} />;
+    case "zoom-canvas":
+      return <ZoomCanvas title={p.title} color={p.color} />;
     case "blob-cursor":
       return (
         <BlobCursor

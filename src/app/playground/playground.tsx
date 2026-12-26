@@ -517,7 +517,7 @@ export function Playground({ id }: { id: PlaygroundId }) {
                   key={animated ? replay + signature : id}
                   className={
                     "relative max-w-full min-w-0 wrap-anywhere " +
-                    (id === "progress" ? "w-full max-w-sm" : "")
+                    (id === "progress" ? "w-full max-w-sm" : effect || gallery || motionItem || creativeNav ? "w-full" : "")
                   }
                 >
                   <Sample id={id} p={values} />

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { NavIcon } from "@/components/showcase/nav-icon";
 import {
   LIBRARY_NAVIGATION,
-  getCategoryCount,
+  getCategoryCount, getSectionCount,
   getTotalItemCount,
 } from "@/registry";
 
@@ -50,7 +50,7 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
             item.href === "/"
               ? pathname === "/"
               : pathname === item.href || pathname.startsWith(`${item.href}/`);
-          const count = item.category ? getCategoryCount(item.category) : null;
+          const count = item.href==="/application-ui" || item.href==="/sections" ? getSectionCount(item.href==="/application-ui") : item.category ? getCategoryCount(item.category) : null;
 
           return (
             <li key={item.href}>

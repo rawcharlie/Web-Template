@@ -20,6 +20,7 @@ import {
   type ThemePreset,
 } from "@/lib/theme-presets";
 import { cn } from "@/lib/utils";
+import { useTemplateDownload } from "./use-template-download";
 import { createZipBlob, type ZipFileEntry } from "@/lib/zip";
 
 export interface ProjectKitOption {
@@ -30,7 +31,7 @@ export interface ProjectKitOption {
   entryImportPath?: string;
   setupSteps?: string[];
   dependencies: string[];
-  bundleFiles: ZipFileEntry[];
+  bundlePaths: string[];
 }
 
 interface ProjectKitBuilderProps {
@@ -219,7 +220,8 @@ export function ProjectKitBuilder({
     selectedRadius,
   );
 
-  const buildArchiveFiles = (): ZipFileEntry[] => {
+  const { download, busy, error } = useTemplateDownload(selectedProject.id);
+  const buildArchiveFiles = (bundleFiles: ZipFileEntry[]): ZipFileEntry[] => {
     const folderName = `webcraft-${selectedProject.id}-${selectedTheme.id}`;
     const filesMap = new Map<string, string>();
     const put = (relPath: string, content: string) => {
@@ -263,9 +265,16 @@ export function ProjectKitBuilder({
       put("src/sections/README.md", "Paste website sections here.\n");
       put("src/templates/README.md", "Paste full templates here.\n");
     } else {
-      for (const entry of selectedProject.bundleFiles) {
+      for (const entry of bundleFiles) {
         const stripped = entry.path.replace(/^[^/]+\//, "");
-        if (["README.md", "src/app/globals.css", "src/app/page.tsx", "src/app/layout.tsx"].includes(stripped)) {
+        if (
+          [
+            "README.md",
+            "src/app/globals.css",
+            "src/app/page.tsx",
+            "src/app/layout.tsx",
+          ].includes(stripped)
+        ) {
           continue;
         }
         put(stripped, entry.content);
@@ -293,7 +302,12 @@ export function ProjectKitBuilder({
       }));
   };
 
-  const archivePreviewFiles = buildArchiveFiles();
+  const archivePreviewFiles = buildArchiveFiles(
+    selectedProject.bundlePaths.map((path) => ({
+      path: "preview/" + path,
+      content: "",
+    })),
+  );
   const previewFileList = archivePreviewFiles.map((file) =>
     file.path.replace(/^[^/]+\//, ""),
   );
@@ -304,8 +318,8 @@ export function ProjectKitBuilder({
     previewFileList,
   );
 
-  const handleDownload = () => {
-    const blob = createZipBlob(archivePreviewFiles);
+  const handleDownload = (files: ZipFileEntry[]) => {
+    const blob = createZipBlob(buildArchiveFiles(files));
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -486,11 +500,15 @@ export function ProjectKitBuilder({
               </select>
               <button
                 type="button"
-                onClick={handleDownload}
+                disabled={busy}
+                aria-busy={busy}
+                onClick={() => download(handleDownload)}
                 className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
               >
                 {downloaded ? <Check size={16} /> : <Download size={16} />}
-                {downloaded ? "Downloaded" : "Download ZIP"}
+                {busy
+                  ? "Preparing…"
+                  : error || (downloaded ? "Downloaded" : "Download ZIP")}
               </button>
               <CopyButton value={aiPromptText} label="Copy AI prompt" />
             </div>

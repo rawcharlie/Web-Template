@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { CopyButton } from "@/components/showcase/copy-button";
 import { recommendComponents, getComponentHref } from "@/lib/ai-discovery";
+import { directions, directionNames } from "@/studio/directions";
 import { MCP_TOOLS } from "@/lib/mcp-manifest";
 import { supportsPlayground } from "@/studio/playground";
 import { REGISTRY_ITEMS } from "@/registry";
@@ -37,6 +38,7 @@ export function AiKitWorkbench() {
     () => "http://localhost:3000",
   );
 
+  const [skill, setSkill] = useState<keyof typeof directions>("Minimal");
   const rec = recommendComponents(intent, 6, origin);
   const mcpConfigJson = JSON.stringify(
     {
@@ -137,6 +139,37 @@ export function AiKitWorkbench() {
           </div>
         </div>
 
+        <details className="rounded-xl border border-border p-4">
+          <summary className="cursor-pointer font-semibold">
+            Design skills · prepare an agent brief
+          </summary>
+          <select
+            className="my-3 rounded-lg border border-border bg-surface p-2"
+            aria-label="Design skill"
+            value={skill}
+            onChange={(e) =>
+              setSkill(e.target.value as keyof typeof directions)
+            }
+          >
+            {directionNames.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+          <p className="mb-3 text-sm">{directions[skill].brief}</p>
+          <CopyButton
+            label="Copy agent brief"
+            value={[
+              "Build: " + intent,
+              "Direction: " + skill,
+              directions[skill].brief,
+              "Brand settings: " + JSON.stringify(directions[skill].settings),
+              "Use get_component_metadata to inspect these WebCraft blocks: " +
+                directions[skill].sections.join(", "),
+              "Relevant components: " + rec.items.map((i) => i.id).join(", "),
+              "Reuse existing components. Check keyboard navigation, contrast, reduced motion and mobile layout. Keep changes scoped to the request.",
+            ].join("\n")}
+          />
+        </details>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {rec.items.map((item) => (
             <div
@@ -222,8 +255,8 @@ export function AiKitWorkbench() {
           </div>
           <p className="text-sm text-muted-foreground">
             Connect Cursor, Claude Desktop, or Antigravity directly to your live{" "}
-            <code className="font-mono text-foreground">/api/mcp</code>{" "}
-            endpoint for real-time registry search and token discovery.
+            <code className="font-mono text-foreground">/api/mcp</code> endpoint
+            for real-time registry search and token discovery.
           </p>
           <pre className="overflow-x-auto rounded-xl border border-border bg-surface p-4 font-mono text-xs leading-6 text-foreground">
             <code>{mcpConfigJson}</code>

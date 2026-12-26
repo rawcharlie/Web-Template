@@ -4,9 +4,9 @@ import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CardActions, Usage } from "@/studio/actions";
 import Link from "next/link";
 import { supportsPlayground } from "@/studio/playground";
-import { Code2, Eye, Monitor, Moon, Package, Sun } from "lucide-react";
+import { Code2, Eye, Monitor, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CopyButton } from "@/components/showcase/copy-button";
+import { SourceFiles } from "./source-files";
 import { SetupStepsBox } from "@/components/showcase/setup-steps-box";
 import {
   ViewportToggle,
@@ -15,9 +15,10 @@ import {
 } from "@/components/showcase/viewport-toggle";
 import type { LibraryItemMetadata } from "@/types";
 
+import type { DirectionName } from "@/studio/directions";
 interface RegistryPreviewCardProps {
+  direction?: DirectionName;
   item: LibraryItemMetadata;
-  sourceCode: string;
   preview: ReactNode;
   initialTab?: CardTab;
   className?: string;
@@ -38,9 +39,9 @@ function getPrefersDarkSnapshot() {
 
 export function RegistryPreviewCard({
   item,
-  sourceCode,
   preview,
-  initialTab="preview",
+  initialTab = "preview",
+  direction,
   className,
 }: RegistryPreviewCardProps) {
   const baseId = useId();
@@ -112,7 +113,9 @@ export function RegistryPreviewCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div className="min-w-0 space-y-1">
-          <h2 className="text-base font-semibold text-foreground">{item.name}</h2>
+          <h2 className="text-base font-semibold text-foreground">
+            {item.name}
+          </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -158,14 +161,14 @@ export function RegistryPreviewCard({
           </div>
 
           {supportsPlayground(item.id) && (
-            <Link className="text-xs font-medium text-primary hover:underline" href={"/playground?item=" + item.id}>Playground</Link>
+            <Link
+              className="text-xs font-medium text-primary hover:underline"
+              href={"/playground?item=" + item.id}
+            >
+              Playground
+            </Link>
           )}
-          <CardActions id={item.id} />
-          <CopyButton
-            value={sourceCode}
-            label="Copy source"
-            copiedLabel="Copied"
-          />
+          <CardActions id={item.id} direction={direction} />
         </div>
       </div>
 
@@ -222,23 +225,12 @@ export function RegistryPreviewCard({
               <SetupStepsBox steps={item.setupSteps} />
             </div>
           )}
-          <Usage id={item.id} />
-          <div className="space-y-2 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <code className="font-mono text-xs text-muted-foreground">
-                {item.sourcePath}
-              </code>
-              {item.dependencies.length > 0 && (
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Package className="size-3.5" aria-hidden="true" />
-                  {item.dependencies.join(", ")}
-                </span>
-              )}
-            </div>
-            <pre className="max-h-96 overflow-auto rounded-lg border border-border bg-surface-elevated p-3.5 font-mono text-xs leading-6 text-foreground">
-              <code>{sourceCode}</code>
-            </pre>
-          </div>
+          <Usage id={item.id} direction={direction} />
+          <SourceFiles
+            key={item.id + (direction ?? "")}
+            item={item}
+            direction={direction}
+          />
         </div>
       )}
     </article>

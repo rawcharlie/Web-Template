@@ -73,3 +73,10 @@ Add approval history, a handover checklist and deployment previews. Export a sam
 ## 7. Cloud and collaboration
 
 Add optional accounts, version history and team roles. Test two accounts and two devices. Verify offline edits, conflict resolution, permission revocation, project isolation and restoration of an earlier version. Keep local export available.
+
+## Phase 4 — Professional client workflow — implemented
+
+1. **Client-editable content**: In **Projects → Client workflow** (or **Commands → Client workflow & localization**), download the offline `review-copy.html` form containing unlocked copy fields (excluding custom code, links and private notes), upload the returned `copy-changes.json`, review inline diffs and apply.
+2. **Staging and branching**: Create an independent staging draft (`stageProject`), check live sync/conflict status (`branchStatus`), discard safely (`discardStage`) or promote changes back to the original project (`promote`) while saving an automatic snapshot.
+3. **AI design skills**: Open **Commands → AI design skills** (or **Brand → Design styles** and **Block library**) to preview and apply coordinated direction presets, insert missing recommended sections (`suggestions`), copy project-aware skill prompts (`designSkillPrompt`) or jump to `/ai-kit`.
+4. **Localization**: Clone any page into a localized route (`localizePage`) using quick locale presets or BCP-47 codes, switch between localized routes in **Pages** or **Client workflow**, and export pages with `lang="..."` (plus automatic `dir="rtl"` for RTL locales like `ar`, `he`, `ur`, `fa`).

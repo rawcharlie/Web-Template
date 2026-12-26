@@ -19,7 +19,13 @@ import {
 import { pattern, patterns } from "./patterns";
 import { kits } from "./model";
 import { Review } from "./review";
-import { ElementPanel, Health, Details, ImportBlock } from "./tools";
+import {
+  ElementPanel,
+  Health,
+  Details,
+  ImportBlock,
+  AiDesignSkills,
+} from "./tools";
 import type { Picked, Audit } from "./effects";
 import { useMemo, useEffect, useState, useRef } from "react";
 import Link from "next/link";
@@ -47,7 +53,14 @@ import {
   Bookmark,
 } from "lucide-react";
 import { CopyButton } from "@/components/showcase/copy-button";
-import { Projects, Brand, Connections, Delivery, saveFile } from "./panels";
+import {
+  Projects,
+  Brand,
+  Connections,
+  Delivery,
+  ClientTools,
+  saveFile,
+} from "./panels";
 import {
   priorData,
   personal,
@@ -67,6 +80,7 @@ import {
 } from "./store";
 import {
   makeBlock,
+  sectionBlock,
   theme,
   library,
   toggle,
@@ -84,7 +98,14 @@ import "@/app/studio/studio.css";
 import { FolderSyncButton } from "./folder-sync-button";
 import { backgroundIds, isBackground, supportsPlayground } from "./playground";
 import { PageManager } from "./page-manager";
-import { SectionFilters, sectionType } from "@/components/showcase/section-filters";
+import type { Playback } from "./motion-plan";
+import { suggestions } from "./recommendations";
+import { Timeline } from "./timeline";
+import { readDirection, directionNames, directions } from "./directions";
+import {
+  SectionFilters,
+  sectionType,
+} from "@/components/showcase/section-filters";
 import { sitePages, openPage } from "./pages";
 const Editor = dynamic(() => import("./editor"), {
   ssr: false,
@@ -150,6 +171,7 @@ function Desk({
     ],
     size: ["xs", "sm", "md", "lg", "xl", "icon-sm", "icon", "icon-lg"],
   };
+  const [playback, sendPlayback] = useState<Playback>();
   const [link, setLink] = useState<{
     uid: string;
     field: string;
@@ -175,8 +197,11 @@ function Desk({
     [notice, say] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const [draft, stage] = useState<Block | undefined>(() => {
-    const item = new URLSearchParams(location.search).get("item");
-    return item && Object.hasOwn(library, item) ? makeBlock(item) : undefined;
+    const params = new URLSearchParams(location.search);
+    const item = params.get("item");
+    return item && Object.hasOwn(library, item)
+      ? sectionBlock(item, readDirection(params.get("style")))
+      : undefined;
   });
   useEffect(() => {
     const query = new URLSearchParams(location.search);
@@ -414,9 +439,13 @@ function Desk({
     c.name.toLowerCase().includes(q.trim().toLowerCase()),
   );
   const [sectionFilter, setSectionFilter] = useState("All");
+  const { style: recommendedStyle, picks: suggested } = suggestions(p, b);
+  const mobileWidth = Math.min(390, (p.breakpoint ?? 640) - 1);
   const results = (
     filter === "Recent"
-      ? [...new Set(w.recent)].map((id) => library[id]).filter(i => REGISTRY_ITEMS.includes(i))
+      ? [...new Set(w.recent)]
+          .map((id) => library[id])
+          .filter((i) => REGISTRY_ITEMS.includes(i))
       : REGISTRY_ITEMS
   ).filter(
     (i) =>
@@ -429,9 +458,10 @@ function Desk({
         .toLowerCase()
         .includes(q.trim().toLowerCase()),
   );
-  const matches = filter === "sections" && sectionFilter !== "All"
-    ? results.filter(item => sectionType(item.id) === sectionFilter)
-    : results;
+  const matches =
+    filter === "sections" && sectionFilter !== "All"
+      ? results.filter((item) => sectionType(item.id) === sectionFilter)
+      : results;
   const preview = useMemo(
     () =>
       b && (solo || draft) ? { ...p, blocks: [{ ...b, hidden: false }] } : p,
@@ -462,18 +492,27 @@ function Desk({
   return (
     <>
       <header className="wc-row wc-top">
-        <Link href="/components" title="Return to registry" className="wc-word">
+        <Link
+          href="/components"
+          title="Return to registry"
+          aria-label="WebCraft Studio · Return to registry"
+          className="wc-word"
+        >
           <Layers /> WebCraft <span>Studio</span>
         </Link>
         <button
+          aria-label="Commands"
           title="Commands (Ctrl or ⌘ + K)"
           onClick={() => show("commands")}
         >
-          <Command /> Commands
+          <Command /> <span className="wc-mobile-label">Commands</span>
         </button>
-        <button onClick={() => show("projects")}>
-          <FolderOpen />
-          Projects
+        <button
+          aria-label="Projects"
+          title="Projects"
+          onClick={() => show("projects")}
+        >
+          <FolderOpen /> <span className="wc-mobile-label">Projects</span>
         </button>
         {w.projects.length === 1 ? (
           <span className="wc-project-name" title={p.name}>
@@ -488,6 +527,7 @@ function Desk({
             {w.projects.map((x) => (
               <option key={x.uid} value={x.uid}>
                 {x.name}
+                {x.branch ? " · Staging" : ""}
               </option>
             ))}
           </select>
@@ -513,9 +553,9 @@ function Desk({
         >
           {dark ? <Sun /> : <Moon />}
         </button>
-        <button onClick={() => show("brand")}>
+        <button aria-label="Brand" title="Brand" onClick={() => show("brand")}>
           <Palette />
-          Brand
+          <span className="wc-mobile-label">Brand</span>
         </button>
         <FolderSyncButton
           key={p.uid}
@@ -607,28 +647,26 @@ function Desk({
                 onChange={(e) => find(e.target.value)}
               />
               <div className="wc-list">
-                {REGISTRY_ITEMS
-                  .filter((i) =>
-                    [i.name, ...i.tags]
-                      .join(" ")
-                      .toLowerCase()
-                      .includes(findBlock.trim().toLowerCase()),
-                  )
-                  .map((i) => (
-                    <button
-                      key={i.id}
-                      draggable
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData("text/plain", i.name);
-                        start({ source: "library", id: i.id });
-                      }}
-                      onDragEnd={() => start(undefined)}
-                      onClick={() => insert([makeBlock(i.id)])}
-                    >
-                      <Plus />
-                      {i.name}
-                    </button>
-                  ))}
+                {REGISTRY_ITEMS.filter((i) =>
+                  [i.name, ...i.tags]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(findBlock.trim().toLowerCase()),
+                ).map((i) => (
+                  <button
+                    key={i.id}
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData("text/plain", i.name);
+                      start({ source: "library", id: i.id });
+                    }}
+                    onDragEnd={() => start(undefined)}
+                    onClick={() => insert([makeBlock(i.id)])}
+                  >
+                    <Plus />
+                    {i.name}
+                  </button>
+                ))}
               </div>
             </details>
           )}
@@ -747,7 +785,7 @@ function Desk({
               [
                 ["Fill", 0, Monitor],
                 ["Tablet", 768, Tablet],
-                ["Mobile", 390, Smartphone],
+                ["Mobile", mobileWidth, Smartphone],
               ] as const
             ).map(([label, size, Icon]) => (
               <button
@@ -782,6 +820,7 @@ function Desk({
           {preview.blocks.some((x) => !x.hidden) ? (
             <Preview
               key={p.activePage?.slug ?? ""}
+              playback={playback?.uid === b?.uid ? playback : undefined}
               onNavigate={(href) => {
                 if (draft || solo) {
                   say("Return to the full page to follow links.");
@@ -909,6 +948,8 @@ function Desk({
                 <ElementPanel
                   b={b}
                   pick={picked}
+                  breakpoint={p.breakpoint ?? 640}
+                  previewMobile={() => resize(mobileWidth)}
                   edit={edit}
                   close={() => {
                     pick(undefined);
@@ -992,7 +1033,12 @@ function Desk({
                     ) : (
                       Object.entries(eg.fields).map(([k, v]) => (
                         <label key={k}>
-                          {k.replace(/([A-Z])/g, " $1")}
+                          {k
+                            .replace(/([A-Z])/g, " $1")
+                            .trim()
+                            .replace(/href/gi, "destination")
+                            .replace(/cta/gi, "Action")
+                            .replace(/^./, (s) => s.toUpperCase())}
                           {b.id === "button" && choices[k] ? (
                             <select
                               value={b.props[k] ?? v}
@@ -1047,6 +1093,36 @@ function Desk({
                   </details>
                   <details open>
                     <summary>Layout</summary>
+                    <Timeline
+                      block={b}
+                      edit={edit}
+                      key={b.uid}
+                      send={sendPlayback}
+                    />
+                    {library[b.id].category === "sections" && (
+                      <label>
+                        Section variant
+                        <select
+                          value={b.variant ?? ""}
+                          onChange={(e) =>
+                            edit({
+                              variant: (e.target.value ||
+                                undefined) as Block["variant"],
+                            })
+                          }
+                        >
+                          <option value="">Follow brand</option>
+                          {directionNames.map((n) => (
+                            <option
+                              key={n}
+                              value={directions[n].settings.style}
+                            >
+                              {n}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <label>
                       Section ID
                       <input
@@ -1070,25 +1146,45 @@ function Desk({
                     </label>
                   </details>
                   <details>
-                    <summary>Responsive layout & motion</summary>
-                    {(["duration", "delay"] as const).map((key) => (
-                      <label key={key}>
-                        {key} · {b[key] ?? (key === "duration" ? 600 : 0)} ms
-                        <input
-                          type="range"
-                          min="0"
-                          max="3000"
-                          step="50"
-                          value={b[key] ?? (key === "duration" ? 600 : 0)}
-                          onChange={(e) => edit({ [key]: +e.target.value })}
-                        />
-                      </label>
-                    ))}
+                    <summary>Responsive layout</summary>
+                    <div className="wc-row">
+                      <button
+                        type="button"
+                        data-active={width === mobileWidth}
+                        onClick={() => resize(mobileWidth)}
+                      >
+                        Phone · {mobileWidth}px
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => resize(p.breakpoint ?? 640)}
+                      >
+                        At {p.breakpoint ?? 640}px
+                      </button>
+                    </div>
+                    <label>
+                      Mobile text alignment
+                      <select
+                        value={b.mobileAlign ?? ""}
+                        onChange={(e) =>
+                          edit({
+                            mobileAlign: (e.target.value ||
+                              undefined) as Block["mobileAlign"],
+                          })
+                        }
+                      >
+                        <option value="">Inherit</option>
+                        <option>Left</option>
+                        <option>Center</option>
+                        <option>Right</option>
+                      </select>
+                    </label>
+
                     <label>
                       Mobile space · {b.mobileSpace ?? b.space}px
                       <input
                         type="range"
-                        max={100}
+                        max={160}
                         value={b.mobileSpace ?? b.space}
                         onChange={(e) => edit({ mobileSpace: +e.target.value })}
                       />
@@ -1113,7 +1209,11 @@ function Desk({
                       ] as const
                     ).map(([key, options]) => (
                       <label key={key}>
-                        {key}
+                        {key === "motion"
+                          ? "Section motion"
+                          : key === "align"
+                            ? "Text alignment"
+                            : "Show on"}
                         <select
                           value={b[key] || options[0]}
                           onChange={(e) => edit({ [key]: e.target.value })}
@@ -1124,24 +1224,55 @@ function Desk({
                         </select>
                       </label>
                     ))}
-                    {library[b.id].category==="sections" && <label>
-                      Animated background
-                      <select value={b.backdrop?.id??""} onChange={e=>{
-                        const id=e.target.value;
-                        edit({backdrop:isBackground(id)?{id,props:{}}:undefined})
-                      }}>
-                      <option value="">None</option>
-                      {backgroundIds.map(id=><option key={id} value={id}>{library[id].name}</option>)}
-                      </select>
-                    </label>}
-                    {!b.backdrop && <label>
-                      Background
-                      <input
-                        type="color"
-                        value={b.background || "#ffffff"}
-                        onChange={(e) => edit({ background: e.target.value })}
-                      />
-                    </label>}
+                    {b.motion &&
+                      b.motion !== "None" &&
+                      (["duration", "delay"] as const).map((key) => (
+                        <label key={key}>
+                          {key === "duration" ? "Duration" : "Delay"} ·{" "}
+                          {b[key] ?? (key === "duration" ? 600 : 0)} ms
+                          <input
+                            type="range"
+                            min={0}
+                            max={5000}
+                            step={50}
+                            value={b[key] ?? (key === "duration" ? 600 : 0)}
+                            onChange={(e) => edit({ [key]: +e.target.value })}
+                          />
+                        </label>
+                      ))}
+                    {library[b.id].category === "sections" && (
+                      <label>
+                        Animated background
+                        <select
+                          value={b.backdrop?.id ?? ""}
+                          onChange={(e) => {
+                            const id = e.target.value;
+                            edit({
+                              backdrop: isBackground(id)
+                                ? { id, props: {} }
+                                : undefined,
+                            });
+                          }}
+                        >
+                          <option value="">None</option>
+                          {backgroundIds.map((id) => (
+                            <option key={id} value={id}>
+                              {library[id].name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {!b.backdrop && (
+                      <label>
+                        Background
+                        <input
+                          type="color"
+                          value={b.background || "#ffffff"}
+                          onChange={(e) => edit({ background: e.target.value })}
+                        />
+                      </label>
+                    )}
                     <button
                       onClick={() =>
                         edit({
@@ -1151,6 +1282,7 @@ function Desk({
                           visibility: undefined,
                           align: undefined,
                           mobileSpace: undefined,
+                          mobileAlign: undefined,
                           delay: undefined,
                           duration: undefined,
                           space: 0,
@@ -1358,9 +1490,7 @@ function Desk({
               />
             </>
           )}
-          {modal === "pages" && (
-            <PageManager p={p} select={switchPage} />
-          )}
+          {modal === "pages" && <PageManager p={p} select={switchPage} />}
           {modal === "viewport" && (
             <ViewportSettings
               width={width}
@@ -1409,6 +1539,26 @@ function Desk({
             <Health p={p} patch={patch} files={files} audit={audit} />
           )}
           {modal === "brief" && <Details p={p} patch={patch} />}
+          {modal === "workflow" && (
+            <>
+              <h2>Client workflow &amp; localization</h2>
+              <ClientTools w={w} close={close} />
+            </>
+          )}
+          {modal === "skills" && (
+            <AiDesignSkills
+              p={p}
+              selected={b}
+              applyDirection={(settings) => {
+                patch(settings);
+                close();
+              }}
+              insert={(blocks) => {
+                insert(blocks);
+                close();
+              }}
+            />
+          )}
           {modal === "import" && <ImportBlock insert={insert} />}
           {modal === "projects" && <Projects w={w} close={close} />}
           {modal === "brand" && <Brand w={w} />}
@@ -1419,11 +1569,34 @@ function Desk({
           {modal === "library" && (
             <>
               <h2>Block library</h2>
+              {!q &&
+                (filter === "All" ||
+                  (filter === "sections" && sectionFilter === "All")) &&
+                suggested.length > 0 && (
+                  <div className="wc-row">
+                    <small>Suggested · {recommendedStyle}</small>
+                    {suggested.map((id) => (
+                      <button
+                        type="button"
+                        key={id}
+                        onClick={() =>
+                          insert([sectionBlock(id, recommendedStyle)])
+                        }
+                      >
+                        <Plus />
+                        {sectionType(id)} · {library[id].name}
+                      </button>
+                    ))}
+                  </div>
+                )}
               <div className="wc-library-search">
                 <select
                   aria-label="Library category"
                   value={filter}
-                  onChange={(e) => {category(e.target.value); setSectionFilter("All");}}
+                  onChange={(e) => {
+                    category(e.target.value);
+                    setSectionFilter("All");
+                  }}
                 >
                   {Object.entries({
                     All: "All blocks",
@@ -1455,11 +1628,18 @@ function Desk({
                   aria-label="Search library"
                   placeholder="Search this category"
                   value={q}
-                  onChange={(e) => {search(e.target.value); setSectionFilter("All");}}
+                  onChange={(e) => {
+                    search(e.target.value);
+                    setSectionFilter("All");
+                  }}
                 />
               </div>
               {filter === "sections" && (
-                <SectionFilters items={results} value={sectionFilter} onChange={setSectionFilter} />
+                <SectionFilters
+                  items={results}
+                  value={sectionFilter}
+                  onChange={setSectionFilter}
+                />
               )}
               {filter === "Patterns" ? (
                 <div className="wc-grid">

@@ -466,7 +466,7 @@ export function openPage(list: SitePage[], slug: string): Partial<Project> {
   const page = list.find((x) => x.slug === slug);
   if (!page) throw Error("Page not found");
   return {
-    activePage: { slug, title: page.title },
+    activePage: { slug, title: page.title, ...(page.language?{language:page.language}:{}) },
     blocks: page.blocks,
     otherPages: list.filter((x) => x !== page),
   };
@@ -478,6 +478,10 @@ export function selectedSite(p: Project, slugs: string[]): Project {
     ...p,
     ...openPage(list, list[0].slug),
     otherPages: list.slice(1),
-    activePage: { title: list[0].title, slug: "" },
+    activePage: {
+      title: list[0].title,
+      slug: "",
+      ...(list[0].language ? { language: list[0].language } : {}),
+    },
   };
 }

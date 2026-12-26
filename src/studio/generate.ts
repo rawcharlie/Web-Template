@@ -1,5 +1,5 @@
 import {
-  library,
+  library,sectionStyle,
   kits,
   links,
   theme,
@@ -8,6 +8,8 @@ import {
   type Block,
   type Project,
 } from "./model";
+import type { DirectionName } from "./directions";
+import {directions} from "./directions";
 import { effectsSource, styles } from "./effects";
 import { bounded, counterStyle, ranges, supportsPlayground } from "./playground";
 import { designExample, sitePages, openPage, safeLink } from "./pages";
@@ -28,7 +30,7 @@ function resolveDestination(p: Project, href: string) {
   const slug = href.slice(1);
   return slug && sitePages(p).some((x) => x.slug === slug) ? "/" + slug : href;
 }
-export function example(b: Block, p?: Project, linked = false) {
+export function example(b: Block, p?: Project, linked = false, direction?:DirectionName) {
   if (b.design) return designExample(b);
   const item = library[b.id];
   const fields: Record<string, string> = {};
@@ -267,6 +269,9 @@ export function example(b: Block, p?: Project, linked = false) {
   imports.push(
     `import { ${[...names].join(", ")} } from "${alias(item.sourcePath)}"`,
   );
+  if(direction && item.category==="sections" && !item.sourcePath.includes("/app-ui/")){
+    jsx='<div data-variant="'+directions[direction].settings.style+'"><style>{'+json(sectionStyle(direction))+'}</style>'+jsx+'</div>'
+  }
   const code = `"use client"
 ${imports.join("\n")}
 ${extra}
@@ -364,7 +369,7 @@ export function compose(p: Project, files: Files) {
       backdrop=jsx.replace(/^<\w+/,`<Backdrop${i} fill`);
     }
     elements.push(
-      `<div data-layer={${json(b.uid)}} id={${json(b.anchor || undefined)}} className="wc-block wc-${(b.visibility || "All").toLowerCase()} wc-${b.motion || "None"}${backdrop?" wc-backdrop":""}" data-bg={${json(b.background)}} style={{animationDuration:"${b.duration ?? 600}ms",animationDelay:"${b.delay ?? 0}ms",animationFillMode:"both",paddingBlock:${b.space},"--mobile-space":"${b.mobileSpace ?? b.space}px","--block-bg":${json(b.background)},textAlign:${json(b.align && b.align !== "Default" ? b.align.toLowerCase() : undefined)}} as React.CSSProperties}><Block${i}/>${backdrop}</div>`,
+      `<div data-layer={${json(b.uid)}} data-variant={${json(b.variant)}} data-mobile-align={${json(b.mobileAlign)}} id={${json(b.anchor || undefined)}} className="wc-block wc-${(b.visibility || "All").toLowerCase()} wc-${b.motion || "None"}${backdrop?" wc-backdrop":""}" data-bg={${json(b.background)}} style={{animationDuration:"${b.duration ?? 600}ms",animationDelay:"${b.delay ?? 0}ms",animationFillMode:"both",paddingBlock:${b.space},"--mobile-align":${json(b.mobileAlign?.toLowerCase())},"--mobile-space":"${b.mobileSpace ?? b.space}px","--block-bg":${json(b.background)},textAlign:${json(b.align && b.align !== "Default" ? b.align.toLowerCase() : undefined)}} as React.CSSProperties}><Block${i}/>${backdrop}</div>`,
     );
   });
   const config = site(p);
@@ -385,9 +390,11 @@ export function compose(p: Project, files: Files) {
   }
   parts["src/config/site.ts"] =
     "export const siteConfig = " + json(config, null, 2);
+  const lang = p.activePage?.language;
+  const rtl = !!lang && /^(?:ar|he|ur|fa)(?:-|$)/i.test(lang);
   parts["src/app/page.tsx"] = `import {siteConfig} from "@/config/site"
 ${imports.join("\n")}
-export default function Page(){return <main>
+export default function Page(){return <main${lang ? ` lang="${lang}"${rtl ? ' dir="rtl"' : ""}` : ""}>
 ${nav ? nav + "\n" : ""}${styled ? "<Effects layers={" + json(layers) + "} />" : ""}
 {siteConfig.logo && <img src={siteConfig.logo} alt={siteConfig.name} style={{maxWidth:160,maxHeight:68,margin:"16px auto"}}/>}
 ${elements.join("\n")}

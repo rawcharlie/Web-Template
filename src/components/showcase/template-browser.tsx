@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { filterAndRankItems } from "@/registry";
 import type { LibraryItemMetadata } from "@/types";
-import type { ZipFileEntry } from "@/lib/zip";
 import { SearchBar } from "./search-bar";
 import { TemplateCard } from "./template-card";
 
@@ -11,14 +10,12 @@ interface TemplateBrowserProps {
   items: LibraryItemMetadata[];
   sourceMap: Record<string, string>;
   manifestMap: Record<string, string[]>;
-  bundleMap: Record<string, ZipFileEntry[]>;
 }
 
 export function TemplateBrowser({
   items,
   sourceMap,
   manifestMap,
-  bundleMap,
 }: TemplateBrowserProps) {
   const [query, setQuery] = useState("");
   const kits = filterAndRankItems(items, query);
@@ -45,7 +42,6 @@ export function TemplateBrowser({
             sourceMap[item.id] ?? `// Unable to read ${item.sourcePath}`
           }
           copyManifest={manifestMap[item.id] ?? [item.sourcePath]}
-          bundleFiles={bundleMap[item.id] ?? []}
         />
       ))}
     </div>

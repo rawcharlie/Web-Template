@@ -35,6 +35,7 @@ export function PageManager({
               onClick={() => select(openPage(list, x.slug))}
             >
               {x.title} · /{x.slug}
+              {x.language ? ` [${x.language}]` : ""}
             </button>
             {x.slug &&
               (remove === x.slug ? (

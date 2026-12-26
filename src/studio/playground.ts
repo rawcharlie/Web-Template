@@ -73,6 +73,10 @@ export function isInteractiveButton(id: string): id is InteractiveButtonId {
   return interactiveButtonIds.some((x) => x === id);
 }
 export const effectIds = [
+  "click-sparks",
+  "pixel-trail",
+  "orbit-cursor",
+  "ink-ripple",
   "blob-cursor",
   "splash-cursor",
   "ribbon-trail",
@@ -85,6 +89,12 @@ export function isEffect(id: string): id is EffectId {
   return effectIds.some((x) => x === id);
 }
 export const galleryIds = [
+  "cover-flow",
+  "expanding-strip",
+  "lightbox-grid",
+  "film-reel",
+  "fold-gallery",
+  "zoom-canvas",
   "masonry-gallery",
   "dome-gallery",
   "image-trail",
@@ -97,6 +107,13 @@ export function isGallery(id: string): id is GalleryId {
   return galleryIds.some((x) => x === id);
 }
 export const motionIds = [
+  "scroll-zoom",
+  "horizontal-chapters",
+  "mask-reveal",
+  "progress-timeline",
+  "layer-parallax",
+  "curtain-reveal",
+  "scroll-rotation",
   "scroll-reveal-box",
   "scroll-velocity-marquee",
   "sticky-scroll-reveal",
@@ -108,6 +125,12 @@ export function isMotion(id: string): id is MotionId {
   return motionIds.some((x) => x === id);
 }
 export const creativeNavIds = [
+  "bubble-menu",
+  "staggered-menu",
+  "command-menu",
+  "rail-navigation",
+  "card-navigation",
+  "chapter-navigation",
   "magnetic-dock",
   "gooey-nav",
   "spotlight-tabs",

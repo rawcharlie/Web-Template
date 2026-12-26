@@ -1,6 +1,18 @@
 "use client";
 import { REGISTRY_ITEMS } from "@/registry";
 import { snapshot, priorData, track } from "./identity";
+import {
+  applyCopy,
+  branchStatus,
+  discardStage,
+  editableCopy,
+  handoff,
+  localizePage,
+  promote,
+  reviewCopy,
+  stageProject,
+} from "./client-work";
+import { openPage, sitePages, selectedSite } from "./pages";
 import { BrandStudio } from "./brand-studio";
 import { editions, editionProject } from "./editions";
 import { useState } from "react";
@@ -9,7 +21,6 @@ import { createZipBlob } from "@/lib/zip";
 import { stampExport } from "./folder-sync";
 import { CopyButton } from "@/components/showcase/copy-button";
 import { archive, websiteSources, type Files } from "./generate";
-import { sitePages, selectedSite } from "./pages";
 import {
   integrations,
   checklist,
@@ -35,6 +46,249 @@ export function saveFile(name: string, data: Blob | string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+export function ClientTools({ w, close }: Props) {
+  const p = current(w);
+  const [code, language] = useState("");
+  const [title, name] = useState("");
+  const [raw, setRaw] = useState("");
+  const [message, report] = useState("");
+  const count = editableCopy(p).length;
+  const status = branchStatus(w, p);
+  const pages = sitePages(p);
+  const localizedPages = pages.filter((x) => x.language);
+  let rows: ReturnType<typeof reviewCopy> = [];
+  let invalid = "";
+  if (raw)
+    try {
+      rows = reviewCopy(p, raw);
+    } catch {
+      invalid = "No matching changes. Check the page and original text.";
+    }
+  return (
+    <details className="panel" open={!!p.branch}>
+      <summary>
+        Client workflow · {p.activePage?.title ?? "Home"}
+        {p.activePage?.language ? ` [${p.activePage.language}]` : ""}
+      </summary>
+      <h3>Copy review</h3>
+      <p>
+        Share an offline form containing {count} editable text fields from
+        visible, unlocked blocks on this page. Check the text before sharing.
+        Custom code, links and private notes are excluded.
+      </p>
+      <button
+        disabled={!count}
+        onClick={() =>
+          saveFile(
+            "review-copy.html",
+            new Blob([handoff(p)], { type: "text/html" }),
+          )
+        }
+      >
+        Download client form
+      </button>
+      <label>
+        Review returned changes
+        <input
+          type="file"
+          accept=".json"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            setRaw("");
+            report("");
+            if (!f) return;
+            if (f.size > 2000000) {
+              report("Choose a file under 2 MB.");
+              return;
+            }
+            try {
+              setRaw(await f.text());
+            } catch {
+              report("Could not read file.");
+            }
+          }}
+        />
+      </label>
+      {invalid && <p role="alert">{invalid}</p>}
+      {rows.map((row) => (
+        <div key={row.uid + row.key} style={{ overflowWrap: "anywhere" }}>
+          <strong>
+            {row.section} · {row.key}
+          </strong>
+          <p>
+            <del>{row.before}</del> → <ins>{row.after}</ins>
+          </p>
+        </div>
+      ))}
+      {!!rows.length && (
+        <div className="wc-row">
+          <button
+            className="solid"
+            onClick={() => {
+              change(w, { blocks: applyCopy(p, raw) });
+              setRaw("");
+              close();
+            }}
+          >
+            Apply {rows.length} edits
+          </button>
+          <button type="button" onClick={() => setRaw("")}>
+            Clear
+          </button>
+        </div>
+      )}
+      <h3>Language version</h3>
+      <p>
+        Copy the current page to a new route with language metadata (including
+        automatic RTL for ar, he, ur, fa). Translate the content and adjust
+        links in Studio.
+      </p>
+      <div className="wc-row">
+        {[
+          ["hi", "Hindi"],
+          ["es", "Spanish"],
+          ["fr", "French"],
+          ["de", "German"],
+          ["ar", "Arabic"],
+          ["ja", "Japanese"],
+        ].map(([presetCode, presetLabel]) => (
+          <button
+            type="button"
+            key={presetCode}
+            onClick={() => {
+              language(presetCode);
+              if (!title.trim()) name(presetLabel);
+            }}
+          >
+            {presetCode}
+          </button>
+        ))}
+      </div>
+      <div className="wc-grid">
+        <label>
+          Language code
+          <input
+            value={code}
+            placeholder="hi"
+            onChange={(e) => language(e.target.value)}
+          />
+        </label>
+        <label>
+          Page title
+          <input
+            value={title}
+            maxLength={60}
+            onChange={(e) => name(e.target.value)}
+          />
+        </label>
+      </div>
+      <button
+        disabled={!title.trim() || !code.trim()}
+        onClick={() => {
+          try {
+            change(w, localizePage(p, code, title));
+            close();
+          } catch (e) {
+            report((e as Error).message);
+          }
+        }}
+      >
+        Create /
+        {[code.trim().toLowerCase(), p.activePage?.slug]
+          .filter(Boolean)
+          .join("-") || "…"}
+      </button>
+      {localizedPages.length > 0 && (
+        <div className="wc-row">
+          <small>Localized routes:</small>
+          {localizedPages.map((lp) => (
+            <button
+              type="button"
+              key={lp.slug}
+              onClick={() => {
+                change(w, openPage(pages, lp.slug));
+                close();
+              }}
+            >
+              /{lp.slug} [{lp.language}]
+            </button>
+          ))}
+        </div>
+      )}
+      <h3>Local staging</h3>
+      <p>
+        Preview changes in an independent draft. Applying a draft replaces the
+        original pages, brand settings and source overrides and saves a
+        snapshot. Business settings and integrations stay with the original.
+      </p>
+      {status && (
+        <p className={status.stale ? "warn" : undefined}>
+          {status.stale
+            ? "Original has newer edits or is missing — reconcile before applying."
+            : `In sync with ${status.origin?.name ?? "original"} · ${status.changedBlocks} block changes · ${status.pageCount} pages`}
+        </p>
+      )}
+      {p.branch ? (
+        <div className="wc-row">
+          <button
+            className="solid"
+            disabled={!!status?.stale}
+            onClick={() => {
+              try {
+                const next = promote(w, p);
+                if (
+                  confirm(
+                    "Apply this draft to the original project and save a snapshot?",
+                  )
+                ) {
+                  update(next);
+                  close();
+                }
+              } catch (e) {
+                report((e as Error).message);
+              }
+            }}
+          >
+            Apply draft to original
+          </button>
+          {w.projects.length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm("Discard this staging draft and return to original?")) {
+                  update(discardStage(w, p));
+                  close();
+                }
+              }}
+            >
+              Discard draft
+            </button>
+          )}
+        </div>
+      ) : (
+        <button
+          onClick={() => {
+            const draft = stageProject(p);
+            update({
+              ...w,
+              active: draft.uid,
+              projects: [draft, ...w.projects],
+            });
+            close();
+          }}
+        >
+          Create staging draft
+        </button>
+      )}
+      {message && (
+        <p className="warn" role="alert">
+          {message}
+        </p>
+      )}
+    </details>
+  );
+}
 export function Projects({ w, close }: Props) {
   const [name, setName] = useState(""),
     [industry, setIndustry] = useState("Creative studio"),
@@ -47,6 +301,7 @@ export function Projects({ w, close }: Props) {
   return (
     <>
       <h2>My projects</h2>
+      <ClientTools w={w} close={close} />
       <p>
         Private to this browser and address. Download a backup before clearing
         site data.
@@ -96,13 +351,13 @@ export function Projects({ w, close }: Props) {
                 </option>
               ))}
             </optgroup>
-            {REGISTRY_ITEMS
-              .filter((i) => i.category === "templates")
-              .map((i) => (
+            {REGISTRY_ITEMS.filter((i) => i.category === "templates").map(
+              (i) => (
                 <option key={i.id} value={i.id}>
                   {i.name}
                 </option>
-              ))}
+              ),
+            )}
           </select>
         </label>
         <button className="solid" disabled={!name.trim()}>
@@ -113,7 +368,10 @@ export function Projects({ w, close }: Props) {
       {w.projects.map((p) => (
         <div key={p.uid} className="wc-row panel">
           <div className="grow">
-            <h3>{p.name}</h3>
+            <h3>
+              {p.name}
+              {p.branch ? " · Staging" : ""}
+            </h3>
             <p>
               {p.industry} · {p.stage} · {p.blocks.length} blocks ·{" "}
               {new Date(p.updated).toLocaleDateString()}
@@ -134,6 +392,7 @@ export function Projects({ w, close }: Props) {
                 ...track(p, { name: p.name + " copy" }),
                 uid: crypto.randomUUID(),
                 name: p.name + " copy",
+                branch: undefined,
                 review: undefined,
                 feedback: [],
                 details: {},

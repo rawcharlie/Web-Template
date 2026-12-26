@@ -1,3 +1,16 @@
+import { ScrollZoom } from "@/components/motion/scroll-zoom";
+import { HorizontalChapters } from "@/components/motion/horizontal-chapters";
+import { MaskReveal } from "@/components/motion/mask-reveal";
+import { ProgressTimeline } from "@/components/motion/progress-timeline";
+import { LayerParallax } from "@/components/motion/layer-parallax";
+import { CurtainReveal } from "@/components/motion/curtain-reveal";
+import { ScrollRotation } from "@/components/motion/scroll-rotation";
+import { BubbleMenu } from "@/components/navigation/bubble-menu";
+import { StaggeredMenu } from "@/components/navigation/staggered-menu";
+import { CommandMenu } from "@/components/navigation/command-menu";
+import { RailNavigation } from "@/components/navigation/rail-navigation";
+import { CardNavigation } from "@/components/navigation/card-navigation";
+import { ChapterNavigation } from "@/components/navigation/chapter-navigation";
 import type { CreativeNavId, MotionId } from "@/studio/playground";
 import { example } from "@/studio/generate";
 import {
@@ -35,6 +48,92 @@ export function MotionSample({
     }).fields;
 
   switch (id) {
+    case "scroll-zoom":
+      return <ScrollZoom title={p.title} color={p.color} />;
+    case "horizontal-chapters":
+      return <HorizontalChapters title={p.title} color={p.color} />;
+    case "mask-reveal":
+      return <MaskReveal title={p.title} color={p.color} />;
+    case "progress-timeline":
+      return <ProgressTimeline title={p.title} color={p.color} />;
+    case "layer-parallax":
+      return <LayerParallax title={p.title} color={p.color} />;
+    case "curtain-reveal":
+      return <CurtainReveal title={p.title} color={p.color} />;
+    case "scroll-rotation":
+      return <ScrollRotation title={p.title} color={p.color} />;
+    case "bubble-menu":
+      return (
+        <BubbleMenu
+          title={p.title}
+          color={p.color}
+          links={[
+            { label: p.label, href: p.href },
+            { label: p["label 2"], href: p["href 2"] },
+            { label: p["label 3"], href: p["href 3"] },
+          ]}
+        />
+      );
+    case "staggered-menu":
+      return (
+        <StaggeredMenu
+          title={p.title}
+          color={p.color}
+          links={[
+            { label: p.label, href: p.href },
+            { label: p["label 2"], href: p["href 2"] },
+            { label: p["label 3"], href: p["href 3"] },
+          ]}
+        />
+      );
+    case "command-menu":
+      return (
+        <CommandMenu
+          title={p.title}
+          color={p.color}
+          links={[
+            { label: p.label, href: p.href },
+            { label: p["label 2"], href: p["href 2"] },
+            { label: p["label 3"], href: p["href 3"] },
+          ]}
+        />
+      );
+    case "rail-navigation":
+      return (
+        <RailNavigation
+          title={p.title}
+          color={p.color}
+          links={[
+            { label: p.label, href: p.href },
+            { label: p["label 2"], href: p["href 2"] },
+            { label: p["label 3"], href: p["href 3"] },
+          ]}
+        />
+      );
+    case "card-navigation":
+      return (
+        <CardNavigation
+          title={p.title}
+          color={p.color}
+          links={[
+            { label: p.label, href: p.href },
+            { label: p["label 2"], href: p["href 2"] },
+            { label: p["label 3"], href: p["href 3"] },
+          ]}
+        />
+      );
+    case "chapter-navigation":
+      return (
+        <ChapterNavigation
+          title={p.title}
+          color={p.color}
+          links={[
+            { label: p.label, href: p.href },
+            { label: p["label 2"], href: p["href 2"] },
+            { label: p["label 3"], href: p["href 3"] },
+          ]}
+        />
+      );
     case "scroll-reveal-box":
       return (
         <ScrollRevealBox

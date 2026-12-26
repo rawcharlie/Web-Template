@@ -1,3 +1,4 @@
+import { StylePreview } from "@/components/showcase/style-preview";
 import { Suspense } from "react";
 import Link from "next/link";
 import {
@@ -12,6 +13,7 @@ import { OverviewSearch } from "@/components/showcase/overview-search";
 import {
   LIBRARY_CATEGORIES,
   getCategoryCount,
+  getSectionCount,
   getTotalItemCount,
 } from "@/registry";
 
@@ -24,9 +26,20 @@ export default function HomePage() {
       category.href === "/components"
         ? `${category.href}?category=${category.id}`
         : category.href,
-    count: getCategoryCount(category.id),
+    count:
+      category.id === "sections"
+        ? getSectionCount(false)
+        : getCategoryCount(category.id),
   }));
 
+  const sections = categories.find((c) => c.id === "sections");
+  if (sections)
+    categories.splice(categories.indexOf(sections) + 1, 0, {
+      ...sections,
+      name: "Application UI",
+      href: "/application-ui",
+      count: getSectionCount(true),
+    });
   const browse = (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
@@ -46,38 +59,39 @@ export default function HomePage() {
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl"
         />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-primary">
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              WebCraft UI · Open Component &amp; Studio Suite
-            </span>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              Design, customize, and ship production UI in minutes
-            </h1>
-            <p className="text-sm leading-6 text-muted-foreground sm:text-base">
-              Explore {totalItems} reusable components, animated typography, canvas
-              shaders, interactive blocks, and {templateCount} website templates.
-              Tweak live in the Playground, compose pages visually in Studio, or
-              export clean Next.js + Tailwind code with zero lock-in.
-            </p>
+        <div className="relative grid items-center gap-6 xl:grid-cols-[1.1fr_1fr]">
+          <div className="max-w-2xl space-y-5">
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-primary">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                WebCraft UI · Open Component &amp; Studio Suite
+              </span>
+              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                Build a site you can take with you.
+              </h1>
+              <p className="text-sm leading-6 text-muted-foreground sm:text-base">
+                Choose from {totalItems} library items, shape your pages in
+                Studio and export an editable Next.js project.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                href="/playground"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <SlidersHorizontal size={16} aria-hidden="true" />
+                Open Playground
+              </Link>
+              <Link
+                href="/studio"
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <PanelsTopLeft size={16} aria-hidden="true" />
+                Launch Studio
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/playground"
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <SlidersHorizontal size={16} aria-hidden="true" />
-              Open Playground
-            </Link>
-            <Link
-              href="/studio"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <PanelsTopLeft size={16} aria-hidden="true" />
-              Launch Studio
-            </Link>
-          </div>
+          <StylePreview />
         </div>
         <div className="relative mt-6 grid gap-3 border-t border-border pt-5 sm:grid-cols-3">
           <Link

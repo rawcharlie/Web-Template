@@ -84,3 +84,12 @@ Select the matching extracted Next.js project. Studio reads local changes on con
 Studio applies compatible text and settings edits when the generated files match exactly and there are no conflicts. Use Update Studio from folder to accept reviewed changes such as local TSX, route layouts, or differences in files edited on both sides. Imported code runs in the preview. Use Compare folder version to inspect older files even if the latest edits are in Studio. These imports leave the folder untouched and Studio Undo reverses the import.
 
 Only WebCraft layouts and supported fields can be reconstructed. Check the skipped files list for missing files, unsupported page structures, and custom styles. Back up your workspace before clearing browser data.
+
+## Professional client workflow
+
+Open **Projects → Client workflow** or press **Ctrl+K / Cmd+K** and select **Client workflow & localization** or **AI design skills**:
+
+- **Client-editable content**: Choose **Download client form** to export an offline `review-copy.html` file with unlocked copy fields from the active page (private notes, links and custom code stay excluded). Load the returned JSON file to inspect word-level diffs before applying.
+- **Staging and branching**: Choose **Create staging draft** to work on an isolated copy without altering the live project. Studio tracks whether the original project has newer edits; choose **Apply draft to original** to merge pages, styles and overrides with a history snapshot, or **Discard draft** to return.
+- **AI design skills**: Open **AI design skills** to apply coordinated art directions (`Minimal`, `Luxury`, `Cinematic`, `Glass`, `Bold`, `Editorial`, `SaaS`, `Corporate`), insert missing recommended sections, or copy a project-aware skill prompt.
+- **Localization**: Create translated routes (such as `/hi` or `/ar`) from the active page with quick locale presets. Localized pages display their language badge in **Pages** and export with `lang` (and `dir="rtl"` for right-to-left languages).

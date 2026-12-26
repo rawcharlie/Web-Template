@@ -1,7 +1,10 @@
 "use client";
 
+import { VisiblePreview } from "./visible-preview";
 import { useEffect, useRef, useState } from "react";
 import { Maximize2, X } from "lucide-react";
+import { sectionStyle } from "@/studio/model";
+import { directions, type DirectionName } from "@/studio/directions";
 import { CardActions } from "@/studio/actions";
 import type { LibraryItemMetadata } from "@/types";
 import { RegistryPreviewCard } from "./registry-preview-card";
@@ -9,7 +12,13 @@ import { renderRegistryPreview } from "./registry-preview-map";
 import { sectionType } from "./section-filters";
 
 // Render at desktop width so even narrow cards show the actual section layout.
-function Miniature({ id }: { id: string }) {
+function Miniature({
+  id,
+  direction,
+}: {
+  id: string;
+  direction?: DirectionName;
+}) {
   const frame = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -35,6 +44,9 @@ function Miniature({ id }: { id: string }) {
     >
       <div
         ref={content}
+        data-variant={
+          direction ? directions[direction].settings.style : undefined
+        }
         className="absolute left-1/2 top-1/2 w-[1100px] scale-100"
         style={{ transform: "scale(0)" }}
       >
@@ -46,15 +58,24 @@ function Miniature({ id }: { id: string }) {
 
 export function SectionGallery({
   items,
-  sourceMap,
+  direction,
 }: {
   items: LibraryItemMetadata[];
-  sourceMap: Record<string, string>;
+  direction?: DirectionName;
 }) {
   const [selected, select] = useState<LibraryItemMetadata>();
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
+      {direction && (
+        <>
+          <style>{sectionStyle(direction)}</style>
+          <p className="text-sm text-muted-foreground">
+            {directions[direction].brief} Adding a section keeps the {direction}{" "}
+            variant on that section only.
+          </p>
+        </>
+      )}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4">
         {items.map((item) => (
           <article
@@ -63,7 +84,9 @@ export function SectionGallery({
             className="group min-w-0 overflow-hidden rounded-xl border border-border bg-surface-elevated transition-colors hover:border-primary/60"
           >
             <div className="relative aspect-[16/9] overflow-hidden bg-surface">
-              <Miniature id={item.id} />
+              <VisiblePreview miniature>
+                <Miniature id={item.id} direction={direction} />
+              </VisiblePreview>
               <button
                 type="button"
                 aria-label={"Preview " + item.name}
@@ -86,7 +109,7 @@ export function SectionGallery({
                 </p>
                 <h2 className="text-sm font-semibold">{item.name}</h2>
               </div>
-              <CardActions id={item.id} compact />
+              <CardActions id={item.id} compact direction={direction} />
             </div>
           </article>
         ))}
@@ -109,8 +132,19 @@ export function SectionGallery({
           <RegistryPreviewCard
             key={selected.id}
             item={selected}
-            sourceCode={sourceMap[selected.id]}
-            preview={renderRegistryPreview(selected.id)}
+            direction={direction}
+            preview={
+              direction ? (
+                <div
+                  className="w-full"
+                  data-variant={directions[direction].settings.style}
+                >
+                  {renderRegistryPreview(selected.id)}
+                </div>
+              ) : (
+                renderRegistryPreview(selected.id)
+              )
+            }
           />
         )}
       </dialog>

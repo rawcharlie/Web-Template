@@ -1,9 +1,9 @@
 import { RegistryExplorer } from "@/components/showcase/registry-explorer";
-import { getItemsByCategory } from "@/registry";
-import { getRegistrySourceMap } from "@/registry/source-loader";
+import { getItemsByCategory, isApplicationBlock } from "@/registry";
 
 interface CategoryPageViewProps {
   title: string;
+  applications?: boolean;
   category:
     | "forms"
     | "navigation"
@@ -19,18 +19,26 @@ interface CategoryPageViewProps {
 
 export async function CategoryPageView({
   title,
+  applications = false,
   category,
 }: CategoryPageViewProps) {
-  const items = getItemsByCategory(category);
-  const sourceMap = await getRegistrySourceMap(items);
+  const items = getItemsByCategory(category).filter(
+    (item) =>
+      category !== "sections" || isApplicationBlock(item) === applications,
+  );
   return (
     <div className="w-full min-w-0 space-y-6">
       <h1 className="text-3xl font-semibold tracking-tight text-foreground">
         {title}
       </h1>
+      {applications && (
+        <p className="text-sm text-muted-foreground">
+          Interactive examples use local demo data. Connect your own data before
+          shipping.
+        </p>
+      )}
       <RegistryExplorer
         items={items}
-        sourceMap={sourceMap}
         initialCategory={category}
         showCategoryFilters={false}
       />

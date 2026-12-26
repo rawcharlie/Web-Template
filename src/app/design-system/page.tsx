@@ -9,7 +9,6 @@ import {
   TEMPLATE_ENTRY_MAP,
   getCopyManifestMap,
   getGlobalsCssSource,
-  getTemplateBundleMap,
   getUtilsTsSource,
 } from "@/registry/source-loader";
 
@@ -200,7 +199,6 @@ export default async function DesignSystemPage() {
     getUtilsTsSource(),
     getCopyManifestMap(templates),
   ]);
-  const bundleMap = await getTemplateBundleMap(templates, manifestMap);
 
   const projectOptions: ProjectKitOption[] = [
     {
@@ -209,7 +207,7 @@ export default async function DesignSystemPage() {
       description:
         "Clean folder structure + pre-themed tokens ready for copy-paste.",
       dependencies: ["clsx", "tailwind-merge", "lucide-react", "motion"],
-      bundleFiles: [],
+      bundlePaths: [],
     },
     ...templates.map((item) => {
       const entry = TEMPLATE_ENTRY_MAP[item.id];
@@ -229,7 +227,7 @@ export default async function DesignSystemPage() {
             ...item.dependencies,
           ]),
         ),
-        bundleFiles: bundleMap[item.id] ?? [],
+        bundlePaths: manifestMap[item.id] ?? [],
       };
     }),
   ];

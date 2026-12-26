@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 const bundle = buildSync({
   stdin: {
     contents:
-      'export * from "./src/studio/editions";' +
+      'export * from "./src/studio/recommendations";export * from "./src/studio/motion-plan";export * from "./src/studio/effects";export * from "./src/studio/client-work";export * from "./src/studio/directions";export * from "./src/studio/editions";' +
       'export * from "./src/studio/folder-sync";' +
       'export * from "./src/studio/folder-import";' +
       'export * from "./src/studio/element-handles";' +
@@ -42,6 +42,149 @@ const files = Object.fromEntries(
     (p) => [p, fs.readFileSync(p, "utf8")],
   ),
 );
+test("Studio exposes the website and application libraries separately", () => {
+  const sections = Object.values(library).filter(item => item.category === "sections");
+  const apps = sections.filter(item => item.sourcePath.includes("/app-ui/"));
+  assert.ok(apps.length >= 30);
+  assert.ok(sections.length - apps.length >= 50);
+});
+test("Section styles stay scoped in library examples and project exports",()=>{
+ const {sectionBlock,sectionStyle,readDirection,directions,theme}=m.exports
+ for(const [name,direction] of Object.entries(directions)){
+   const id=direction.sections[0]
+   const block=sectionBlock(id,readDirection(name))
+   const p={...create("Studio"),blocks:[block,makeBlock("contact-section")]}
+   assert.equal(block.variant,direction.settings.style)
+   const code=example(block,undefined,false,name).code
+   assert.ok(code.includes('data-variant="'+block.variant+'"'))
+   assert.ok(code.includes(direction.settings.primary))
+   assert.equal(ts.transpileModule(code,{compilerOptions:{jsx:ts.JsxEmit.ReactJSX},reportDiagnostics:true}).diagnostics.length,0)
+   const css=sectionStyle(name)
+   assert.ok(theme(p).includes(css))
+   assert.ok(!theme({...p,blocks:[p.blocks[1]]}).includes(css))
+   assert.ok(!example(p.blocks[1]).code.includes("data-variant"))
+ }
+ assert.equal(readDirection("__proto__"),undefined)
+ assert.equal(sectionBlock("button","Glass").variant,undefined)
+ assert.equal(sectionBlock("task-checklist","Glass").variant,undefined)
+})
+test("Every design direction uses valid sections and exports a scoped variant", () => {
+  for (const {settings,sections} of Object.values(m.exports.directions)) {
+    for(const id of sections) assert.equal(library[id]?.category,"sections",id)
+    const p={...create("Sample"),...settings,blocks:[{...makeBlock(sections[0]),variant:settings.style}]}
+    const output=archive(p,files,"")
+    assert.ok(output.some(f=>f.content.includes('data-variant={"'+settings.style+'"}')))
+    assert.ok(m.exports.theme(p).includes('[data-variant="'+settings.style+'"]'))
+  }
+})
+test("Responsive alignment and timeline settings survive a workspace round trip",()=>{
+ const w=initial(),p=w.projects[0],b=p.blocks[0]
+ b.mobileAlign="Right"
+ b.elements={"0.1":{animation:"Fade",animationMs:800,animationDelay:350,easing:"linear"}}
+ const saved=schema.parse(JSON.parse(JSON.stringify(w))).projects[0]
+ const parts=compose(saved,files)
+ assert.match(parts["src/app/page.tsx"],/data-mobile-align=\{"Right"\}/)
+ assert.match(parts["src/app/page.tsx"],/"animationDelay":350/)
+ assert.match(parts["src/blocks/effects.tsx"],/delay:style.animationDelay/)
+})
+test("Client handoff accepts only current text and escapes embedded markup",()=>{
+ const {editableCopy,handoff,applyCopy}=m.exports
+ const p=create("Demo")
+ p.notes="private marker"
+ p.blocks=[makeBlock("launch-hero")]
+ p.blocks[0].props.title="</script><script>example"
+ const row=editableCopy(p).find(r=>r.key==="title")
+ assert.ok(row)
+ assert.ok(!handoff(p).includes("private marker"))
+ assert.ok(!handoff(p).includes("</script><script>example"))
+ const raw=JSON.stringify([{...row,after:"Updated"}])
+ assert.equal(applyCopy(p,raw)[0].props.title,"Updated")
+ assert.throws(()=>applyCopy(p,JSON.stringify([{...row,key:"href",after:"Updated"}])))
+ p.blocks[0].props.title="Newer"
+ assert.throws(()=>applyCopy(p,raw))
+})
+test("Staging snapshots the original and refuses to overwrite newer projects",()=>{
+ const {stageProject,promote}=m.exports
+ const w=initial(),p=w.projects[0],draft=stageProject(p)
+ draft.blocks=[makeBlock("launch-hero")]
+ w.projects.push(draft)
+ const next=promote(w,draft)
+ assert.equal(next.projects[0].blocks[0].id,"launch-hero")
+ assert.equal(next.history[0].uid,p.uid)
+ assert.equal(next.active,p.uid)
+ p.updated+=100
+ assert.throws(()=>promote(w,draft))
+})
+test("Language copies keep independent blocks and export a language attribute",()=>{
+ const p=create("Sample")
+ const copy={...p,...m.exports.localizePage(p,"hi","Hindi")}
+ assert.notEqual(p.blocks[0].uid,copy.blocks[0].uid)
+ assert.throws(()=>m.exports.localizePage(p,"../","Invalid"))
+ const pages=m.exports.websiteSources(copy,files)
+ assert.ok(pages["src/app/hi/page.tsx"].includes('lang="hi"'))
+ assert.ok(pages["src/app/page.tsx"])
+})
+test("Timeline uses DOM order and keeps interactive effects independent", () => {
+ const {motionRows,staggerEntries}=m.exports
+ const b=makeBlock("centered-hero")
+ b.elements={"0.10":{animation:"Rise",animationLabel:"H2 0.10"},"0.1":{animation:"Lift",animationDelay:75},"0.2":{animation:"Fade",color:"#777777"}}
+ assert.deepEqual(motionRows(b).map(r=>r.path),["0.1","0.2","0.10"])
+ assert.equal(motionRows(b)[2].label,"3. Heading")
+ const after=staggerEntries(b,225)
+ assert.equal(after["0.10"].animationDelay,225)
+ assert.equal(after["0.1"].animationDelay,75)
+ assert.equal(after["0.2"].animationDelay,0)
+ assert.equal(after["0.2"].color,"#777777")
+ assert.equal(b.elements["0.10"].animationDelay,undefined)
+ assert.throws(()=>staggerEntries(b,6000))
+})
+test("Scrub controls only the selected layer and reset clears the preview",()=>{
+ const parent={},calls=[]
+ let receive
+ class Node{
+  getAnimations(){return []}
+  animate(frames,options){const a={pause(){this.paused=true},cancel(){this.stopped=true},options};calls.push(a);return a}
+ }
+ const root={dataset:{layer:"b"},children:[new Node()],scrollIntoView(){}}
+ new Function("addEventListener","document","parent","HTMLElement","matchMedia",m.exports.timelineScript)((_,fn)=>{receive=fn},{querySelectorAll:()=>[root]},parent,Node,()=>({matches:false}))
+ const send=(time,uid="b")=>receive({source:parent,data:{kind:"wc-timeline",uid,time,rows:[{path:"0",name:"Rise",duration:650,easing:"linear",delay:150}]}})
+ send(200,"another")
+ assert.equal(calls.length,0)
+ send(200)
+ send(325)
+ assert.equal(calls.length,1)
+ assert.equal(calls[0].currentTime,325)
+ assert.equal(calls[0].paused,true)
+ send("play")
+ assert.equal(calls[0].stopped,true)
+ assert.equal(calls[1].options.delay,150)
+ send("reset")
+ assert.equal(calls[1].stopped,true)
+ assert.ok(!m.exports.effectsSource.includes("wc-timeline"))
+})
+test("Suggestions respect selected style and avoid repeated categories",()=>{
+ const {suggestions,sectionBlock}=m.exports
+ const p=create("Test","SaaS")
+ const hero=sectionBlock("portrait-hero","Cinematic")
+ p.blocks=[hero]
+ const result=suggestions(p,hero)
+ assert.equal(result.style,"Cinematic")
+ assert.deepEqual(result.picks,["orbit-about","creative-showcase","portfolio-contact"])
+ p.blocks.push(makeBlock("work-showcase"))
+ assert.deepEqual(suggestions(p,hero).picks,["orbit-about","portfolio-contact"])
+ assert.equal(suggestions({...p,blocks:[]}).style,"SaaS")
+})
+test("Mobile element overrides survive export without replacing desktop sizing",()=>{
+ const w=initial(),p=w.projects[0]
+ p.breakpoint=360
+ p.blocks[0].elements={"0.1":{size:48,mobileSize:28,width:90,mobileWidth:100}}
+ const saved=schema.parse(w).projects[0]
+ const parts=compose(saved,files)
+ assert.match(parts["src/app/page.tsx"],/"mobileWidth":100/)
+ assert.match(parts["src/app/page.tsx"],/"size":48/)
+ assert.match(parts["src/blocks/effects.tsx"],/style.mobileSize/)
+ assert.match(m.exports.theme(saved),/width < 360px[^@]*data-wc-phone-width/)
+})
 const css = fs.readFileSync("src/app/globals.css", "utf8");
 test("Saved styles restore without client data, preserve layers and clear stale design overrides", () => {
   const { brandSettings, editionProject, theme } = m.exports;
@@ -322,7 +465,7 @@ test("Exported app with every registered item type-checks independently", () => 
     title: d.kind,
     blocks: m.exports.templateBlocks(d),
   }));
-  p.blocks[1].elements = { 0.1: { text: "Example", size: 28 } };
+  p.blocks[1].elements = { 0.1: { text: "Example", size: 28, animation: "Rise", animationMs: 450 } };
   for (const label of Object.keys(m.exports.patterns))
     p.blocks.push(
       m.exports.pattern(makeBlock("card"), label, ["one", "two", "three"]),
@@ -1020,4 +1163,46 @@ test("Folder comparison offers the older local version without auto-reverting St
   assert.equal(comparison.automatic, false);
   assert.equal(comparison.patch.email, "");
   assert.equal(p.email, "new@example.com");
+});
+
+test("Client workflow supports branch status, discard, AI skill prompts and RTL localization", () => {
+  const {
+    stageProject,
+    branchStatus,
+    discardStage,
+    designSkillPrompt,
+    localizePage,
+    selectedSite,
+    websiteSources,
+  } = m.exports;
+  const w = initial();
+  const origin = w.projects[0];
+  const draft = stageProject(origin);
+  draft.blocks = [...draft.blocks, makeBlock("faq-section")];
+  w.projects = [draft, ...w.projects];
+  w.active = draft.uid;
+
+  const cleanStatus = branchStatus(w, draft);
+  assert.equal(cleanStatus.stale, false);
+  assert.ok(cleanStatus.changedBlocks >= 1);
+
+  origin.updated += 50;
+  assert.equal(branchStatus(w, draft).stale, true);
+
+  const discarded = discardStage(w, draft);
+  assert.equal(discarded.projects.length, 1);
+  assert.equal(discarded.active, origin.uid);
+
+  const prompt = designSkillPrompt(origin, "Editorial");
+  assert.match(prompt, /AI Design Skill · Editorial/);
+  assert.match(prompt, /Direction brief:/);
+
+  const rtlSite = { ...origin, ...localizePage(origin, "ar", "Arabic") };
+  const rtlSources = websiteSources(rtlSite, files);
+  assert.ok(rtlSources["src/app/ar/page.tsx"].includes('lang="ar" dir="rtl"'));
+
+  const soloRtl = selectedSite(rtlSite, ["ar"]);
+  assert.equal(soloRtl.activePage.language, "ar");
+  const soloSources = websiteSources(soloRtl, files);
+  assert.ok(soloSources["src/app/page.tsx"].includes('lang="ar" dir="rtl"'));
 });

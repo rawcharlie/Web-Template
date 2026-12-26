@@ -6,7 +6,9 @@ import {
   Plug,
   FileCode2,
   FolderGit2,
+  GitBranch,
   Search,
+  Sparkles,
 } from "lucide-react";
 
 const commands = [
@@ -51,6 +53,20 @@ const commands = [
     label: "Connect a local project",
     icon: FolderGit2,
     tags: "git folder",
+  },
+  {
+    id: "workflow",
+    group: "Client",
+    label: "Client workflow & localization",
+    icon: GitBranch,
+    tags: "copy handoff staging branch translate language",
+  },
+  {
+    id: "skills",
+    group: "Development",
+    label: "AI design skills",
+    icon: Sparkles,
+    tags: "ai direction prompt suggestions design system",
   },
 ];
 
@@ -104,7 +120,7 @@ export function Commands({ open }: { open: (id: string) => void }) {
             } else if (e.key === "Enter" && active) {
               e.preventDefault();
               open(active);
-            } else if (!term && /^[1-6]$/.test(e.key)) {
+            } else if (!term && /^[1-8]$/.test(e.key)) {
               e.preventDefault();
               open(commands[Number(e.key) - 1].id);
             }

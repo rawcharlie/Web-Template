@@ -15,7 +15,7 @@ export function CategoryNav({ categories }: CategoryNavProps) {
     >
       {categories.map((category) => (
         <Link
-          key={category.id}
+          key={category.href}
           href={category.href}
           className="flex items-center gap-3 rounded-xl border border-border bg-surface-elevated p-4 transition-colors hover:border-primary hover:bg-primary-muted focus-visible:ring-2 focus-visible:ring-ring"
         >

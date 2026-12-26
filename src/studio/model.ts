@@ -1,3 +1,4 @@
+import {directions,directionNames,type DirectionName} from "./directions";
 import { art, pattern, industryFeatures } from "./patterns";
 import { z } from "zod";
 import { backgroundIds } from "./playground";
@@ -87,12 +88,20 @@ const block = z.object({
   origins: z.array(z.string()).optional(),
   label: z.string().optional(),
   locked: z.boolean().optional(),
+  variant:z.enum(["Editorial","Swiss","Bento","Glass","Bold","Cinematic","Classic","Corporate"]).optional(),
   duration: z.number().min(0).max(5000).optional(),
   delay: z.number().min(0).max(5000).optional(),
   elements: z
     .record(
       z.string().regex(/^[a-z0-9.]+$/),
       z.object({
+        animation: z.enum(["Fade", "Rise", "Zoom", "Blur", "Slide", "Lift", "Pulse", "Tilt"]).optional(),
+        animationDelay:z.number().int().min(0).max(5000).optional(),
+        animationLabel:z.string().max(50).optional(),
+        easing:z.enum(["ease-in","ease-out","ease-in-out","linear"]).optional(),
+        animationMs: z.number().min(100).max(3000).optional(),
+        mobileSize:z.number().int().min(10).max(110).optional(),
+        mobileWidth:z.number().int().min(5).max(100).optional(),
         size: z.number().optional(),
         weight: z.number().optional(),
         padding: z.number().optional(),
@@ -108,6 +117,7 @@ const block = z.object({
   originalCode: z.string().optional(),
   code: z.string().optional(),
   hidden: z.boolean(),
+  mobileAlign:z.enum(["Left","Right","Center"]).optional(),
   mobileSpace: z.number().min(0).max(160).optional(),
   visibility: z.enum(["All", "Desktop", "Mobile"]).optional(),
   align: z.enum(["Default", "Left", "Center", "Right"]).optional(),
@@ -128,11 +138,13 @@ const route = z
   .regex(/^(?!api$)[a-z0-9]+(?:-[a-z0-9]+)*$|^$/)
   .max(80);
 const pageInfo = z.object({
+  language:z.string().regex(/^[a-z]{2}(-[a-z]{2})?$/).optional(),
   slug: route,
   title: z.string().trim().min(1).max(60),
 });
 export type SitePage = z.infer<typeof pageInfo> & { blocks: Block[] };
 export const projectSchema = z.object({
+  branch:z.object({origin:id,base:z.number()}).optional(),
   activePage: pageInfo.optional(),
   otherPages: z.array(pageInfo.extend({ blocks: z.array(block) })).optional(),
   breakpoint: z.number().int().min(320).max(1600).optional(),
@@ -217,6 +229,13 @@ export function makeBlock(id: string): Block {
         } as Record<string, string>
       )[id] || "",
   };
+}
+export function sectionBlock(id:string,name?:DirectionName){
+ const block=makeBlock(id)
+ if(name && library[id]?.category==="sections" && !library[id].sourcePath.includes("/app-ui/")){
+   block.variant=directions[name].settings.style as Block["variant"]
+ }
+ return block
 }
 export function create(
   name: string,
@@ -402,10 +421,39 @@ export function surfaceShadow(p: BrandSettings) {
       ? "0 18px 42px -14px #0c172f45"
       : "0 6px 22px -8px #0c172f24";
 }
+// Use the same scoped tokens for gallery cards, Studio and standalone examples.
+export function sectionStyle(name:DirectionName) {
+ const s=directions[name].settings
+ const selector='[data-variant="'+s.style+'"]'
+ const foreground=s.dark?"#f5f5ff":"#181822"
+ const background=s.dark?"#101023":"#ffffff"
+ const surface=s.dark?"#1b1933":"#fafafa"
+ return `
+${selector}{
+ --primary:${s.primary};--primary-hover:color-mix(in srgb,var(--primary),black 15%);
+ --ring:var(--primary);--primary-foreground:${inkFor(s.primary)};
+ --primary-muted:${s.secondary};--secondary:${s.secondary};--secondary-foreground:${inkFor(s.secondary)};
+ --background:${background};--foreground:${foreground};--surface:${surface};--surface-elevated:${surface};
+ --border:${s.dark?"#403e56":"#dddde5"};--muted-foreground:${s.dark?"#c7c6db":"#56566b"};
+ --muted:${s.dark?"#2a2742":"#eeeef3"};--spacing:${(s.spacing??100)/400}rem;
+ --radius-sm:${s.radius*.5}px;--radius-md:${s.radius*.75}px;--radius-lg:${s.radius}px;--radius-xl:${s.radius*1.4}px;
+ color:var(--foreground);background-color:var(--background);font-family:${s.font};color-scheme:${s.dark?"dark":"light"};
+}
+${selector} :is(h1,h2,h3,h4,h5,h6){font-family:${s.heading||s.font}}
+${selector} :is(button,a[class*=rounded],a[role=button]){border-radius:${buttonRadius(s)}px!important}
+${selector} article{box-shadow:${surfaceShadow(s)}}
+@scope (${selector}) {${art[s.style as keyof typeof art]}}
+`
+}
 export function theme(p: Project) {
   return `
-${p.style && Object.hasOwn(art, p.style) ? "@scope ([data-layer]) {" + art[p.style as keyof typeof art] + "}" : ""}
-@media(width < ${p.breakpoint ?? 640}px){.wc-desktop{display:none}.wc-block{padding-block:var(--mobile-space)!important}}
+${p.style && Object.hasOwn(art, p.style) ? "@scope ([data-layer]:not([data-variant])) {" + art[p.style as keyof typeof art] + "}" : ""}
+${directionNames.filter(name=>[p.blocks,...(p.otherPages??[]).map(page=>page.blocks)].some(blocks=>blocks.some(b=>b.variant===directions[name].settings.style))).map(sectionStyle).join("\n")}
+@media(width < ${p.breakpoint ?? 640}px){.wc-desktop{display:none}
+.wc-block [data-wc-phone-size]{font-size:var(--wc-phone-size)!important}
+.wc-block [data-wc-phone-inline]{display:inline-block}
+.wc-block [data-wc-phone-width]{width:var(--wc-phone-width)!important;max-width:100%!important}
+.wc-block[data-mobile-align],.wc-block[data-mobile-align] :is(p,h1,h2,h3,h4){text-align:var(--mobile-align)!important}.wc-block{padding-block:var(--mobile-space)!important}}
 @media(min-width:${p.breakpoint ?? 640}px){.wc-mobile{display:none}}
 .wc-block[data-bg] > :first-child{background:var(--block-bg)}
 .wc-block.wc-backdrop{isolation:isolate;position:relative;--foreground:#fff;--muted-foreground:#e2e8f0;--surface-elevated:#132036;--surface:#172337;--background:#081121;color:var(--foreground)}
@@ -426,7 +474,7 @@ ${p.style && Object.hasOwn(art, p.style) ? "@scope ([data-layer]) {" + art[p.sty
 ${p.spacing ? "--spacing:" + p.spacing / 400 + "rem;" : ""}
 ${p.typeScale ? "font-size:" + p.typeScale + "%;" : ""}
 } body{font-family:${p.font};margin:0}
-${p.heading ? "[data-layer] :is(h1,h2,h3,h4,h5,h6){font-family:var(--wc-heading)}" : ""}
-${p.elevation && p.elevation !== "Original" ? "[data-layer] :is(article,[class*=shadow-]){box-shadow:var(--wc-shadow)!important}" : ""}
-${p.buttonShape && p.buttonShape !== "Original" ? "[data-layer] :is(button,a[class*=rounded],a[role=button]){border-radius:var(--wc-button)!important}" : ""}`;
+${p.heading ? "[data-layer]:not([data-variant]) :is(h1,h2,h3,h4,h5,h6){font-family:var(--wc-heading)}" : ""}
+${p.elevation && p.elevation !== "Original" ? "[data-layer]:not([data-variant]) :is(article,[class*=shadow-]){box-shadow:var(--wc-shadow)!important}" : ""}
+${p.buttonShape && p.buttonShape !== "Original" ? "[data-layer]:not([data-variant]) :is(button,a[class*=rounded],a[role=button]){border-radius:var(--wc-button)!important}" : ""}`;
 }

@@ -4,7 +4,6 @@ import { getItemsByCategory } from "@/registry";
 import {
   getCopyManifestMap,
   getRegistrySourceMap,
-  getTemplateBundleMap,
 } from "@/registry/source-loader";
 
 export const metadata: Metadata = {
@@ -19,7 +18,6 @@ export default async function TemplatesPage() {
     getRegistrySourceMap(templateItems),
     getCopyManifestMap(templateItems),
   ]);
-  const bundleMap = await getTemplateBundleMap(templateItems, manifestMap);
   return (
     <div className="w-full min-w-0 space-y-6">
       <h1 className="text-3xl font-semibold tracking-tight text-foreground">
@@ -29,7 +27,6 @@ export default async function TemplatesPage() {
         items={templateItems}
         sourceMap={sourceMap}
         manifestMap={manifestMap}
-        bundleMap={bundleMap}
       />
     </div>
   );

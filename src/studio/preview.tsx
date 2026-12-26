@@ -1,5 +1,11 @@
 "use client";
-import { inspectorScript, type Picked, type Audit } from "./effects";
+import type { Playback } from "./motion-plan";
+import {
+  timelineScript,
+  inspectorScript,
+  type Picked,
+  type Audit,
+} from "./effects";
 import { rewrite, resolveAlias } from "./modules";
 import { useEffect, useState, useRef } from "react";
 import { alias, compose, type Files } from "./generate";
@@ -74,7 +80,7 @@ return window.modules[id]=m.exports
 }
 window.mount(load("@/app/page").default)
 ${inspectorScript}
-${editor ? canvasScript : ""}
+${editor ? canvasScript + "\n" + timelineScript : ""}
 `;
   return `<!doctype html><html class="${p.dark ? "dark" : "light"}"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: https:; font-src data:; form-action 'none'; base-uri 'none'"><style>.inspecting [data-layer] *:hover:not(:has(*:hover)){outline:2px solid #6044ed!important;cursor:crosshair!important}${css.replace(/<\/style/gi, "")} ${theme(p)}</style></head><body><div id="page"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
 }
@@ -89,7 +95,9 @@ export function Preview({
   zoom,
   tools,
   pan,
+  playback,
 }: {
+  playback?: Playback;
   pan: boolean;
   tools?: CanvasActions;
   inspect: boolean;
@@ -118,7 +126,18 @@ export function Preview({
       ? Math.min(1, available / width)
       : 1;
   const scroll = useRef(0);
+  useEffect(() => {
+    ref.current?.contentWindow?.postMessage(
+      { kind: "wc-timeline", time: "reset", ...playback },
+      "*",
+    );
+  }, [playback]);
   function sync() {
+    if (playback)
+      ref.current?.contentWindow?.postMessage(
+        { kind: "wc-timeline", ...playback },
+        "*",
+      );
     ref.current?.contentWindow?.postMessage(
       { kind: "resume", y: scroll.current },
       "*",

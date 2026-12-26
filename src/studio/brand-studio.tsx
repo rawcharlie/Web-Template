@@ -1,3 +1,4 @@
+import { directions, directionNames } from "./directions";
 import { useState } from "react";
 import { art } from "./patterns";
 import {
@@ -81,6 +82,34 @@ export function BrandStudio({ w }: { w: Workspace }) {
             Get in touch →
           </span>
         </div>
+      </div>
+      <h3>Design styles</h3>
+      <p>
+        Apply a coordinated palette, typography, spacing and corner style. Undo
+        restores your previous settings.
+      </p>
+      <div className="wc-grid">
+        {directionNames.map((name) => {
+          const { settings, brief } = directions[name];
+          return (
+            <button
+              type="button"
+              key={name}
+              title={brief}
+              onClick={() => patch(settings)}
+              style={{
+                fontFamily: settings.heading,
+                borderRadius: Math.min(16, settings.radius),
+              }}
+            >
+              <span
+                className="swatch"
+                style={{ background: settings.primary }}
+              />
+              {name}
+            </button>
+          );
+        })}
       </div>
       <h3>Brand kits</h3>
       <form

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Code2, Download, ExternalLink, Eye } from "lucide-react";
+import { useTemplateDownload } from "./use-template-download";
 import { createZipBlob, type ZipFileEntry } from "@/lib/zip";
 import { CopyButton } from "@/components/showcase/copy-button";
 import { SetupStepsBox } from "@/components/showcase/setup-steps-box";
@@ -17,7 +18,6 @@ interface TemplateCardProps {
   item: LibraryItemMetadata;
   sourceCode: string;
   copyManifest: string[];
-  bundleFiles: ZipFileEntry[];
 }
 
 type TemplatePanel = "none" | "preview" | "code";
@@ -26,7 +26,6 @@ export function TemplateCard({
   item,
   sourceCode,
   copyManifest,
-  bundleFiles,
 }: TemplateCardProps) {
   const [panel, setPanel] = useState<TemplatePanel>("none");
   const [viewport, setViewport] = useState<ViewportSize>("desktop");
@@ -43,7 +42,8 @@ export function TemplateCard({
     setPanel((prev) => (prev === next ? "none" : next));
   };
 
-  const handleDownloadZip = () => {
+  const { download, busy, error } = useTemplateDownload(item.id);
+  const handleDownloadZip = (bundleFiles: ZipFileEntry[]) => {
     const blob = createZipBlob(bundleFiles);
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -87,11 +87,17 @@ export function TemplateCard({
           </button>
           <button
             type="button"
-            onClick={handleDownloadZip}
+            disabled={busy}
+            aria-busy={busy}
+            onClick={() => download(handleDownloadZip)}
             aria-live="polite"
             className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {downloaded ? (
+            {busy ? (
+              "Preparing…"
+            ) : error ? (
+              error
+            ) : downloaded ? (
               <>
                 <Check
                   className="h-3.5 w-3.5 text-success"

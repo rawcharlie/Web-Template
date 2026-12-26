@@ -1,11 +1,18 @@
 "use client";
+import { entrances, interactions } from "./motion-plan";
+import { directionNames, directions, type DirectionName } from "./directions";
+import { designSkillPrompt, suggestions } from "./recommendations";
+import { sectionType } from "@/components/showcase/section-filters";
 import { useState } from "react";
+import Link from "next/link";
 import { parse } from "@babel/parser";
 import type { Picked, Audit } from "./effects";
 import {
   makeBlock,
+  sectionBlock,
   library,
   warnings,
+  type BrandSettings,
   type Project,
   type Block,
 } from "./model";
@@ -17,15 +24,20 @@ import { CopyButton } from "@/components/showcase/copy-button";
 export function ElementPanel({
   b,
   pick,
+  breakpoint,
+  previewMobile,
   edit,
   close,
 }: {
   b: Block;
   pick: Picked;
+  breakpoint: number;
+  previewMobile: () => void;
   edit: (v: Partial<Block>) => void;
   close: () => void;
 }) {
   const data = b.elements?.[pick.path] ?? {};
+  const media = ["img", "video", "canvas"].includes(pick.tag.toLowerCase());
   const change = (value: typeof data) =>
     edit({ elements: { ...b.elements, [pick.path]: { ...data, ...value } } });
   return (
@@ -34,6 +46,43 @@ export function ElementPanel({
         <h3 className="grow">Selected · {pick.tag}</h3>
         <button onClick={close}>Done</button>
       </div>
+      <label>
+        Element animation
+        <select
+          value={data.animation ?? ""}
+          onChange={(e) =>
+            change({
+              animationLabel: pick.tag + " " + pick.path,
+              animation: (e.target.value || undefined) as typeof data.animation,
+            })
+          }
+        >
+          <option value="">None</option>
+          <optgroup label="On entering view">
+            {entrances.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </optgroup>
+          <optgroup label="On hover, focus or touch">
+            {interactions.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </optgroup>
+        </select>
+      </label>
+      {data.animation && (
+        <label>
+          Duration · {data.animationMs ?? 500} ms
+          <input
+            type="range"
+            min={100}
+            max={3000}
+            step={50}
+            value={data.animationMs ?? 500}
+            onChange={(e) => change({ animationMs: Number(e.target.value) })}
+          />
+        </label>
+      )}
       {pick.text && (
         <label>
           Text
@@ -51,38 +100,82 @@ export function ElementPanel({
           ["width", "Width %", 5, 100, 1, 100],
           ["height", "Height px", 12, 4000, 1, 48],
         ] as const
-      ).map(([key, title, min, max, step, base]) => (
-        <label key={key}>
-          {title} · {data[key] ?? "Auto"}
+      )
+        .filter(([key]) => !media || !["size", "weight"].includes(key))
+        .map(([key, title, min, max, step, base]) => (
+          <label key={key}>
+            {title} · {data[key] ?? "Auto"}
+            <input
+              type="range"
+              step={step}
+              min={min}
+              max={max}
+              value={data[key] ?? base}
+              onChange={(e) => change({ [key]: +e.target.value })}
+            />
+          </label>
+        ))}
+      <details>
+        <summary>Mobile overrides · below {breakpoint}px</summary>
+        <button type="button" onClick={previewMobile}>
+          Preview mobile
+        </button>
+        {!media && (
+          <label>
+            Font size · {data.mobileSize ? data.mobileSize + "px" : "Inherit"}
+            <input
+              type="range"
+              min={10}
+              max={110}
+              value={data.mobileSize ?? data.size ?? 18}
+              onChange={(e) => change({ mobileSize: +e.target.value })}
+            />
+          </label>
+        )}
+        <label>
+          Width · {data.mobileWidth ? data.mobileWidth + "%" : "Inherit"}
           <input
             type="range"
-            step={step}
-            min={min}
-            max={max}
-            value={data[key] ?? base}
-            onChange={(e) => change({ [key]: +e.target.value })}
+            min={5}
+            max={100}
+            value={data.mobileWidth ?? data.width ?? 100}
+            onChange={(e) => change({ mobileWidth: +e.target.value })}
           />
         </label>
-      ))}
-      <label>
-        Text color
-        <input
-          type="color"
-          value={data.color || "#151927"}
-          onChange={(e) => change({ color: e.target.value })}
-        />
-      </label>
-      <div className="wc-row">
-        {(["left", "center", "right"] as const).map((align) => (
+        {(data.mobileWidth || data.mobileSize) && (
           <button
-            key={align}
-            data-active={align === data.align}
-            onClick={() => change({ align })}
+            type="button"
+            onClick={() =>
+              change({ mobileWidth: undefined, mobileSize: undefined })
+            }
           >
-            {align}
+            Reset mobile overrides
           </button>
-        ))}
-      </div>
+        )}
+      </details>
+      {!media && (
+        <>
+          <label>
+            Text color
+            <input
+              type="color"
+              value={data.color || "#151927"}
+              onChange={(e) => change({ color: e.target.value })}
+            />
+          </label>
+          <div className="wc-row">
+            {(["left", "center", "right"] as const).map((align) => (
+              <button
+                key={align}
+                data-active={align === data.align}
+                onClick={() => change({ align })}
+              >
+                {align}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <p>
         Element edits follow the rendered position in the assembled page. Check
         after changing the layout.
@@ -337,6 +430,91 @@ export function Details({
           ". Flag demo features and missing assets."
         }
       />
+    </>
+  );
+}
+
+export function AiDesignSkills({
+  p,
+  selected,
+  applyDirection,
+  insert,
+}: {
+  p: Project;
+  selected?: Block;
+  applyDirection: (settings: BrandSettings) => void;
+  insert: (blocks: Block[]) => void;
+}) {
+  const rec = suggestions(p, selected);
+  const [active, setActive] = useState<DirectionName>(rec.style);
+  const dir = directions[active];
+  const prompt = designSkillPrompt(p, active);
+
+  return (
+    <>
+      <h2>AI design skills</h2>
+      <p>
+        Apply coordinated art-direction presets, insert missing recommended
+        sections, or copy a project-aware AI design skill prompt.
+      </p>
+      <div className="wc-grid">
+        {directionNames.map((name) => {
+          const item = directions[name];
+          return (
+            <button
+              type="button"
+              key={name}
+              aria-pressed={active === name}
+              onClick={() => setActive(name)}
+            >
+              <span
+                className="swatch"
+                style={{ background: item.settings.primary }}
+              />
+              {name}
+            </button>
+          );
+        })}
+      </div>
+      <div className="panel">
+        <h3>
+          {active} · {dir.settings.style}
+        </h3>
+        <p>{dir.brief}</p>
+        <p>
+          {dir.settings.heading} / {dir.settings.font} · {dir.settings.radius}px
+          corners · {dir.settings.dark ? "Dark" : "Light"} canvas
+        </p>
+        <div className="wc-row">
+          <button
+            type="button"
+            className="solid"
+            onClick={() => applyDirection(dir.settings)}
+          >
+            Apply {active} style
+          </button>
+          <CopyButton label="Copy skill prompt" value={prompt} />
+          <Link href="/ai-kit" className="underline">
+            Open AI Kit &amp; MCP ↗
+          </Link>
+        </div>
+      </div>
+      {rec.picks.length > 0 && (
+        <>
+          <h3>Recommended next sections · {rec.style}</h3>
+          <div className="wc-row">
+            {rec.picks.map((id) => (
+              <button
+                type="button"
+                key={id}
+                onClick={() => insert([sectionBlock(id, rec.style)])}
+              >
+                + {sectionType(id)} · {library[id].name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </>
   );
 }

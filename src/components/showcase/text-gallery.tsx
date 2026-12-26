@@ -1,4 +1,5 @@
 "use client";
+import { VisiblePreview } from "./visible-preview";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { RotateCcw, X, Code2 } from "lucide-react";
@@ -30,7 +31,7 @@ function Tile({ item, open }: { item: LibraryItemMetadata; open: () => void }) {
             : "grid min-h-56 place-items-center overflow-hidden px-5 py-2 text-center"
         }
       >
-        {renderRegistryPreview(item.id)}
+        <VisiblePreview>{renderRegistryPreview(item.id)}</VisiblePreview>
       </div>
       <div className="flex items-center gap-2 border-t border-border p-3">
         <Link
@@ -55,13 +56,7 @@ function Tile({ item, open }: { item: LibraryItemMetadata; open: () => void }) {
   );
 }
 
-export function EffectGallery({
-  items,
-  sourceMap,
-}: {
-  items: LibraryItemMetadata[];
-  sourceMap: Record<string, string>;
-}) {
+export function EffectGallery({ items }: { items: LibraryItemMetadata[] }) {
   const [active, set] = useState<LibraryItemMetadata>();
   const dialog = useRef<HTMLDialogElement>(null);
   return (
@@ -98,7 +93,6 @@ export function EffectGallery({
           <RegistryPreviewCard
             initialTab="code"
             item={active}
-            sourceCode={sourceMap[active.id]}
             preview={renderRegistryPreview(active.id)}
           />
         )}

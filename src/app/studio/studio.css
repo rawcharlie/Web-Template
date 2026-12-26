@@ -934,3 +934,29 @@
 .wc-sync-file strong { color: var(--accent); margin-right: 8px; }
 .wc-sync-file pre { max-height: 180px; overflow: auto; white-space: pre-wrap; font-size: 12px; }
 .wc-sync-file input[type="checkbox"] { width: auto; }
+
+@media (max-width: 600px) {
+  .wc-studio header.wc-top {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .wc-studio header.wc-top .wc-word {
+    width: auto;
+    font-size: 0;
+    margin: 0;
+    gap: 0;
+  }
+  .wc-studio header.wc-top .wc-word span,
+  .wc-studio header.wc-top .wc-mobile-label { display:none; }
+  .wc-studio header.wc-top > button { min-height: 36px; min-width: 36px; padding: 6px; justify-content: center; }
+  .wc-studio header.wc-top .wc-project-name,
+  .wc-studio header.wc-top select { max-width: 30vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+}
+
+.wc-tracks { display:grid; gap:4px; min-width:0; padding:6px 0; }
+.wc .wc-tracks button { display:grid; gap:6px; text-align:left; justify-content:stretch; min-width:0; font-size:12px; }
+.wc .wc-tracks button[aria-pressed=true] { border-color:var(--accent); }
+.wc-tracks button span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.wc-track { position:relative; height:9px; background:var(--line); border-radius:4px; }
+.wc-track i { position:absolute; height:100%; border-radius:4px; }
+.wc-track b { position:absolute; top:-3px; width:2px; height:15px; background:var(--ink); }

@@ -14,12 +14,24 @@ export type Audit = {
   unlabelled: number;
   contrast: number;
 };
+const keyframes = `{
+ Fade:[{opacity:0},{opacity:1}],
+ Rise:[{opacity:0,translate:"0 24px"},{opacity:1,translate:"0 0"}],
+ Zoom:[{opacity:0,scale:.82},{opacity:1,scale:1}],
+ Blur:[{filter:"blur(10px)",opacity:0},{filter:"blur(0)",opacity:1}],
+ Slide:[{translate:"-32px 0",opacity:0},{translate:"0 0",opacity:1}],
+ Lift:[{translate:"0 0"},{translate:"0 -7px"},{translate:"0 0"}],
+ Pulse:[{scale:1},{scale:1.08},{scale:1}],
+ Tilt:[{rotate:"0deg"},{rotate:"-4deg"},{rotate:"2deg"},{rotate:"0deg"}]
+}`;
 export const effectsSource = `"use client"
 import {useEffect} from "react"
-type Settings={href?:string,size?:number,weight?:number,width?:number,height?:number,align?:string,padding?:number,color?:string,text?:string}
+type Settings={animation?:string,animationDelay?:number,easing?:string,mobileSize?:number,mobileWidth?:number,animationMs?:number,href?:string,size?:number,weight?:number,width?:number,height?:number,align?:string,padding?:number,color?:string,text?:string}
 export default function Effects({layers}:{layers:Record<string,Record<string,Settings>>}){
 useEffect(()=>{
 const events=new AbortController()
+const reduced=matchMedia("(prefers-reduced-motion: reduce)")
+const frames:Record<string,Keyframe[]> = ${keyframes}
 for(const root of document.querySelectorAll<HTMLElement>("[data-layer]")){
  const config=layers[root.dataset.layer||""]
  if(!config)continue
@@ -32,6 +44,8 @@ for(const root of document.querySelectorAll<HTMLElement>("[data-layer]")){
    el.addEventListener("click",event=>event.stopPropagation(),{signal:events.signal})
  }
  if(style.text!==undefined&&el.childElementCount===0&&!["INPUT","TEXTAREA","SCRIPT","STYLE"].includes(el.tagName))el.textContent=style.text
+ if(style.mobileSize){el.dataset.wcPhoneSize="";el.style.setProperty("--wc-phone-size",style.mobileSize+"px")}
+ if(style.mobileWidth){if(getComputedStyle(el).display==="inline")el.dataset.wcPhoneInline="";el.dataset.wcPhoneWidth="";el.style.setProperty("--wc-phone-width",style.mobileWidth+"%")}
  if(style.size)el.style.fontSize=style.size+"px"
  if(style.color)el.style.color=style.color
  if((style.width||style.height)&&getComputedStyle(el).display==="inline")el.style.display="inline-block"
@@ -40,6 +54,28 @@ for(const root of document.querySelectorAll<HTMLElement>("[data-layer]")){
  if(style.padding!==undefined)el.style.padding=style.padding+"px"
  if(style.weight)el.style.fontWeight=String(style.weight)
  if(style.align)el.style.textAlign=style.align
+ const name=style.animation
+ if(name&&Object.hasOwn(frames,name)){
+   const node=el
+   let running:Animation|undefined
+   const play=()=>{
+     if(reduced.matches||running?.playState==="running")return
+     running=node.animate(frames[name],{id:'wc-entry',duration:style.animationMs??500,delay:style.animationDelay??0,fill:"backwards",easing:style.easing??"ease-out"})
+   }
+   const {signal}=events
+   signal.addEventListener("abort",()=>running?.cancel())
+   if(["Lift","Pulse","Tilt"].includes(name)){
+     node.addEventListener("pointerenter",play,{signal})
+     node.addEventListener("focusin",play,{signal})
+     node.addEventListener("pointerdown",play,{signal})
+   }else{
+     const observer=new IntersectionObserver(entries=>{
+       if(entries.some(e=>e.isIntersecting)){observer.disconnect();play()}
+     })
+     observer.observe(node)
+     signal.addEventListener("abort",()=>observer.disconnect())
+   }
+ }
  }
 }
 return ()=>events.abort()
@@ -105,3 +141,41 @@ parent.postMessage({kind:"audit",overflow:document.documentElement.scrollWidth>i
 addEventListener("resize",audit)
 addEventListener("load",()=>setTimeout(audit,350))
 `;
+
+// Only the sandboxed editor receives playback commands. Exports use real triggers.
+export const timelineScript = `
+{
+ const frames=${keyframes}
+ const active=new Map()
+ let current
+ function clear(){
+  for(const animation of active.values())animation.cancel()
+  active.clear()
+ }
+ addEventListener("message",event=>{
+  if(event.source!==parent||event.data?.kind!=="wc-timeline")return
+  const {uid,time,rows}=event.data
+  if(uid!==current||time==="reset"||time==="play")clear()
+  current=uid
+  if(time==="reset")return
+  const root=Array.from(document.querySelectorAll("[data-layer]")).find(el=>el.dataset.layer===uid)
+  if(!root)return
+  if(time==="play"){
+   root.scrollIntoView({block:"nearest"})
+   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return
+  }
+  for(const row of rows){
+   let node=root
+   for(const n of row.path.split("."))node=node?.children[Number(n)]
+   if(!(node instanceof HTMLElement)||!Object.hasOwn(frames,row.name))continue
+   let animation=active.get(node)
+   if(!animation){
+    for(const a of node.getAnimations())if(a.id==="wc-entry")a.cancel()
+    animation=node.animate(frames[row.name],{id:"wc-preview",duration:row.duration,delay:row.delay,easing:row.easing,fill:"backwards"})
+    active.set(node,animation)
+   }
+   if(time!=="play"){animation.pause();animation.currentTime=time}
+  }
+ })
+}
+`

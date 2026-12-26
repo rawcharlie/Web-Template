@@ -1,5 +1,51 @@
 "use client";
 
+import { LaunchHero } from "@/sections/hero/launch-hero";
+import { EditorialHero } from "@/sections/hero/editorial-hero";
+import { RotatingHero } from "@/sections/hero/rotating-hero";
+import { StudioPrinciples } from "@/sections/about/studio-principles";
+import { CompanyMilestones } from "@/sections/about/company-milestones";
+import { FounderLetter } from "@/sections/about/founder-letter";
+import { ProjectSpotlight } from "@/sections/portfolio/project-spotlight";
+import { ProjectComparison } from "@/sections/portfolio/project-comparison";
+import { CaseStudyFeature } from "@/sections/portfolio/case-study-feature";
+import { ServiceExplorer } from "@/sections/services/service-explorer";
+import { ScopeMatrix } from "@/sections/services/scope-matrix";
+import { ProjectEstimator } from "@/sections/services/project-estimator";
+import { RetainerSelector } from "@/sections/services/retainer-selector";
+import { QuoteCarousel } from "@/sections/testimonials/quote-carousel";
+import { ReviewBreakdown } from "@/sections/testimonials/review-breakdown";
+import { CustomerOutcomes } from "@/sections/testimonials/customer-outcomes";
+import { HelpSearch } from "@/sections/faq/help-search";
+import { PolicyGuide } from "@/sections/faq/policy-guide";
+import { EmailClipboard } from "@/sections/contact/email-clipboard";
+import { BriefComposer } from "@/sections/contact/brief-composer";
+import { OfficeDirectory } from "@/sections/contact/office-directory";
+import { AvailabilityBanner } from "@/sections/contact/availability-banner";
+import { TaskChecklist } from "@/components/app-ui/task-checklist";
+import { MessageInbox } from "@/components/app-ui/message-inbox";
+import { QuickNotes } from "@/components/app-ui/quick-notes";
+import { MeetingPlanner } from "@/components/app-ui/meeting-planner";
+import { WeeklyAgenda } from "@/components/app-ui/weekly-agenda";
+import { FileExplorer } from "@/components/app-ui/file-explorer";
+import { TransactionLedger } from "@/components/app-ui/transaction-ledger";
+import { ExpenseReview } from "@/components/app-ui/expense-review";
+import { BasketSummary } from "@/components/app-ui/basket-summary";
+import { DiscountCalculator } from "@/components/app-ui/discount-calculator";
+import { StockMonitor } from "@/components/app-ui/stock-monitor";
+import { BookingManager } from "@/components/app-ui/booking-manager";
+import { TrafficChart } from "@/components/app-ui/traffic-chart";
+import { BudgetRing } from "@/components/app-ui/budget-ring";
+import { WorkTimer } from "@/components/app-ui/work-timer";
+import { AlertPreferences } from "@/components/app-ui/alert-preferences";
+import { ProfileEditor } from "@/components/app-ui/profile-editor";
+import { WorkspaceSwitcher } from "@/components/app-ui/workspace-switcher";
+import { ReleaseLog } from "@/components/app-ui/release-log";
+import { TicketQueue } from "@/components/app-ui/ticket-queue";
+import { RolePermissions } from "@/components/app-ui/role-permissions";
+import { StorageUsage } from "@/components/app-ui/storage-usage";
+import { ReadingQueue } from "@/components/app-ui/reading-queue";
+import { InvoiceBuilder } from "@/components/app-ui/invoice-builder";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {BackgroundSample} from "./background-sample";
@@ -681,6 +727,98 @@ export function renderRegistryPreview(id: string): ReactNode {
   }
 
   switch (id) {
+    case "task-checklist":
+      return <TaskChecklist title="Launch tasks" description="Track completion of release checks." />;
+    case "message-inbox":
+      return <MessageInbox title="Inbox" description="Open a conversation to read the latest message." />;
+    case "quick-notes":
+      return <QuickNotes title="Scratchpad" description="Write a temporary note for this session." />;
+    case "meeting-planner":
+      return <MeetingPlanner title="Team sync" description="Pick a time for the meeting." />;
+    case "weekly-agenda":
+      return <WeeklyAgenda title="Weekly agenda" description="Review upcoming appointments by day." />;
+    case "file-explorer":
+      return <FileExplorer title="Workspace files" description="Filter assets by file name." />;
+    case "transaction-ledger":
+      return <TransactionLedger title="Cash flow" description="Review incoming and outgoing payments." />;
+    case "expense-review":
+      return <ExpenseReview title="Expense request" description="Review a pending travel reimbursement." />;
+    case "basket-summary":
+      return <BasketSummary title="Shopping bag" description="Adjust quantities and review your subtotal." />;
+    case "discount-calculator":
+      return <DiscountCalculator title="Order discount" description="Try the demo code SAVE20 on a $100 order." />;
+    case "stock-monitor":
+      return <StockMonitor title="Inventory" description="Highlight items below five units." />;
+    case "booking-manager":
+      return <BookingManager title="Reservations" description="Manage upcoming bookings in this preview." />;
+    case "traffic-chart":
+      return <TrafficChart title="Daily visitors" description="Compare visits across two weeks." />;
+    case "budget-ring":
+      return <BudgetRing title="Budget usage" description="Explore spend by category." />;
+    case "work-timer":
+      return <WorkTimer title="Focus session" description="Measure elapsed time on your current task." />;
+    case "alert-preferences":
+      return <AlertPreferences title="Notifications" description="Choose which alerts to receive." />;
+    case "profile-editor":
+      return <ProfileEditor title="Public profile" description="Preview your display name and bio." />;
+    case "workspace-switcher":
+      return <WorkspaceSwitcher title="Your spaces" description="Switch between teams and personal projects." />;
+    case "release-log":
+      return <ReleaseLog title="Product updates" description="Browse release notes by version." />;
+    case "ticket-queue":
+      return <TicketQueue title="Support queue" description="Update the status of each request." />;
+    case "role-permissions":
+      return <RolePermissions title="Access levels" description="Compare permissions by workspace role." />;
+    case "storage-usage":
+      return <StorageUsage title="Storage" description="Inspect usage across file types." />;
+    case "reading-queue":
+      return <ReadingQueue title="Reading list" description="Bookmark articles to revisit later." />;
+    case "invoice-builder":
+      return <InvoiceBuilder title="Invoice estimate" description="Calculate a project total from hours and rate." />;
+    case "launch-hero":
+      return <LaunchHero title="Build beyond the brief" description="A design sprint for teams with a product to launch." ctaLabel="Get in touch" href="#contact" />;
+    case "editorial-hero":
+      return <EditorialHero title="Objects of interest" description="A journal about architecture and everyday materials." ctaLabel="Get in touch" href="#contact" />;
+    case "rotating-hero":
+      return <RotatingHero title="We build for" description="Independent design and engineering for growing companies." ctaLabel="Get in touch" href="#contact" />;
+    case "studio-principles":
+      return <StudioPrinciples title="What we stand for" description="Our working agreement with every client." />;
+    case "company-milestones":
+      return <CompanyMilestones title="Our story" description="Explore the turning points that shaped the studio." />;
+    case "founder-letter":
+      return <FounderLetter title="A note from the founder" description="This studio began with one question. How can we make products that respect the people who use them?" />;
+    case "project-spotlight":
+      return <ProjectSpotlight title="Selected commissions" description="Browse our recent work by discipline." />;
+    case "project-comparison":
+      return <ProjectComparison title="See the redesign" description="Drag the divider to compare the two editions." />;
+    case "case-study-feature":
+      return <CaseStudyFeature title="Reimagining checkout" description="A shorter path from discovery to purchase." ctaLabel="View project" href="#work" />;
+    case "service-explorer":
+      return <ServiceExplorer title="Find your discipline" description="Choose an area to see typical deliverables." />;
+    case "scope-matrix":
+      return <ScopeMatrix title="Compare deliverables" description="Choose the right level of support." ctaLabel="Get in touch" href="#contact" />;
+    case "project-estimator":
+      return <ProjectEstimator title="Estimate your website" description="Set the number of pages for an indicative quote." ctaLabel="Get in touch" href="#contact" />;
+    case "retainer-selector":
+      return <RetainerSelector title="Your monthly team" description="Reserve design time in monthly blocks." ctaLabel="Get in touch" href="#contact" />;
+    case "quote-carousel":
+      return <QuoteCarousel title="From our partners" description="Client reflections on working together." />;
+    case "review-breakdown":
+      return <ReviewBreakdown title="Customer ratings" description="Based on the latest 100 reviews." />;
+    case "customer-outcomes":
+      return <CustomerOutcomes title="Client results" description="Select a partner to see their impact." />;
+    case "help-search":
+      return <HelpSearch title="How can we help?" description="Search by topic or keyword." />;
+    case "policy-guide":
+      return <PolicyGuide title="Before we begin" description="Choose a topic for more details." />;
+    case "email-clipboard":
+      return <EmailClipboard title="Start a conversation" description="hello@example.com" />;
+    case "brief-composer":
+      return <BriefComposer title="Send a brief" description="Draft your message and open it in your email app." email="hello@example.com" />;
+    case "office-directory":
+      return <OfficeDirectory title="Visit the studio" description="Select your nearest office." />;
+    case "availability-banner":
+      return <AvailabilityBanner title="Taking new projects" description="Two openings for the next quarter." ctaLabel="Get in touch" href="#contact" />;
     case "aurora-background":
     case "galaxy-background":
     case "particles-background":
@@ -734,6 +872,16 @@ export function renderRegistryPreview(id: string): ReactNode {
     case "slide-button":
     case "split-button":
       return <InteractiveSample id={id} />;
+    case "click-sparks":
+    case "pixel-trail":
+    case "orbit-cursor":
+    case "ink-ripple":
+    case "cover-flow":
+    case "expanding-strip":
+    case "lightbox-grid":
+    case "film-reel":
+    case "fold-gallery":
+    case "zoom-canvas":
     case "blob-cursor":
     case "splash-cursor":
     case "ribbon-trail":
@@ -747,6 +895,19 @@ export function renderRegistryPreview(id: string): ReactNode {
     case "lens-zoom":
     case "pixel-transition":
       return <CreativeSample id={id} />;
+    case "scroll-zoom":
+    case "horizontal-chapters":
+    case "mask-reveal":
+    case "progress-timeline":
+    case "layer-parallax":
+    case "curtain-reveal":
+    case "scroll-rotation":
+    case "bubble-menu":
+    case "staggered-menu":
+    case "command-menu":
+    case "rail-navigation":
+    case "card-navigation":
+    case "chapter-navigation":
     case "scroll-reveal-box":
     case "scroll-velocity-marquee":
     case "sticky-scroll-reveal":
