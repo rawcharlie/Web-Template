@@ -10,7 +10,7 @@ const bundle = buildSync({
   stdin: {
     contents:
       'export * from "./src/studio/recommendations";export * from "./src/studio/motion-plan";export * from "./src/studio/effects";export * from "./src/studio/client-work";export * from "./src/studio/directions";export * from "./src/studio/editions";' +
-      'export * from "./src/studio/folder-sync";' +
+      'export * from "./src/studio/folder-sync";export * from "./src/studio/local-add";' +
       'export * from "./src/studio/folder-import";' +
       'export * from "./src/studio/element-handles";' +
       'export * from "./src/studio/arrange";export * from "./src/studio/families";export * from "./src/studio/persistence";export * from "./src/studio/pages";export * from "./src/studio/identity";export * from "./src/studio/patterns";export * from "./src/studio/model";export * from "./src/studio/generate"',
@@ -1205,4 +1205,79 @@ test("Client workflow supports branch status, discard, AI skill prompts and RTL 
   assert.equal(soloRtl.activePage.language, "ar");
   const soloSources = websiteSources(soloRtl, files);
   assert.ok(soloSources["src/app/page.tsx"].includes('lang="ar" dir="rtl"'));
+});
+
+test("A nested sidebar survives folder import, further local edits and adding a section", async () => {
+  const { stampExport, incomingChanges, planSync, projectFiles } = m.exports;
+  const p = create("Menu");
+  p.blocks = ["responsive-mobile-navbar", "sidebar-nav"].map(makeBlock);
+  const { root, disk } = syncFolder(await stampExport(archive(p, files, css)));
+  const [nav, side] = p.blocks.map(b => "src/blocks/" + b.id + "-" + b.uid + ".tsx");
+  const sidebar = "./" + path.basename(side,".tsx");
+  const onlyNav = {...p, blocks:[p.blocks[0]]};
+  disk.set("src/app/page.tsx",projectFiles(archive(onlyNav, files, css))["src/app/page.tsx"]);
+  disk.set(nav, `"use client"
+import Menu from "${sidebar}"
+import { Ellipsis } from "lucide-react"
+import { label } from "@/local/menu"
+export default function Block(){return <nav aria-label={label}><Ellipsis/><Menu/></nav>}`);
+  disk.set("src/local/menu/index.ts", 'export {label} from "./label"');
+  const label = "src/local/menu/label.ts";
+  disk.set(label, 'export const label = "Open"');
+  const before = new Map(disk);
+  const review = await incomingChanges(root,p,files,css);
+  assert.equal(review.automatic,false);
+  assert.deepEqual(disk,before);
+  const next = {...p,...review.patch};
+  assert.equal(next.blocks[1].hidden,true);
+  assert.equal(compose(next,files)[side],disk.get(side));
+  assert.equal(compose(next,files)[label],disk.get(label));
+  assert.equal((await incomingChanges(root,next,files,css)).edits.length,0);
+  disk.set(label,'export const label = "More"');
+  const changed = await incomingChanges(root,next,files,css);
+  assert.deepEqual(changed.edits.map(e=>e.path),[label]);
+  const updated = {...next,...changed.patch};
+  updated.blocks.push(makeBlock("project-deck"));
+  assert.equal(compose(updated,files)[label],disk.get(label));
+  const plan = await planSync(root,p.uid,archive(updated,files,css));
+  assert.ok(plan.changes.some(c=>c.path.includes("project-deck")));
+  assert.ok(!plan.changes.some(c=>[nav,side,label].includes(c.path)));
+});
+test("Folder watcher detects added, changed and deleted files without importing them", async () => {
+  const {folderSnapshot,changedPaths}=m.exports;
+  const dir = children => ({kind:"directory", async *entries(){yield* Object.entries(children)}});
+  const file = size => ({kind:"file",getFile:async()=>({size,lastModified:1})});
+  const before = await folderSnapshot(dir({src:dir({"nav.tsx":file(2),"old.ts":file(3)}),node_modules:dir({a:file(1)})}));
+  const after = await folderSnapshot(dir({src:dir({"nav.tsx":file(4)}),public:dir({"a.png":file(1)})}));
+  assert.deepEqual(changedPaths(before,after),["public/a.png","src/nav.tsx","src/old.ts"]);
+});
+test("Folder imports cannot follow paths outside src", () => {
+  for (const ref of ["@/../private", "../../private"])
+    assert.throws(()=>m.exports.gather({},['import value from "' + ref + '"']), /Invalid source path|escapes src/);
+});
+test("Append a section to a custom local page without replacing nested navigation",async()=>{
+  const {stampExport,planLocalAddition,applyChanges,reverse}=m.exports;
+  const p=create("Custom");
+  p.blocks=[makeBlock("responsive-mobile-navbar")];
+  const {root,disk}=syncFolder(await stampExport(archive(p,files,css)));
+  const page="src/app/page.tsx";
+  const code='"use client";\nimport Nav from "@/custom/navbar";\nexport default function Page(){return <main><Nav menu="..."/>{/* keep */}</main>}';
+  disk.set(page,code);
+  disk.set("src/custom/navbar.tsx",'import Slider from "./slider"');
+  disk.set("src/app/globals.css","/* custom css */");
+  const original=new Map(disk);
+  const block=makeBlock("project-deck");
+  const plan=await planLocalAddition(root,p,block,files,css);
+  assert.deepEqual(disk,original);
+  assert.ok(plan.changes.every(c=>c.before===null || c.path===page || c.path==="package.json"));
+  await applyChanges(root,plan.changes);
+  assert.ok(disk.get(page).startsWith('"use client";'));
+  assert.ok(disk.get(page).includes('<Nav menu="..."/>{/* keep */}'));
+  assert.ok(disk.get(page).includes(block.uid));
+  assert.ok(disk.get(page).includes("import StudioBlock"));
+  await assert.rejects(planLocalAddition(root,p,block,files,css),/already/);
+  await applyChanges(root,reverse(plan.changes));
+  assert.deepEqual(disk,original);
+  disk.set(page,"export default function Page(){return <section/>}");
+  await assert.rejects(planLocalAddition(root,p,block,files,css),/one <main>/);
 });

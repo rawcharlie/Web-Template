@@ -150,6 +150,9 @@ function Desk({
   const [drag, start] = useState<DragItem>();
   const [insertion, setInsertion] = useState<Edge>();
   const [findBlock, find] = useState("");
+  const [connected, setConnected] = useState(false);
+  const [localPreview, setLocalPreview] = useState(false);
+  const [previewRevision, reloadLocal] = useState(0);
   const [pan, setPan] = useState(false);
   const [stacked, stack] = useState(false);
   const [focusCode, focus] = useState(false);
@@ -563,6 +566,8 @@ function Desk({
           files={files}
           css={css}
           draft={!!draft}
+          selected={b}
+          onConnection={(active) => { setConnected(active); setLocalPreview(active); }}
           importProject={(values) => {
             patch(values);
             pick(undefined);
@@ -748,6 +753,20 @@ function Desk({
         />
         <section className="wc-canvas" data-expanded={layout.expanded}>
           <div className="wc-row wc-bar">
+            {connected && (
+              <button data-active={localPreview} aria-pressed={localPreview}
+                title="View the connected app running at http://localhost:3001"
+                onClick={() => setLocalPreview(!localPreview)}>
+                {localPreview ? "Back to canvas" : "Local preview"}
+              </button>
+            )}
+            {localPreview ? (
+              <>
+                <a href={"http://localhost:3001/" + (p.activePage?.slug ?? "")} target="_blank" rel="noreferrer">localhost:3001 ↗</a>
+                <button onClick={() => reloadLocal(v => v+1)}>Reload</button>
+                <span>Use Add to local for the selected block</span>
+              </>
+            ) : <>
             <button
               data-active={inspect}
               disabled={layout.expanded}
@@ -815,9 +834,15 @@ function Desk({
               <PanelsTopLeft />
               {solo ? "Show page" : "Isolate"}
             </button>
+            </>}
             {layout.fullscreen}
           </div>
-          {preview.blocks.some((x) => !x.hidden) ? (
+          {localPreview ? (
+            <div className="wc-frame">
+              <iframe key={previewRevision} title="Running local project" src={"http://localhost:3001/" + (p.activePage?.slug ?? "")}
+                referrerPolicy="no-referrer" style={{display:"block", margin:"auto", width:width || "100%", height:"100%",border:0}} />
+            </div>
+          ) : preview.blocks.some((x) => !x.hidden) ? (
             <Preview
               key={p.activePage?.slug ?? ""}
               playback={playback?.uid === b?.uid ? playback : undefined}
@@ -1318,12 +1343,7 @@ function Desk({
                   onClick={() => {
                     try {
                       assertClean({ ...p, blocks: [b] });
-                      const resolved = Object.fromEntries(
-                        Object.entries(files).map(([k, v]) => [
-                          k,
-                          p.overrides[k] ?? v,
-                        ]),
-                      );
+                      const resolved = { ...files, ...p.overrides };
                       saveFile(
                         keyOf(b) + ".json",
                         JSON.stringify(

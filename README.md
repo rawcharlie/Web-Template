@@ -53,7 +53,7 @@ Open [the exported portfolio](http://127.0.0.1:3001/) and test the navigation, i
 
 Keep the exported folder under version control. In a browser that supports folder access, connect Studio to the extracted project folder. Add the Projects block, choose **Sync changes**, inspect the file differences and apply the changes. Check the files in your editor and refresh the portfolio on port 3001.
 
-For edits made in your code editor, open **Sync changes → Review again**. Use **Update Studio from folder** for changes that need manual review. Studio checks the folder on connection and review. It does not watch files continuously. Custom layouts may require manual integration. See the [folder sync guide](STUDIO.md#update-studio-from-a-connected-folder).
+For edits made in your code editor, open **Sync changes → Review again**. Use **Update Studio from folder** for changes that need manual review. While connected, Studio checks for changes every five seconds when visible and when you return to the tab. Connecting opens **Local preview** for the app running on port 3001. To keep a custom page layout, select a new block and use **Add to local** to append it inside the page’s single main element. Custom layouts may require manual integration. See the [folder sync guide](STUDIO.md#update-studio-from-a-connected-folder).
 
 ## Client workflow
 

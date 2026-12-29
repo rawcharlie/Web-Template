@@ -1,11 +1,14 @@
 ﻿"use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { get, set, del } from "idb-keyval";
 import { FolderSync, X } from "lucide-react";
 import { archive, type Files } from "./generate";
-import type { Project } from "./model";
+import { planLocalAddition } from "./local-add";
+import type { Project, Block } from "./model";
 import { incomingChanges, type Incoming } from "./folder-import";
 import {
+  folderSnapshot,
+  changedPaths,
   applyChanges,
   planSync,
   reverse,
@@ -31,15 +34,20 @@ export function FolderSyncButton({
   css,
   draft,
   importProject,
+  onConnection,
+  selected,
 }: {
   p: Project;
   files: Files;
   css: string;
   draft: boolean;
+  selected?: Block;
+  onConnection: (connected: boolean) => void;
   importProject: (patch: Partial<Project>) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [folder, connect] = useState<Directory>();
+  const [adding, setAdding] = useState(false);
   const [plan, preview] = useState<Plan>();
   const [incoming, setIncoming] = useState<Incoming>();
   const [approved, approve] = useState<string[]>([]);
@@ -49,6 +57,48 @@ export function FolderSyncButton({
   const [backup, remember] = useState<Backup>();
   const [restore, confirmRestore] = useState(false);
   const key = "webcraft:folder-backup:" + p.uid;
+  const baseline = useRef<Map<string, string>>(new Map());
+  const [changed, setChanged] = useState<string[]>([]);
+  const [recent, setRecent] = useState<string[]>([]);
+  async function markReviewed(dir: Directory) {
+    const next = await folderSnapshot(dir);
+    setRecent(dir === folder ? changedPaths(baseline.current, next) : []);
+    baseline.current = next;
+    setChanged([]);
+  }
+  useEffect(() => {
+    if (!folder || busy) return;
+    let stopped = false,
+      checking = false;
+    async function check() {
+      if (!folder || checking || document.hidden) return;
+      checking = true;
+      try {
+        const next = await folderSnapshot(folder);
+        if (!stopped) {
+          const paths = changedPaths(baseline.current, next);
+          setChanged((old) =>
+            old.length === paths.length && old.every((p, i) => p === paths[i])
+              ? old
+              : paths,
+          );
+        }
+      } catch {
+        if (!stopped) setChanged(["Folder access interrupted. Review again."]);
+      } finally {
+        checking = false;
+      }
+    }
+    const timer = window.setInterval(check, 5000);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [folder, busy]);
   async function run(action: () => Promise<void>) {
     working(true);
     fail("");
@@ -64,6 +114,7 @@ export function FolderSyncButton({
     }
   }
   async function review(compareAll = false) {
+    setAdding(false);
     preview(undefined);
     setIncoming(undefined);
     approve([]);
@@ -81,12 +132,26 @@ export function FolderSyncButton({
       throw Error("Allow folder access to sync, or use Export.");
     await verifyFolder(dir, p.uid);
     connect(dir);
+    onConnection(true);
+    await markReviewed(dir);
     const saved = await get<Backup>(key);
     remember(
       saved && (await dir.isSameEntry(saved.folder)) ? saved : undefined,
     );
     if (draft) throw Error("Add or discard the draft block before syncing.");
-    const local = await incomingChanges(dir, p, files, css, compareAll);
+    let local: Incoming;
+    try {
+      local = await incomingChanges(dir, p, files, css, compareAll);
+    } catch (e) {
+      if (compareAll || e instanceof DOMException) throw e;
+      fail(
+        "Could not import local code. " +
+          (e instanceof Error ? e.message : String(e)) +
+          " Use Local preview for the running site. Check conflicts before syncing.",
+      );
+      preview(await planSync(dir, p.uid, archive(p, files, css)));
+      return;
+    }
     if (local.automatic) {
       loadChanges(local);
       return;
@@ -132,7 +197,10 @@ export function FolderSyncButton({
   }
   async function sync() {
     if (!folder || !plan) return;
-    const current = await planSync(folder, p.uid, archive(p, files, css));
+    const current =
+      adding && selected
+        ? await planLocalAddition(folder, p, selected, files, css)
+        : await planSync(folder, p.uid, archive(p, files, css));
     if (JSON.stringify(current) !== JSON.stringify(plan)) {
       preview(undefined);
       throw Error("Files changed since preview. Review again before syncing.");
@@ -146,7 +214,11 @@ export function FolderSyncButton({
     remember(saved);
     preview(undefined);
     await applyChanges(folder, plan.changes);
+    await markReviewed(folder);
+    setRecent([]);
     setIncoming(undefined);
+    onConnection(true);
+    setAdding(false);
     say(
       "Synced to " +
         folder.name +
@@ -162,6 +234,8 @@ export function FolderSyncButton({
     if (!folder || !backup) return;
     await verifyFolder(folder, p.uid);
     await applyChanges(folder, reverse(backup.changes));
+    await markReviewed(folder);
+    setRecent([]);
     setIncoming(undefined);
     confirmRestore(false);
     remember(undefined);
@@ -186,8 +260,37 @@ export function FolderSyncButton({
         }}
       >
         <FolderSync />
-        {folder ? "Sync changes" : "Connect folder"}
+        {folder
+          ? changed.length
+            ? "Review changes (" + changed.length + ")"
+            : "Sync changes"
+          : "Connect folder"}
       </button>
+      {folder && selected && !draft && !selected.hidden && (
+        <button
+          disabled={busy}
+          title={"Append " + selected.id + " to the connected page"}
+          onClick={() => {
+            dialog.current?.showModal();
+            void run(async () => {
+              setAdding(true);
+              preview(undefined);
+              setIncoming(undefined);
+              confirmRestore(false);
+              approve([]);
+              if (
+                (await folder.requestPermission({ mode: "readwrite" })) !==
+                "granted"
+              )
+                throw Error("Allow folder access to add this block.");
+              await markReviewed(folder);
+              preview(await planLocalAddition(folder, p, selected, files, css));
+            });
+          }}
+        >
+          Add to local
+        </button>
+      )}
       <dialog
         ref={dialog}
         aria-label="Local project sync"
@@ -207,15 +310,34 @@ export function FolderSyncButton({
           <h2>
             {restore
               ? "Undo last sync?"
-              : folder
-                ? "Sync changes"
-                : "Connect folder"}
+              : adding
+                ? "Append " + selected?.id + " to local page"
+                : folder
+                  ? "Sync changes"
+                  : "Connect folder"}
           </h2>
           {folder && (
             <p>
               Connected to <strong>{folder.name}</strong> · {p.name}
             </p>
           )}
+          {folder &&
+            !busy &&
+            (changed.length ? (
+              <p role="status" className="warn">
+                Folder changed since review. Choose Review again.{" "}
+                {changed.slice(0, 5).join(", ")}
+              </p>
+            ) : recent.length ? (
+              <details>
+                <summary>
+                  {recent.length} local files changed since last review
+                </summary>
+                {recent.map((path) => (
+                  <div key={path}>{path}</div>
+                ))}
+              </details>
+            ) : null)}
           {busy && <p role="status">Working with local files…</p>}
           {error && (
             <p role="alert" className="warn">
@@ -256,7 +378,7 @@ export function FolderSyncButton({
                   ))}
                   <button
                     className="solid"
-                    disabled={busy}
+                    disabled={busy || changed.length > 0}
                     onClick={() => run(pull)}
                   >
                     Update Studio from folder
@@ -267,7 +389,14 @@ export function FolderSyncButton({
           )}
           {!restore && plan && (
             <>
-              {plan.changes.length > 0 && <h3>Studio → Folder</h3>}
+              {adding ? (
+                <p>
+                  Append this block before the end of the local main content.
+                  Existing components and styles stay in place.
+                </p>
+              ) : (
+                plan.changes.length > 0 && <h3>Studio → Folder</h3>
+              )}
               {plan.preserved.length > 0 && (
                 <p>Keeping local edits in {plan.preserved.join(", ")}</p>
               )}
@@ -296,6 +425,12 @@ export function FolderSyncButton({
                               : "Update"}
                       </strong>{" "}
                       {c.path}
+                      {adding && c.before !== null && (
+                        <details>
+                          <summary>Preview update</summary>
+                          <pre>{c.after}</pre>
+                        </details>
+                      )}
                       {c.conflict && (
                         <>
                           <details>
@@ -353,10 +488,10 @@ export function FolderSyncButton({
                 {!!plan?.changes.length && (
                   <button
                     className="solid"
-                    disabled={busy || blocked}
+                    disabled={busy || blocked || changed.length > 0}
                     onClick={() => run(sync)}
                   >
-                    Sync changes
+                    {adding ? "Add to local page" : "Sync changes"}
                   </button>
                 )}
                 {folder &&
@@ -372,7 +507,7 @@ export function FolderSyncButton({
                 ) : null}
                 {folder && (
                   <button disabled={busy} onClick={() => run(review)}>
-                    Review again
+                    {adding ? "Review full sync" : "Review again"}
                   </button>
                 )}
                 {backup && (
@@ -385,6 +520,9 @@ export function FolderSyncButton({
                     disabled={busy}
                     onClick={() => {
                       connect(undefined);
+                      onConnection(false);
+                      setChanged([]);
+                      setRecent([]);
                       remember(undefined);
                       preview(undefined);
                       dialog.current?.close();

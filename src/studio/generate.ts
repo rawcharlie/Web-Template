@@ -18,7 +18,7 @@ import { buildNextProjectScaffold } from "@/lib/project-scaffold";
 const json = JSON.stringify;
 export type Files = Record<string, string>;
 export const alias = (path: string) =>
-  path.replace(/^src\//, "@/").replace(/\.tsx?$/, "");
+  path.replace(/^src\//, "@/").replace(/\.[jt]sx?$/, "");
 
 function resolveDestination(p: Project, href: string) {
   if (
@@ -400,16 +400,10 @@ ${nav ? nav + "\n" : ""}${styled ? "<Effects layers={" + json(layers) + "} />" :
 ${elements.join("\n")}
 {siteConfig.links.length>0 && <nav style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:20,padding:20}}>{(siteConfig.links as string[][]).map(([label,url])=><a key={label} href={url}>{label}</a>)}</nav>}
 </main>}`;
-  const resolved = Object.fromEntries(
-    Object.entries(files).map(([path, content]) => [
-      path,
-      p.overrides[path] ?? content,
-    ]),
-  );
   return {
     ...parts,
     ...gather(
-      { ...resolved, "src/config/site.ts": parts["src/config/site.ts"] },
+      { ...files, ...p.overrides, ...parts },
       [...Object.values(parts).slice(0,visible.length), ...backdropImports],
     ),
   };

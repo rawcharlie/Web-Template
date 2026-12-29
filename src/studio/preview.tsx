@@ -6,7 +6,7 @@ import {
   type Picked,
   type Audit,
 } from "./effects";
-import { rewrite, resolveAlias } from "./modules";
+import { rewrite, sourceCandidates } from "./modules";
 import { useEffect, useState, useRef } from "react";
 import { alias, compose, type Files } from "./generate";
 import { theme, type Project } from "./model";
@@ -34,12 +34,18 @@ export async function frame(p: Project, files: Files, editor = false) {
       return "";
     }
   }).join("\n");
-  const source = Object.entries(compose(p, files))
+  const sources = compose(p, files);
+  const source = Object.entries(sources)
     .map(([path, src]) => {
       try {
         return `factory[${JSON.stringify(alias(path))}]=function(require,exports,module){\n${
           transform(
-            rewrite(src, (s) => resolveAlias(s, path)),
+            rewrite(src, (s) => {
+              const target = sourceCandidates(s, path).find((k) =>
+                Object.hasOwn(sources, k),
+              );
+              return target ? alias(target) : s;
+            }),
             {
               transforms: ["typescript", "jsx", "imports"],
               jsxRuntime: "automatic",

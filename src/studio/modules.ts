@@ -81,6 +81,23 @@ export function resolveAlias(ref: string, from: string) {
   }
   return stack.join("/").replace(/^src\//, "@/");
 }
+export function sourceCandidates(ref: string, from: string) {
+  const resolved = resolveAlias(ref, from);
+  if (!resolved.startsWith("@/")) return [];
+  const base = "src/" + resolved.slice(2);
+  if (
+    !/^src\/(?:[\w.-]+\/)*[\w.-]+$/.test(base) ||
+    base.split("/").some((part) => part === "." || part === "..")
+  )
+    throw Error("Invalid source path: " + ref);
+  const extensions = [".tsx", ".ts", ".jsx", ".js"];
+  return /\.[jt]sx?$/.test(base)
+    ? [base]
+    : [
+        ...extensions.map((ext) => base + ext),
+        ...extensions.map((ext) => base + "/index" + ext),
+      ];
+}
 export function gather(
   files: Record<string, string>,
   roots: string[],
@@ -89,12 +106,9 @@ export function gather(
   const used: Record<string, string> = {};
   function visit(source: string, from: string) {
     for (const ref of references(source)) {
-      const resolved = resolveAlias(ref, from);
-      if (!resolved.startsWith("@/")) continue;
-      const base = resolved.replace(/^@\//, "src/");
-      const path = ["", ".tsx", ".ts", ".jsx", ".js", "/index.ts", "/index.tsx"]
-        .map((ext) => base + ext)
-        .find((k) => Object.hasOwn(files, k));
+      const candidates = sourceCandidates(ref, from);
+      if (!candidates.length) continue;
+      const path = candidates.find((k) => Object.hasOwn(files, k));
       if (!path) throw Error("Unknown library import " + ref + " in " + from);
       if (Object.hasOwn(used, path)) continue;
       used[path] = files[path];

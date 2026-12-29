@@ -79,7 +79,11 @@ Run `npm test`, `npm run lint` and `npm run build`. Tests use temporary review f
 
 ## Update Studio from a connected folder
 
-Select the matching extracted Next.js project. Studio reads local changes on connection and when you open Sync changes or choose Review again. It does not continuously watch the folder.
+Select the matching extracted Next.js project. Studio checks file sizes and modification times on focus and every five seconds while visible. It monitors top-level files, `src` and `public`, skipping hidden entries and `node_modules`. A change turns **Sync changes** into **Review changes**. Use **Review again** if you save more files with the dialog open.
+
+Studio follows relative and `@/` imports of local TS, TSX, JS and JSX modules under `src`. A navbar can import a sidebar block that you removed from the page layout. Review the source and choose **Update Studio from folder** before adding sections. Check conflicts before replacing local files.
+
+For custom styles, npm packages or unsupported layouts, run `npm run dev -- --port 3001` in the exported project before connecting. Studio automatically switches to **Local preview** when connected. Close the sync dialog to see it. This displays whichever app is running at localhost on port 3001. Select a visible layer in Studio and choose **Add to local → Add to local page** to append just that block before the single closing main tag of the active route. Review the proposed files first. This keeps the existing page code and shared styles. Use **Sync changes → Undo last sync** to reverse the most recent addition. Full sync remains available for other edits. **Back to canvas** returns to editable layers.
 
 Studio applies compatible text and settings edits when the generated files match exactly and there are no conflicts. Use Update Studio from folder to accept reviewed changes such as local TSX, route layouts, or differences in files edited on both sides. Imported code runs in the preview. Use Compare folder version to inspect older files even if the latest edits are in Studio. These imports leave the folder untouched and Studio Undo reverses the import.
 

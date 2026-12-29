@@ -267,3 +267,38 @@ export async function applyChanges(
     throw error;
   }
 }
+
+// Observe file metadata only. Reading source and running it require review.
+export async function folderSnapshot(root: FileSystemDirectoryHandle) {
+  const entries = new Map<string, string>();
+  async function scan(dir: FileSystemDirectoryHandle, prefix: string) {
+    for await (const [name, handle] of (
+      dir as FileSystemDirectoryHandle & {
+        entries(): AsyncIterableIterator<
+          [string, FileSystemFileHandle | FileSystemDirectoryHandle]
+        >;
+      }
+    ).entries()) {
+      if (name.startsWith(".") || name === "node_modules") continue;
+      const path = prefix + name;
+      if (handle.kind === "directory") {
+        if (prefix || name === "src" || name === "public")
+          await scan(handle, path + "/");
+      } else {
+        const file = await handle.getFile();
+        entries.set(path, file.lastModified + ":" + file.size);
+      }
+    }
+  }
+  await scan(root, "");
+  return entries;
+}
+
+export function changedPaths(
+  before: Map<string, string>,
+  after: Map<string, string>,
+) {
+  return Array.from(new Set([...before.keys(), ...after.keys()]))
+    .filter((path) => before.get(path) !== after.get(path))
+    .sort();
+}

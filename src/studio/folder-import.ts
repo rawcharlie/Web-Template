@@ -13,6 +13,7 @@ import {
   type Project,
 } from "./model";
 import { sitePages, openPage } from "./pages";
+import { references, sourceCandidates } from "./modules";
 import { keyOf } from "./identity";
 
 type LocalEdit = {
@@ -295,6 +296,83 @@ export async function incomingChanges(
       continue;
     overrides[path] = edit.local;
     edits.push({ ...edit, code: true });
+  }
+  // A local block may compose another block without placing it on the page.
+  // Follow only its referenced source files, never arbitrary workspace files.
+  const queue = new Map<string, string>();
+  for (const page of pages) {
+    for (const block of page.blocks) {
+      if (!block.hidden && block.code !== undefined)
+        queue.set("src/blocks/" + keyOf(block) + ".tsx", block.code);
+    }
+  }
+  const active = new Set(
+    pages.flatMap((page) =>
+      page.blocks
+        .filter((b) => !b.hidden)
+        .map((b) => "src/blocks/" + keyOf(b) + ".tsx"),
+    ),
+  );
+  for (const [path, source] of Object.entries(overrides))
+    if (expected[path] || edits.some((e) => e.path === path))
+      queue.set(path, source);
+
+  const visited = new Set([...active, "src/config/site.ts"]);
+  const pending = new Map<string, string | null>();
+  async function localSource(path: string) {
+    if (!pending.has(path)) pending.set(path, await readLocal(root, path));
+    return pending.get(path);
+  }
+  for (const [from, source] of queue) {
+    for (const ref of references(source)) {
+      const candidates = sourceCandidates(ref, from);
+      for (const path of candidates) {
+        if (visited.has(path)) break;
+        if (
+          /^src\/app\/(?:api\/|.*\/)?(?:layout|route|page)\.[jt]sx?$/.test(
+            path,
+          ) ||
+          path.startsWith("src/app/api/")
+        )
+          throw Error("Server or route import requires local preview: " + path);
+        const local = await localSource(path);
+        if (
+          local == null &&
+          !Object.hasOwn(files, path) &&
+          !Object.hasOwn(overrides, path)
+        )
+          continue;
+        visited.add(path);
+        if (visited.size > active.size + 500)
+          throw Error("Too many imported files to preview.");
+        const studio = overrides[path] ?? files[path];
+        if (local != null && local !== studio && !seen.has(path)) {
+          const last = meta.hashes?.[path];
+          if (
+            studio == null ||
+            !expected[path] ||
+            compareAll ||
+            !last ||
+            (await fingerprint(local)) !== last
+          ) {
+            overrides[path] = local;
+            edits.push({
+              path,
+              local,
+              studio: studio ?? "",
+              code: true,
+              conflict:
+                studio != null &&
+                (!last || (await fingerprint(studio)) !== last),
+            });
+          }
+        }
+        if (overrides[path] == null && files[path] == null)
+          throw Error("Missing dependency: " + path + " from " + from);
+        queue.set(path, overrides[path] ?? files[path]);
+        break;
+      }
+    }
   }
   if (edits.length) {
     Object.assign(patch, openPage(pages, p.activePage?.slug ?? ""), {

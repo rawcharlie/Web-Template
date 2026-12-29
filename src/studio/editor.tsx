@@ -139,7 +139,7 @@ export default function Editor({
         >
           <option value="">Block usage · this instance</option>
           {sources
-            .filter((s) => s in files)
+            .filter((s) => s in files || Object.hasOwn(p.overrides, s))
             .map((x) => (
               <option key={x} value={x}>
                 {x}
@@ -157,8 +157,11 @@ export default function Editor({
         <button onClick={format}>Format</button>
         <button
           disabled={
-            value === original &&
-            (!path ? !!b.label || b.code === undefined : !(path in p.overrides))
+            (!!path && !Object.hasOwn(files, path)) ||
+            (value === original &&
+              (!path
+                ? !!b.label || b.code === undefined
+                : !(path in p.overrides)))
           }
           onClick={() => {
             if (confirm("Discard edits to this file?")) set();
